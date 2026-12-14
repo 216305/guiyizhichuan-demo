@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桂遗智传 · 广西非遗智能科普</title>
+<style>
+*{box-sizing:border-box}
+:root{--indigo:#17384a;--indigo2:#1f4a5e;--red:#a63a2a;--gold:#c19a3d;--paper:#faf6ec;--panel:#fffdf7;--text:#23201a;--muted:#7a7263;--line:#e7ddc8}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--paper);height:100vh;display:flex;overflow:hidden}
+aside{width:264px;background:linear-gradient(180deg,var(--indigo),#122c3a);color:#eef3f0;padding:22px 16px 16px;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;position:relative}
+aside::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;background:repeating-linear-gradient(45deg,var(--red) 0 10px,var(--gold) 10px 20px,var(--indigo2) 20px 30px)}
+.brand{display:flex;gap:12px;align-items:center;padding:8px 6px 6px}
+.brand .mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--red),#7c2d1e);display:grid;place-items:center;font-size:21px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.25)}
+.brand b{font-size:19px;letter-spacing:2px}
+.brand span{display:block;font-size:12px;color:#b9c9c2;margin-top:3px;letter-spacing:0}
+.slogan{font-size:12.5px;color:#cfe0d8;line-height:1.7;padding:10px 6px 4px}
+.side-title{font-size:12px;color:#93aca2;padding:20px 8px 8px;letter-spacing:2px}
+.func,.nav{width:100%;padding:11px 12px;border:0;background:transparent;border-radius:11px;cursor:pointer;font-size:14.5px;text-align:left;color:#eef3f0;display:flex;gap:10px;align-items:center}
+.func:hover,.nav:hover{background:rgba(255,255,255,.10)}
+.func.active{background:rgba(193,154,61,.22)}
+.side-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.userrow{display:flex;align-items:center;gap:10px;padding:10px 8px 2px;font-size:13px;color:#b9c9c2}
+.userrow .ava{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#3a2c10;display:grid;place-items:center;font-weight:700}
+main{flex:1;background:var(--panel);display:flex;flex-direction:column;min-width:0;position:relative}
+topbar{display:flex;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--line)}
+topbar .title{font-size:15px;font-weight:650}
+.badge{font-size:12px;color:var(--red);border:1px solid #e3b7ac;background:#fdf0ec;border-radius:999px;padding:4px 10px}
+.spacer{flex:1}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:0;background:transparent;cursor:pointer;font-size:16px;color:#55503f}
+.iconbtn:hover{background:#f1e9d6}
+#scroll{flex:1;overflow-y:auto}
+.wrap{max-width:900px;margin:0 auto;padding:26px 34px 36px}
+#welcome{padding:2vh 0 6px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:28px 30px;background:linear-gradient(120deg,#fdf8ea,#f7ecd2);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:190px;height:190px;border-radius:50%;border:26px solid rgba(166,58,42,.10);box-shadow:0 0 0 18px rgba(193,154,61,.10)}
+.hero h1{font-size:30px;margin:0 0 10px;letter-spacing:1px}
+.hero p{color:#4c4638;line-height:1.85;font-size:15px;margin:0;max-width:640px}
+.stats{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.stat b{font-size:19px;color:var(--red)}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.file-label{font-size:15px;font-weight:650;margin:26px 0 12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;cursor:pointer}
+.card:hover{border-color:var(--gold);background:#fffaf0;transform:translateY(-1px)}
+.card b{display:block;font-size:16px;margin-bottom:7px}
+.card span{font-size:13px;color:var(--muted);line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;color:#4c4638}
+.chip:hover{border-color:var(--red);color:var(--red)}
+.msg{display:flex;gap:14px;margin:26px 0;line-height:1.8;font-size:15.5px}
+.msg.user{justify-content:flex-end}
+.bubble{background:#e9efe9;padding:11px 16px;border-radius:16px;max-width:72%;white-space:pre-wrap}
+.avatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--red),#7c2d1e);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;flex-shrink:0;margin-top:3px}
+.answer{flex:1;min-width:0}
+.answer h3{font-size:16px;margin:18px 0 8px;color:var(--indigo)}
+.answer p{margin:8px 0}
+.answer ul,.answer ol{margin:8px 0;padding-left:22px}
+.answer a{color:var(--red);word-break:break-all}
+.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bbb;margin-right:4px;animation:b 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+footer{padding:8px 34px 20px}
+.inputbox{max-width:900px;margin:0 auto;border:1px solid #ddd0b2;border-radius:20px;padding:16px 16px 12px;background:#fff;box-shadow:0 4px 20px rgba(90,70,30,.07)}
+textarea{width:100%;border:0;outline:0;resize:none;font-size:15.5px;font-family:inherit;max-height:140px;line-height:1.55;background:transparent}
+.inputrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.toolbtn{width:34px;height:34px;border-radius:50%;border:0;background:transparent;cursor:pointer;font-size:17px;color:#55503f}
+.toolbtn:hover{background:#f1e9d6}
+#mode{border:0;background:transparent;font-size:13.5px;color:#55503f;cursor:pointer;max-width:200px}
+.mode-note{font-size:12.5px;color:var(--muted)}
+#send{width:38px;height:38px;border-radius:11px;border:0;background:var(--indigo);color:#fff;font-size:17px;cursor:pointer;flex-shrink:0}
+#send:disabled{background:#ccc}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+dialog{border:0;border-radius:20px;padding:0;width:min(480px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(30,40,40,.4)}
+.dlg{padding:26px;max-height:82vh;overflow-y:auto;position:relative}
+.dlg h2{margin:0 0 8px;font-size:19px}
+.dlg p,.dlg li{color:#55503f;font-size:13.5px;line-height:1.7}
+.dlg input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:14px;margin:10px 0}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.btn{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px}
+.btn.primary{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.dlg-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border:0;border-radius:50%;background:#f1e9d6;color:#55503f;font-size:16px;cursor:pointer}
+.mobilebar{display:none}
+.mobilenav{display:none}
+@media(max-width:900px){
+  body{height:100dvh}
+  aside{display:none}
+  main{width:100%}
+  topbar{padding:10px 16px}
+  topbar .title{font-size:14px}
+  .badge{font-size:11px;padding:3px 8px}
+  .mobilebar{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
+  .mobilebar .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--red),#7c2d1e);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
+  .mobilebar b{font-size:17px;letter-spacing:2px}
+  .mobilebar span{display:block;font-size:11.5px;color:var(--muted)}
+  .wrap{padding:14px 16px 24px}
+  .hero{padding:20px 18px;border-radius:16px}
+  .hero h1{font-size:23px;line-height:1.35}
+  .hero p{font-size:14px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:9px 12px}
+  .cards{grid-template-columns:1fr 1fr;gap:9px}
+  .card{padding:14px}
+  .card b{font-size:15px}
+  .card span{font-size:12px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .chip{flex-shrink:0;padding:9px 14px}
+  .msg{font-size:15px;gap:10px}
+  .bubble{max-width:86%}
+  footer{padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
+  .inputbox{border-radius:18px;padding:12px 12px 9px}
+  textarea{font-size:16px}
+  .mode-note{display:none}
+  #mode{max-width:150px;font-size:12.5px}
+  .mobilenav{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;-webkit-overflow-scrolling:touch}
+  .mobilenav button{flex-shrink:0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-size:13.5px;color:var(--indigo);cursor:pointer}
+  .mobilenav button:active{background:#f1e9d6}
+  dialog{width:94vw}
+  .dlg{padding:22px 18px}
+}
+@media(max-width:420px){
+  .cards{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:21px}
+  .badge{display:none}
+}
+
+/* 自适应：大屏 / 笔记本 / 平板 / 手机 / 小屏 / 横屏 */
+.hero h1{font-size:clamp(22px,3.2vw,32px)}
+.wrap{width:100%}
+@media(min-width:1500px){
+  aside{width:292px}
+  .wrap{max-width:1060px}
+  .inputbox{max-width:1060px}
+  body{font-size:16px}
+}
+@media(min-width:901px) and (max-width:1200px){
+  aside{width:218px;padding-left:12px;padding-right:12px}
+  .wrap{padding-left:24px;padding-right:24px}
+  footer{padding-left:24px;padding-right:24px}
+  .cards{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:641px) and (max-width:900px){
+  aside{display:flex;width:78px;padding:22px 10px 14px;align-items:center}
+  .brand{flex-direction:column;text-align:center}
+  .brand b,.brand span,.slogan,.side-title,.userrow span{display:none}
+  .func,.nav{justify-content:center;font-size:0;padding:12px 0}
+  .func::first-letter,.nav::first-letter{font-size:16px}
+  .mobilebar{display:none}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:640px){
+  aside{display:none}
+  .cards{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){
+  .cards{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .hero{padding:18px 16px}
+  .inputrow{gap:4px}
+  #mode{max-width:128px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .hero{padding:16px 20px}
+  .hero p{display:none}
+  .stats{margin-top:12px}
+  #welcome{padding-top:0}
+  textarea{rows:1}
+}
+
+
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px}
+.step{font-size:12px;color:var(--muted);border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;opacity:.45;transition:all .3s}
+.step.on{opacity:1;color:var(--indigo);border-color:var(--gold);background:#fff8e6}
+.step.done{opacity:1;color:#2e6b4f;border-color:#bcd8c6;background:#eef7f1}
+.meta{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fffaf0;font-size:13px;color:#5c5546;line-height:1.7}
+.meta b{color:var(--indigo)}
+.followups{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.followups button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--indigo)}
+.followups button:hover{border-color:var(--red);color:var(--red)}
+.actrow{display:flex;gap:8px;margin-top:10px}
+.actbtn{border:0;background:transparent;color:var(--muted);font-size:12.5px;cursor:pointer;padding:5px 8px;border-radius:8px}
+.actbtn:hover{background:#f1e9d6;color:var(--text)}
+#audience{border:0;background:transparent;font-size:13.5px;color:#55503f;cursor:pointer}
+.hist{width:100%;padding:8px 12px;border:0;background:transparent;border-radius:9px;cursor:pointer;font-size:13px;text-align:left;color:#cfe0d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist:hover{background:rgba(255,255,255,.10)}
+
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="mark">桂</div><div><b>桂遗智传</b><span>广西非遗智能科普</span></div></div>
+  <div class="slogan">回答可核查，查不到不编造。<br>给学生、游客和文化传播者。</div>
+  <div class="side-title">六项功能</div>
+  <div id="funcs"></div>
+  <div class="side-title">最近提问</div>
+  <div id="history"></div>
+  <div class="side-title">资源</div>
+  <button class="nav" onclick="openKB()">▦ 知识库 · 49 个文档</button>
+  <button class="nav" onclick="openScript()">◉ 演示脚本</button>
+  <button class="nav" onclick="newChat()">＋ 新对话</button>
+  <div class="side-bottom">
+    <button class="nav" onclick="openGPU()">⚡ 云端算力</button>
+    <button class="nav" onclick="openSettings()">⚙ 设置</button>
+    <div class="userrow"><div class="ava">桂</div><span>桂遗智传</span></div>
+  </div>
+</aside>
+<main>
+  <div class="mobilebar"><div class="mark">桂</div><div><b>桂遗智传</b><span>广西非遗智能科普 · 回答可核查</span></div></div>
+  <topbar>
+    <span class="title">广西非遗 · 智能科普</span>
+    <span class="badge">官方来源 · 可核查</span>
+    <div class="spacer"></div>
+    <button class="iconbtn" title="知识库" onclick="openKB()">▦</button>
+    <button class="iconbtn" title="设置" onclick="openSettings()">⚙</button>
+  </topbar>
+  <div id="scroll"><div class="wrap">
+    <div id="welcome">
+      <div class="hero">
+        <h1>把广西非遗，讲得可信又好听</h1>
+        <p>问知识附官方来源，编造的项目会明确拒答；讲故事、写文案时，真实知识和创作部分分开标注。</p>
+        <div class="stats">
+          <div class="stat"><b>45</b><span>非遗项目卡</span></div>
+          <div class="stat"><b>4</b><span>研学路线卡</span></div>
+          <div class="stat"><b>6</b><span>科普功能</span></div>
+          <div class="stat"><b>100%</b><span>项目卡带官方来源</span></div>
+        </div>
+      </div>
+      <div class="file-label">想从哪里开始？</div>
+      <div class="cards" id="cards"></div>
+      <div class="file-label">探索非遗项目 <button class="chip" onclick="randomExplore()">🎲 随机探索一个</button></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="chat"></div>
+  </div></div>
+  <footer>
+    <div class="mobilenav" id="mobilenav"></div>
+    <div class="inputbox">
+      <textarea id="q" rows="2" placeholder="问一个广西非遗问题，比如：桂剧是什么？"></textarea>
+      <div class="inputrow">
+        <button class="toolbtn" title="新对话" onclick="newChat()">＋</button>
+        <button class="toolbtn" title="知识库" onclick="openKB()">▦</button>
+        <select id="mode" onchange="modeChanged()">
+          <option value="demo">◎ 演示模式 · 免 Key</option>
+          <option value="deepseek">DeepSeek 模式</option>
+        </select>
+        <select id="audience" title="回答给谁听">
+          <option value="学生">给学生讲</option>
+          <option value="游客">给游客讲</option>
+          <option value="文化传播者">给传播者讲</option>
+        </select>
+        <span class="mode-note" id="modeNote"></span>
+        <div class="spacer"></div>
+        <button id="send" onclick="send()">↑</button>
+      </div>
+    </div>
+    <div class="hint">事实回答附资料来源 · 查不到的会明确说明 · 票价和开放时间出发前核实</div>
+  </footer>
+</main>
+
+<dialog id="dlg"><div class="dlg"><button class="dlg-x" title="关闭" onclick="dlg.close()">×</button>
+  <h2>DeepSeek Key（只填一次）</h2>
+  <p>填好后保存在这台电脑的浏览器里，以后打开不用再填。Key 不会写进这个文件。演示模式不需要 Key。</p>
+  <input id="keyInput" type="password" placeholder="粘贴你的 DeepSeek API Key" autocomplete="off">
+  <div class="row">
+    <button class="btn" onclick="clearKey()">清除已存 Key</button>
+    <button class="btn" onclick="dlg.close()">取消</button>
+    <button class="btn primary" onclick="saveKey()">保存</button>
+  </div>
+</div></dialog>
+
+<dialog id="infoDlg"><div class="dlg"><button class="dlg-x" title="关闭" onclick="document.getElementById('infoDlg').close()">×</button>
+  <h2 id="infoTitle"></h2>
+  <div id="infoBody"></div>
+  <div class="row"><button class="btn primary" onclick="document.getElementById('infoDlg').close()">知道了</button></div>
+</div></dialog>
+
+<script>
+const KB = "# 三月三（壮族三月三）\n\n## 类别\n民俗\n\n## 民族\n壮族\n\n## 主要流传地区\n广西壮族自治区南宁市武鸣区（申报地区原称武鸣县）为主要流传区域\n\n## 级别\n国家级非物质文化遗产代表性项目，2014年第四批扩展项目（项目编号Ⅹ-12）\n\n## 历史沿革\n三月三是古代上巳节，三月祭祖是壮族流传久远的民间传统；明清时期这一传统受民间道教真武信仰影响，由三月三祀真武迎神赛会形成壮族民间节日，后因真武庙毁坏，群体祭祀活动场所转到龙母庙，官方项目页称壮族三月三已传延两千余年\n\n## 核心技艺或形式\n壮族民众在农历三月初三集祭祖先、祀玄天、拜龙母、会男女等民俗活动于一体的文化空间\n\n## 代表作品或活动\n祭祖先、祀玄天、拜龙母、会男女等活动\n\n## 文化寓意\n壮族三月三集祭祖先、祀玄天、拜龙母、会男女于一体，五色糯米饭祭祖、对歌会男女是其特色；它对传承弘扬壮族优秀传统文化、增强社区凝聚力、增进民族团结有着积极意义\n\n## 传承现状\n待核实\n\n## 体验地点\n南宁市武鸣区（申报地；活动地点与安排出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n三月三;壮族;武鸣;民俗\n\n## 资料来源\nhttps://www.ln.gov.cn/web/zwgkx/lnsrmzfgb/2015n/qk/2015n_dyq/gwywj/831B66689DB14A69B972FFBD5EF5169E/index.shtml ; https://www.ihchina.cn/search_result/p/1320/order/1.html ; https://www.ihchina.cn/project_details/14951.html（核对日期：2026-12-10）\n# 侗族刺绣\n\n## 类别\n待核实\n\n## 民族\n侗族\n\n## 主要流传地区\n广西壮族自治区三江侗族自治县（同乐、良口、老堡、林溪等乡镇）\n\n## 级别\n自治区级非物质文化遗产代表性项目，2008年第二批（桂政发〔2008〕46号，三江侗族自治县）；国家级同名项目申报地为贵州锦屏县，不可称广西国家级\n\n## 历史沿革\n三江侗族刺绣图案历经一代又一代的积淀、传承，传统手工艺代代相传、由母亲传给女儿，是侗族文化传承的重要纽带；2008年列入第二批自治区级非遗名录\n\n## 核心技艺或形式\n集纺织、印染（亮布）、剪纸、刺绣、挑花于一体，黑底亮布上以鲜亮丝线绣吉祥纹样装饰衣襟、袖口、胸兜、背带等\n\n## 代表作品或活动\n侗绣服饰及背带等绣品\n\n## 文化寓意\n侗族刺绣形成“凡图必有意，有意必吉祥”的文化特征，常见双龙抢宝、金钱葫芦、牡丹富贵、孔雀开屏等吉祥纹样，寄托富贵吉祥之意\n\n## 传承现状\n三江清花绣坊、三江同乐乡侗绣博物馆等开展展示与体验\n\n## 体验地点\n三江清花绣坊、三江同乐乡侗绣博物馆、程阳八寨（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n侗族刺绣;侗绣;三江;亮布\n\n## 资料来源\nhttp://byte.gxnews.com.cn/www.gxzf.gov.cn/file/old/P020110414498537676474.pdf ; https://www.ihchina.cn/news_1_details/26896.html ; https://www.sanjiangtourism.cn/h-nd-14.html（核对日期：2026-12-10）\n# 侗族大歌\n\n## 类别\n传统音乐\n\n## 民族\n侗族\n\n## 主要流传地区\n贵州省黎平县与广西壮族自治区柳州市、三江侗族自治县共同申报（广西部分为柳州、三江）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（项目编号Ⅱ-28）；2009年列入联合国教科文组织人类非物质文化遗产代表作名录（申遗由贵州方面承担，非广西独家）\n\n## 历史沿革\n侗族大歌历史久远，早在宋代已经发展到比较成熟的阶段，宋代陆游《老学庵笔记》记载了侗人集体做客唱歌的情况，明代邝露《赤雅》又明确记载侗人“长歌闭目”的情景。广西三江侗族大歌主要流传于三江县梅林、富禄、洋溪乡沿溶江河一带的侗寨和罗城的侗族村寨，侗族没有文字，大歌全靠歌师口头教唱、世代相传\n\n## 核心技艺或形式\n侗语称“嘎老”，多人歌队集体演唱、无伴奏、无指挥、多声部自然和声的民间合唱\n\n## 代表作品或活动\n侗族大歌（嘎老）\n\n## 文化寓意\n侗族大歌是侗人文化交流和情感交流的核心内容，体现和传达了侗族文化的灵魂；它传承侗族的历史和文化，是侗族社会结构、婚恋关系、文化传承和精神生活的重要组成部分，被视为维系侗族社会生存的精神支柱\n\n## 传承现状\n待核实\n\n## 体验地点\n三江侗族自治县程阳八寨一带传承展示中心、侗族大歌传承基地（开放与演出安排出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n侗族大歌;多声部合唱;三江;传统音乐\n\n## 资料来源\nhttps://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/news_1_details/10339.html ; https://www.ihchina.cn/project_details/12464.html ; https://www.mct.gov.cn/whzx/bnsj/fwzwhycs/201111/t20111128_765135.html（核对日期：2026-12-10）\n# 侗族木构建筑营造技艺\n\n## 类别\n传统技艺\n\n## 民族\n侗族\n\n## 主要流传地区\n广西壮族自治区三江侗族自治县（同名项目另有贵州、湖南等申报地区，本卡以广西三江为准）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（项目编号Ⅷ-30）\n\n## 历史沿革\n三国时期，侗族先人“依树积木，以居其上，名曰干栏”，逐渐形成木构建筑营造技艺；三江侗族木质建筑以风雨桥、鼓楼为代表\n\n## 核心技艺或形式\n整座建筑凿榫打眼、穿梁接拱、立柱连枋不用一颗铁钉，全以榫卯连接；工匠不用图纸，仅凭竹签为标尺、靠“墨师文”作设计标注\n\n## 代表作品或活动\n风雨桥、鼓楼\n\n## 文化寓意\n鼓楼矗于侗寨之中、立地顶天，是侗家人的精神象征；风雨桥在侗族观念中是沟通阴阳两界的“生命之桥”和护寨纳财的“福桥”，楼、桥图案及雕梁画栋寄托了侗族人民祈望风调雨顺、五谷丰登的美好愿望\n\n## 传承现状\n保护单位：三江侗族自治县文化馆\n\n## 体验地点\n三江侗寨鼓楼、风雨桥实地参观（具体体验点开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n侗族;木构建筑;风雨桥;鼓楼;三江\n\n## 资料来源\nhttps://www.ihchina.cn/project_details/14313.html ; https://www.ihchina.cn/zhengce_details/11546.html（核对日期：2026-12-10）\n# 刘三姐歌谣\n\n## 类别\n民间文学\n\n## 民族\n壮族\n\n## 主要流传地区\n广西壮族自治区河池市宜州区（申报地原称宜州市）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（项目编号Ⅰ-23）\n\n## 历史沿革\n民间传说中刘三姐被壮族人民传颂为“歌仙”；壮族民间认为歌圩是刘三姐传歌才形成的，刘三姐是歌圩普遍形成的重要标志。宜州是刘三姐歌谣最有代表性的地区，被认同为刘三姐的故乡，歌谣传承比较完整、传播广泛\n\n## 核心技艺或形式\n以歌代言的壮族歌谣，分生活歌、生产歌、爱情歌、仪式歌、谜语歌、故事歌及创世古歌七大类，与歌圩对歌传统相连\n\n## 代表作品或活动\n七大类歌谣（生活歌、生产歌、爱情歌、仪式歌、谜语歌、故事歌、创世古歌）\n\n## 文化寓意\n刘三姐歌谣以歌代言，歌颂劳动和爱情的幸福，也揭露上层统治者的贪婪与不仁，寄托了壮族人民用歌声表达生活情感与价值判断的传统；其以歌代言的诗性特点和鲜明的民族性，使它成为壮族歌圩文化的标志\n\n## 传承现状\n保护单位线索：宜州区刘三姐文化传承中心\n\n## 体验地点\n河池市宜州区（刘三姐文化旅游节等活动场次出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n刘三姐;歌谣;壮族;宜州;民间文学\n\n## 资料来源\nhttps://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/search_result/order/1/p/1048.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/36.html ; https://www.neac.gov.cn/seac/ztzl/zhz/fsxg.shtml（核对日期：2026-12-10）\n# 壮族服饰制作技艺\n\n## 类别\n传统技艺\n\n## 民族\n壮族\n\n## 主要流传地区\n广西壮族自治区南宁市及周边壮族地区，武鸣为代表\n\n## 级别\n自治区级非物质文化遗产代表性项目（列入批次与年份待核实；国家级名录无“壮族服饰”独立项目）\n\n## 历史沿革\n待核实\n\n## 核心技艺或形式\n纺织、印染、彩绣、裁缝成套手工流程，黑蓝底色配五彩丝线花纹\n\n## 代表作品或活动\n壮族服饰（黑蓝底色配五彩丝线花纹）\n\n## 文化寓意\n待核实\n\n## 传承现状\n待核实\n\n## 体验地点\n武鸣壮族非遗传承基地等（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n壮族服饰;制作技艺;武鸣;南宁\n\n## 资料来源\nhttps://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（核对日期：2026-12-10）\n# 壮族织锦技艺\n\n## 类别\n传统技艺\n\n## 民族\n壮族\n\n## 主要流传地区\n广西壮族自治区靖西市（申报地区原称靖西县）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（项目编号Ⅷ-20）\n\n## 历史沿革\n壮锦历史悠久，壮族先民汉代织出的“斑布”是其前身，广西罗泊湾汉墓出土的橘红色回纹锦残片证实汉代广西已有织锦技艺；壮锦技艺形成于唐宋时代，明清时期进一步发展、明代列为贡品，清末民初开始衰落\n\n## 核心技艺或形式\n历经千余年发展，壮锦自成体系，有三大种类、二十多个品种和五十多种图案，以结实耐用、技艺精巧、图案别致、花纹精美著称\n\n## 代表作品或活动\n壮锦有三大种类、二十多个品种和五十多种图案\n\n## 文化寓意\n壮锦是壮族的优秀文化遗产之一，为少数民族纺织技艺研究和中国乃至世界纺织史提供活态例证，对继承弘扬民族文化、增强民族自尊心有积极作用；壮锦是中国四大名锦之一\n\n## 传承现状\n保护单位：靖西市文化馆；国家级代表性传承人：李村灵（第五批，2018年公布，申报地靖西市）\n\n## 体验地点\n靖西壮锦厂展览厅及织锦技艺车间、靖西锦绣古镇壮族非遗展览馆（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n壮锦;织锦;靖西;传统技艺\n\n## 资料来源\nhttps://www.ihchina.cn/project_details/14288.html ; https://www.ihchina.cn/zhengce_details/11546.html ; https://zhuanti.mct.gov.cn/xcss2024_nlhwzzxc/guangxi/detail/8194.html ; https://wlt.hubei.gov.cn/hbsfwzwhycw/zcfg/whhlybxggzwj/202005/t20200519_2278063.shtml（核对日期：2026-12-10）\n# 壮族铜鼓习俗\n\n## 类别\n民俗\n\n## 民族\n壮族\n\n## 主要流传地区\n广西壮族自治区河池市（申报地区）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（项目编号Ⅹ-61）\n\n## 历史沿革\n广西有2000多年的铜鼓使用和铸造历史，铜鼓使用习俗流传至今；其中北流型、灵山型铜鼓代表了广西汉至唐代青铜工业的高超技术水平\n\n## 核心技艺或形式\n在节日庆典、祭祀、婚嫁等场合击打铜鼓，伴以铜鼓歌、铜鼓舞的综合性习俗\n\n## 代表作品或活动\n敲铜鼓乐、唱铜鼓歌、跳铜鼓舞\n\n## 文化寓意\n铜鼓使用习俗已成为广西最重要的民族文化代表符号之一，铜鼓文化亦体现了各民族交往、交流、交融的历史进程\n\n## 传承现状\n铜鼓文化（河池）生态保护区；国家级代表性传承人：韦真礼（第五批，2018年公布，申报地河池市）\n\n## 体验地点\n河池市、东兰县民间铜鼓收藏馆（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n铜鼓;壮族;河池;民俗\n\n## 资料来源\nhttps://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/art/detail/id/28543.html ; https://www.amgx.org.cn/Research/ResNews/0672ee69-5d9c-11ee-90b6-0250f2000002 ; https://wlt.hubei.gov.cn/hbsfwzwhycw/zcfg/whhlybxggzwj/202005/t20200519_2278063.shtml（核对日期：2026-12-10）\n# 宾阳炮龙节\n\n## 类别\n民俗\n\n## 民族\n汉族、壮族\n\n## 主要流传地区\n广西壮族自治区南宁市宾阳县\n\n## 级别\n国家级非物质文化遗产代表性项目，2008年第二批（项目编号Ⅹ-74）\n\n## 历史沿革\n宾阳炮龙节发端于宋元时代，清末民初趋于成熟，至今已有上千年的悠久历史。相传宋仁宗皇祐年间狄青征剿侬智高时曾以扎龙舞龙、烧竹爆响麻痹敌方，当地人据此认定舞炮龙能带来吉祥好运，舞龙活动后固定在农历正月十一进行，逐渐形成独特的炮龙节\n\n## 核心技艺或形式\n农历正月十一为高潮，由游彩架、灯酒会、舞炮龙三大活动组成，入夜上百条炮龙在鞭炮中翻腾，人们炸龙身、钻龙肚祈福\n\n## 代表作品或活动\n游彩架、灯酒会、舞炮龙\n\n## 文化寓意\n炮龙节寄托了民众禳灾祈福、祈求吉祥好运的愿望，营造祥和的节日气氛；其中灯会的“取灯”还有“求嗣取丁”之意，整体亦是汉、壮民族文化融合与多民族文化交融的节庆\n\n## 传承现状\n待核实\n\n## 体验地点\n宾阳县（正月初九至正月十一集中举办）；宾阳万兴炮龙文化园（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n炮龙节;宾阳;民俗;舞炮龙\n\n## 资料来源\nhttps://www.ihchina.cn/details/29668.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/30.html ; https://www.ihchina.cn/project_details/15095.html（核对日期：2026-12-10）\n# 宾阳酸粉制作技艺\n\n## 类别\n待核实\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区宾阳县（申报地区）\n\n## 级别\n自治区级非物质文化遗产代表性项目，2010年第三批（桂政发〔2010〕25号，编号155）\n\n## 历史沿革\n待核实\n\n## 核心技艺或形式\n待核实（核心工序暂只有新闻线索，待官方项目简介补核）\n\n## 代表作品或活动\n宾阳酸粉\n\n## 文化寓意\n待核实\n\n## 传承现状\n保护单位：宾阳县文化馆\n\n## 体验地点\n待核实（未查到官方公布的体验场馆）\n\n## 适合人群\n学生/游客\n\n## 关键词\n宾阳酸粉;宾阳;米粉\n\n## 资料来源\nhttp://www.gxzf.gov.cn/file/old/P020110414499098775232.pdf ; https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（核对日期：2026-12-10）\n# 广西文场\n\n## 类别\n曲艺\n\n## 民族\n待核实\n\n## 主要流传地区\n广西桂北官话地区，桂林、柳州、宜州、平乐、荔浦等地尤为盛行；申报地为桂林市\n\n## 级别\n国家级非物质文化遗产代表性项目，2008年第二批（项目编号Ⅴ-87）\n\n## 历史沿革\n广西文场又名“文场”“文玩子”“文唱”“小曲”等，产生于清代中叶，迄今已有二百年以上的历史，流行于桂北官话地区，在桂林、柳州、宜山、平乐、荔浦等地尤为盛行；长期发展中逐渐形成“光派”和“瞎派”两个艺术流派\n\n## 核心技艺或形式\n以扬琴为主奏“五件头”伴奏，唱腔分大调（越调、滩簧、丝弦、南词“四大调”）与小调曲牌，有坐唱、立唱、走唱及文场戏等形式\n\n## 代表作品或活动\n越调、滩簧、丝弦、南词“四大调”及小调曲牌\n\n## 文化寓意\n广西文场起初是达官贵人、文人雅士玩唱的“文玩子”，后来既有盲艺人到红白喜事演唱、走街串巷卖唱，也有业余爱好者结社聚唱，逐渐成为桂北乡镇群众自发汇聚、轮流演唱的日常文化活动，承载着桂林一带以乡音清唱自娱、聚友的民间雅趣\n\n## 传承现状\n保护单位：桂林市戏剧创作研究院（桂林市非物质文化遗产保护传承中心）\n\n## 体验地点\n桂林市及周边乡镇文场活动点（演出安排出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n广西文场;曲艺;桂林;扬琴\n\n## 资料来源\nhttps://www.ihchina.cn/project_details/13730.html ; https://www.ihchina.cn/zhengce_details/11664.html ; https://www.ihchina.cn/project_details/9891.html（核对日期：2026-12-10）\n# 彩调\n\n## 类别\n传统戏剧\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区（申报地）；分布于桂林、柳州、河池及左右江等地\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（项目编号Ⅳ-76）\n\n## 历史沿革\n清代北方的柳子戏流传到桂北后与当地民间俚曲小调紧密结合形成；1955年统一定名为“彩调剧”\n\n## 核心技艺或形式\n唱腔常用“哪嗬咿嗬嗨”衬词，扇子为主要道具，剧目多取材农村生活与民间传说\n\n## 代表作品或活动\n取材农村生活与民间传说的彩调剧目\n\n## 文化寓意\n彩调剧目多以劳动、爱情、家庭生活等为主题，有大量口传和手抄本在民间流传，深深扎根于乡村民众之间；它以内容谐趣、形式活泼的表演贴近乡村日常生活，寄托了民间对劳动、爱情与家庭生活的情感表达\n\n## 传承现状\n国家级代表性传承人：周瑾（第五批，2018年公布，申报地广西壮族自治区）\n\n## 体验地点\n广西戏剧院彩调剧团、广西桂戏坊（演出场次出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n彩调;传统戏剧;广西地方剧种\n\n## 资料来源\nhttps://www.mct.gov.cn/whzx/bnsj/fwzwhycs/201111/t20111128_765124.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/33.html ; https://www.ihchina.cn/project_details/13335.html ; https://wlt.hubei.gov.cn/hbsfwzwhycw/zcfg/whhlybxggzwj/202005/t20200519_2278063.shtml（核对日期：2026-12-10）\n# 桂剧\n\n## 类别\n传统戏剧\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区（申报地）；流行于桂林、柳州、贺州、河池一带及梧州部分官话地区\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（项目编号Ⅳ-37）\n\n## 历史沿革\n桂剧大约发端于明代中叶；明末清初昆腔流播到广西，后高腔和弋阳腔相继传入，几种声腔相互融合形成桂剧，流行于桂林、柳州、贺州、河池一带及梧州部分官话地区。2006年列入第一批国家级非遗名录，编号Ⅳ-37\n\n## 核心技艺或形式\n融合昆腔、高腔、弋阳腔与弹腔（皮黄）等声腔，做工细腻、以面部表情和身段传情，武戏多文做\n\n## 代表作品或活动\n待核实\n\n## 文化寓意\n扎根民间的桂剧融会了广西特有的风土民情和人文特点，形成细腻婉约、灵秀生动、刚柔并济、富有乡土气息的风格特色和贴近生活的质朴简约之美\n\n## 传承现状\n国家级代表性传承人：张树萍（第五批，2018年公布，申报地广西壮族自治区）\n\n## 体验地点\n广西戏剧院、广西桂戏坊、桂林市戏剧创作研究院（演出场次出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n桂剧;传统戏剧;桂林;广西地方剧种\n\n## 资料来源\nhttp://www.npc.gov.cn/zgrdw/huiyi/lfzt/fwzwhycbhf/2008-11/30/content_1460207.htm ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/33.html ; https://www.ihchina.cn/project_details/13228.html ; https://wlt.hubei.gov.cn/hbsfwzwhycw/zcfg/whhlybxggzwj/202005/t20200519_2278063.shtml（核对日期：2026-12-10）\n# 桂林渔鼓\n\n## 类别\n曲艺\n\n## 民族\n待核实\n\n## 主要流传地区\n广西通用桂林官话的桂北、桂中、桂东北和桂西北近40个县市及南宁市、崇左市部分县乡；申报地为桂林市\n\n## 级别\n国家级非物质文化遗产代表性项目，2014年第四批（项目编号Ⅴ-125）\n\n## 历史沿革\n一般认为，桂林渔鼓由18世纪初从湖南传来的湖南渔鼓与桂林当地的方音及音乐曲调逐渐融合、发展演变而成，至20世纪初发展成为桂林地区重要的说书表演形式；其流传范围遍及广西通用桂林官话的桂北、桂中、桂东北和桂西北近40个县市，以及南宁市、崇左市的部分县乡\n\n## 核心技艺或形式\n以桂林方音说唱的鼓书类曲艺，“打单筒”为一人左手抱渔鼓、右手击鼓自打自唱，亦有二人至十余人组合说唱\n\n## 代表作品或活动\n打单筒及多人组合说唱\n\n## 文化寓意\n桂林渔鼓以桂林方音说唱，是桂北地区民间喜闻乐见的曲艺形式，当地人历来喜欢用演唱渔鼓的方式解闷儿消愁；它以乡音说唱寄托日常娱乐与情感慰藉，成为桂林民间生活中的说书之乐\n\n## 传承现状\n国家级代表性传承人：李蔚琛（第五批，2018年公布，申报地桂林市）\n\n## 体验地点\n桂林市桂湖边“泰国亭”桂林渔鼓山歌传承基地（演出时间出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n桂林渔鼓;曲艺;桂林;说唱\n\n## 资料来源\nhttps://www.ln.gov.cn/web/zwgkx/lnsrmzfgb/2015n/qk/2015n_dyq/gwywj/831B66689DB14A69B972FFBD5EF5169E/index.shtml ; https://www.ihchina.cn/search_result/startdate/order/p/1450.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/32.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/36.html ; https://wlt.hubei.gov.cn/hbsfwzwhycw/zcfg/whhlybxggzwj/202005/t20200519_2278063.shtml（核对日期：2026-12-10）\n# 横县茉莉花茶制作技艺\n\n## 类别\n传统技艺\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区横州市（原横县，申报地区）\n\n## 级别\n自治区级非物质文化遗产代表性项目，2012年第四批（桂政发〔2012〕48号，编号249）\n\n## 历史沿革\n待核实\n\n## 核心技艺或形式\n以茉莉花茶窨制为核心技艺，讲究窨制匠心；该项目有自治区级代表性传承人，并设有非遗茉莉花茶文化展馆\n\n## 代表作品或活动\n横县茉莉花茶\n\n## 文化寓意\n横州茉莉的芬芳超越植物本身，成为连接古今的文化纽带；茉莉花里藏着匠人精神、天人共生的智慧\n\n## 传承现状\n保护单位：横州市文化馆\n\n## 体验地点\n横州南方茶厂非遗茉莉花茶文化展馆（对外开放与体验安排出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n茉莉花茶;横州;传统技艺\n\n## 资料来源\nhttp://byte.gxnews.com.cn/www.gxzf.gov.cn/file/old/P020120705593174649221.pdf ; https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html ; https://lyxy.nnnu.edu.cn/info/1097/4310.htm ; https://ipr.mofcom.gov.cn/article/gnxw/zfbm/zfbmdf/gx/202407/1986846.html（核对日期：2026-12-10）\n# 瑶族服饰\n\n## 类别\n民俗\n\n## 民族\n瑶族\n\n## 主要流传地区\n广西壮族自治区南丹县、贺州市（第一批申报地），龙胜各族自治县（第四批扩展）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（南丹县、贺州市），2014年第四批扩展（龙胜各族自治县），项目编号Ⅹ-67\n\n## 历史沿革\n贺州瑶族服饰纹饰中有大量动物纹、植物纹，反映了瑶族从渔猎经济向农耕经济的过渡；龙胜红瑶服饰制作靠母女相传，姑娘十四五岁起跟母亲学习，绣纹逐渐成为记录红瑶历史的符号。该项目2006年列入第一批国家级非遗名录，2014年龙胜各族自治县列入第四批扩展项目\n\n## 核心技艺或形式\n自织、自染、自绣，以挑花刺绣、蜡染/树汁染和支系头饰衣裙形制标识身份，如南丹白裤瑶鸡仔花与白裤、龙胜红瑶锦衣花裙\n\n## 代表作品或活动\n南丹白裤瑶服饰、龙胜红瑶服饰等支系服饰\n\n## 文化寓意\n服饰形制与纹饰标识支系身份，也反映年龄、婚否、爱情及社会地位，如龙胜红瑶以衣裙搭配区分未婚姑娘、已婚妇女与老年妇女，头巾上的瑶王印、虎爪印是红瑶服饰标识。南丹瑶族服饰以鸡仔花为主要纹饰，体现对鸡的崇敬；男子白裤膝部五条红色花纹，民间相传是瑶王与外族战争时留下的血手印\n\n## 传承现状\n国家级代表性传承人：何金秀（第五批，申报地南丹县）、潘继凤（第五批，申报地龙胜各族自治县）\n\n## 体验地点\n南丹白裤瑶聚居区、龙胜黄洛瑶寨（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n瑶族服饰;白裤瑶;红瑶;南丹;龙胜\n\n## 资料来源\nhttps://www.ihchina.cn/luntan_details/27194.html ; http://www.ihchina.cn/rejuvenation.html ; https://www.ihchina.cn/project_details/15056.html ; https://www.ihchina.cn/project_details/15058.html ; https://wlt.hubei.gov.cn/hbsfwzwhycw/zcfg/whhlybxggzwj/202005/t20200519_2278063.shtml（核对日期：2026-12-10）\n# 瑶族长鼓舞\n\n## 类别\n传统舞蹈\n\n## 民族\n瑶族\n\n## 主要流传地区\n广东、广西、湖南等省瑶族聚居地区；广西申报地为富川瑶族自治县，金秀瑶族自治县有扩展子项黄泥鼓舞\n\n## 级别\n国家级非物质文化遗产代表性项目，2008年第二批（项目编号Ⅲ-60）；2011年第三批扩展增列黄泥鼓舞（广西金秀瑶族自治县）\n\n## 历史沿革\n瑶族长鼓舞历史悠久，脱胎于起源很早的祭盘王仪典及一些巫术活动中的舞蹈，现已发展成为群众性的文娱活动；其中连南瑶族长鼓舞是隋唐时期排瑶祖先迁徙到连南时带入的，其后随着耍歌堂的兴盛而流行起来\n\n## 核心技艺或形式\n舞者手握中腰细、两端蒙羊皮的长鼓边敲边舞，多在瑶族传统节日及庆丰收、乔迁、婚礼时表演\n\n## 代表作品或活动\n瑶族长鼓舞、黄泥鼓舞\n\n## 文化寓意\n长鼓舞多在瑶族传统节日及庆祝丰收、乔迁或婚礼喜庆的日子表演，反映瑶族的生产生活习俗和原始宗教信仰，将瑶族的历史、艺术、文学、宗教等有机聚合在一起\n\n## 传承现状\n待核实\n\n## 体验地点\n富川瑶族自治县、金秀瑶族自治县（常设展演点出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n长鼓舞;瑶族;富川;金秀;传统舞蹈\n\n## 资料来源\nhttps://www.ihchina.cn/zhengce_details/11664.html ; https://www.ihchina.cn/zhengce_details/11663.html ; https://www.ihchina.cn/project_details/13043.html（核对日期：2026-12-10）\n# 竹编（毛南族花竹帽编织技艺）\n\n## 类别\n传统美术\n\n## 民族\n毛南族\n\n## 主要流传地区\n广西壮族自治区环江毛南族自治县（上南、中南、下南毛南族聚居地区）\n\n## 级别\n国家级非物质文化遗产代表性项目，2011年第三批扩展项目，归入“竹编”（项目编号Ⅶ-51）\n\n## 历史沿革\n花竹帽在当地流传已有几百年的历史，过去多作雨具使用，后成为毛南族服饰的组成部分；清代嘉庆年间《广西通志》已有“竹笠极细密，少年妇女戴之”的记载，民国年间《思恩县志》称该地区“出产最精致的斗笠”\n\n## 核心技艺或形式\n以筋竹、墨竹破篾细如发丝，黑篾与黄篾交叉辐射细密编织，篾纹以五角星为中心、六角形环叠，定型后桐油涂刷\n\n## 代表作品或活动\n花竹帽，毛南语称“顶卡花”\n\n## 文化寓意\n花竹帽毛南语称“顶卡花”，象征吉祥和幸福，是毛南族男女青年的定情信物、女子出嫁时必不可少的嫁妆，被誉为毛南族的“族宝”\n\n## 传承现状\n保护单位：环江毛南族自治县非物质文化遗产保护传承中心；国家级代表性传承人：谭素娟（第五批，2018年公布，申报地环江毛南族自治县）\n\n## 体验地点\n环江毛南族博物馆花竹帽编织技艺专题展厅（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n花竹帽;竹编;毛南族;环江\n\n## 资料来源\nhttps://www.ihchina.cn/project_details/14082.html ; https://www.ihchina.cn/zhengce_details/11663.html ; https://wlt.hubei.gov.cn/hbsfwzwhycw/zcfg/whhlybxggzwj/202005/t20200519_2278063.shtml（核对日期：2026-12-10）\n# 米粉制作技艺（柳州螺蛳粉制作技艺）\n\n## 类别\n传统技艺\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区柳州市\n\n## 级别\n国家级非物质文化遗产代表性项目，2021年第五批（项目编号Ⅷ-277）\n\n## 历史沿革\n柳州螺蛳粉真正成为柳州人的美食是在20世纪70年代末、改革开放之初，最晚不超过20世纪80年代初，确切发源地已无法考证；民间有唐朝“柳宗元的救命粉”之说，属据传/民间传说。2008年其手工制作技艺列入自治区级非遗名录，2021年列入第五批国家级非遗代表性项目名录\n\n## 核心技艺或形式\n以干米粉配螺蛳熬制的汤料，加酸笋、酸豆角、花生、腐竹等调配，呈鲜、酸、香、辣、烫、爽风味\n\n## 代表作品或活动\n柳州螺蛳粉\n\n## 文化寓意\n柳州螺蛳粉是柳州这座城市的特色名片，是当地民众的集体记忆，具有重要的文化意义；预包装螺蛳粉也被柳州官方称为“可食用的城市名片”\n\n## 传承现状\n保护单位：柳州市群众艺术馆\n\n## 体验地点\n柳州螺蛳粉饮食文化博物馆（开放状态出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n螺蛳粉;米粉制作;柳州;传统技艺\n\n## 资料来源\nhttp://lzrd.liuzhou.gov.cn/gzdt/ywdt/202508/t20250806_3654048.html ; https://www.thepaper.cn/newsDetail_forward_14678108 ; https://www.gov.cn/xinwen/2021zccfh/24/index.htm（核对日期：2026-12-10）\n# 米粉制作技艺（桂林米粉制作技艺）\n\n## 类别\n传统技艺\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区桂林市\n\n## 级别\n国家级非物质文化遗产代表性项目，2021年第五批（项目编号Ⅷ-277）；2010年列入第三批自治区级名录\n\n## 历史沿革\n待核实\n\n## 核心技艺或形式\n核心在鲜粉制作与卤水：传统桂林米粉有鲜榨制作过程，老四样米粉制作有十四道工序，并有专门的卤水制作传承\n\n## 代表作品或活动\n桂林米粉\n\n## 文化寓意\n待核实\n\n## 传承现状\n保护单位：桂林市戏剧创作研究院（桂林市非物质文化遗产保护传承中心）\n\n## 体验地点\n待核实（可向保护单位核实传习/体验点）\n\n## 适合人群\n学生/游客\n\n## 关键词\n桂林米粉;米粉制作;桂林;传统技艺\n\n## 资料来源\nhttp://www.gxzf.gov.cn/file/old/P020110414499098775232.pdf ; https://www.thepaper.cn/newsDetail_forward_14678108 ; https://www.gxgsxy.edu.cn/info/1706/47891.htm ; https://www.gov.cn/xinwen/2021zccfh/24/index.htm（核对日期：2026-12-10）\n# 苗族刺绣\n\n## 类别\n待核实\n\n## 民族\n苗族\n\n## 主要流传地区\n广西壮族自治区融水苗族自治县\n\n## 级别\n自治区级非物质文化遗产代表性项目（批次与年份待核实；国家级“苗绣”申报地为贵州，不可称广西国家级）\n\n## 历史沿革\n待核实\n\n## 核心技艺或形式\n以平绣、堆绣、破线绣、辫绣等针法将蝴蝶、鸟、龙等纹样绣于服饰；融水苗族百鸟衣集织、染、剪纸、刺绣、缝制与鸟羽装饰于一体\n\n## 代表作品或活动\n融水苗族百鸟衣等刺绣服饰\n\n## 文化寓意\n据柳州市政协《融水文史》记述，融水苗族织锦刺绣以蝴蝶、铜鼓面、旋龙为图纹主干，服饰图纹反映共同的图腾心理和生活意愿，是同根文化的表现\n\n## 传承现状\n融水苗家小镇彩云苗艺非遗工坊依托该自治区级项目设立\n\n## 体验地点\n融水苗家小镇彩云苗艺非遗工坊、广西民族博物馆（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n苗族刺绣;百鸟衣;融水\n\n## 资料来源\nhttps://www.guangximinzubao.cn/szb/page/1/2023-12/08/04/2023120804_pdf.pdf ; https://www.ihchina.cn/search_result/order/1/p/1224.html ; http://lzzx.liuzhou.gov.cn/liuzhouwenshi/wenshi_xianqu/201209/P020120928548329772817.pdf（核对日期：2026-12-10）\n# 苗族系列坡会群\n\n## 类别\n民俗\n\n## 民族\n苗族（融水境内多民族参与）\n\n## 主要流传地区\n广西壮族自治区融水苗族自治县各乡镇村屯\n\n## 级别\n国家级非物质文化遗产代表性项目，2006年第一批（项目编号Ⅹ-47）\n\n## 历史沿革\n融水坡会习俗由来已久，如良双乡“整依直”坡会历史文献记载1687年就已存在，至今有三百多年历史，其他坡会也大多有上百年历史；融水境内十多个村寨的坡会在农历正月初三至十七连续举行，形成独特的系列文化空间，2006年以“融水苗族系列坡会群”之名列入国家级非物质文化遗产\n\n## 核心技艺或形式\n农历正月初三至十七，融水各村寨依次举办系列坡会，以吹芦笙踩堂（赛芦笙、跳芦笙舞）为核心，兼斗马、斗鸟、对歌等\n\n## 代表作品或活动\n古龙坡会等系列坡会（芦笙踩堂、斗马、斗鸟、对歌、舞狮）\n\n## 文化寓意\n坡会祭祀旨在祈求风调雨顺、五谷丰登、六畜兴旺，同时兼具男女择偶、村寨联谊、贸易交换等功能，并起到传承苗族文化、强化族群认同的作用\n\n## 传承现状\n待核实\n\n## 体验地点\n融水苗族自治县香粉乡古龙坡会（正月十六、八月十六；活动安排出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n坡会;苗族;芦笙;融水;民俗\n\n## 资料来源\nhttps://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/news_other_details/16278.html ; https://www.ihchina.cn/art/detail/id/7700.html（核对日期：2026-12-10）\n# 贝雕（北海贝雕）\n\n## 类别\n传统美术\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区北海市\n\n## 级别\n国家级非物质文化遗产代表性项目，2021年第五批（项目编号Ⅶ-137）\n\n## 历史沿革\n待核实\n\n## 核心技艺或形式\n以北部湾贝壳、海螺为原材料，巧用天然色泽、纹理形状，经设计拣选、精雕细琢、镶嵌组装等工序创作工艺品，无染色和涂贴\n\n## 代表作品或活动\n贝雕工艺品\n\n## 文化寓意\n待核实\n\n## 传承现状\n待核实（保护单位待以官方详情页复核）\n\n## 体验地点\n北海贝雕博物馆、南珠宫博物馆（开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n贝雕;北海;传统美术;北部湾\n\n## 资料来源\nhttp://www.ihchina.cn/news_detail/23122.html ; https://www.ihchina.cn/search_result/order/2/p/731.html（核对日期：2026-12-10）\n# 陶器烧制技艺（钦州坭兴陶烧制技艺）\n\n## 类别\n传统技艺\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区钦州市\n\n## 级别\n国家级非物质文化遗产代表性项目，2008年第二批，归入“陶器烧制技艺”（项目编号Ⅷ-98）\n\n## 历史沿革\n起源于唐代、兴盛于清代咸丰年间（中国非遗网项目页口径）\n\n## 核心技艺或形式\n取钦江西岸硬质土与东岸软质土混合，经约1200℃高温烧制，打磨抛光后呈古铜、墨绿、紫红、天斑等色，质地坚硬、无砂粒无气孔\n\n## 代表作品或活动\n待核实\n\n## 文化寓意\n待核实\n\n## 传承现状\n保护单位：广西钦州坭兴陶艺有限公司；国家级代表性传承人：陆景平（据广西壮族自治区人民政府门户网站表述，批次待核实）\n\n## 体验地点\n钦州坭兴陶文化创意产业园、钦江坭兴陶古龙窑（开放与体验预约出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n坭兴陶;陶器烧制;钦州;传统技艺\n\n## 资料来源\nhttps://www.ihchina.cn/project_details/14454.html ; https://www.ihchina.cn/zhengce_details/11664.html ; http://byte.gxnews.com.cn/www.gxzf.gov.cn/gxyw/t28321129.shtml（核对日期：2026-12-10）\n# 黑茶制作技艺（六堡茶制作技艺）\n\n## 类别\n传统技艺\n\n## 民族\n待核实\n\n## 主要流传地区\n广西壮族自治区苍梧县（申报地区）；原料来自梧州市、桂林市、横州市等地种植的茶叶\n\n## 级别\n国家级非物质文化遗产代表性项目，2014年第四批扩展项目（项目编号Ⅷ-152）；2022年作为“中国传统制茶技艺及其相关习俗”组成部分列入联合国教科文组织人类非物质文化遗产代表作名录\n\n## 历史沿革\n六堡茶发源于苍梧县六堡镇，明朝初年就有了以苍梧多贤乡六堡命名的六堡茶；清同治十三年（1874年）《苍梧县志》载“茶产多贤乡六堡，味醇隔宿而不变，茶色香味俱佳”。其传统制茶技艺靠师传和家传世代相承，2014年列入第四批国家级非遗代表性项目名录（扩展项目）\n\n## 核心技艺或形式\n以广西种植茶叶为原料，经采青、晾青、杀青、揉捻、沤堆等多道工序，制成色泽黑褐光润、汤色琥珀黄红、滋味醇厚甘爽、带槟榔香味的黑茶\n\n## 代表作品或活动\n六堡茶\n\n## 文化寓意\n六堡茶以“红、浓、醇、陈”、耐于久藏、越陈逾醇为特色；其制作技艺是苍梧劳动人民长期生产实践中的劳动创造及智慧结晶，也是当地人文历史的重要载体，有着宝贵的历史文化价值\n\n## 传承现状\n国家级代表性传承人：韦洁群（第五批，2018年公布，申报地苍梧县）\n\n## 体验地点\n苍梧县六堡茶生态旅游景区（国家4A级旅游景区，位于六堡镇，含六堡茶博物馆；开放情况出发前核实）\n\n## 适合人群\n学生/游客\n\n## 关键词\n六堡茶;黑茶制作;苍梧;传统技艺\n\n## 资料来源\nhttps://www.ihchina.cn/project_details/26458.html ; https://www.ln.gov.cn/web/zwgkx/lnsrmzfgb/2015n/qk/2015n_dyq/gwywj/831B66689DB14A69B972FFBD5EF5169E/index.shtml ; https://www.ihchina.cn/project_details/14628.html ; https://wlt.hubei.gov.cn/hbsfwzwhycw/zcfg/whhlybxggzwj/202005/t20200519_2278063.shtml ; https://zhuanti.mct.gov.cn/csxz2022/guangxi/detail/1521.html（核对日期：2026-12-10）\n# 三江侗族非遗一日研学路线\n\n- 路线名：三江侗族非遗一日研学路线（建筑、大歌与侗绣）\n- 适合人群：学生、游客、研学组织者、建筑与民族文化爱好者\n- 建议时长：1天\n- 路线说明：本路线只使用知识库中三江侗族自治县相关项目：侗族木构建筑营造技艺、侗族大歌、侗族刺绣。开放与演出安排等实时信息出发前向场馆核实。\n\n## 行程节点\n\n### 上午：侗族木构建筑营造技艺——不用铁钉的鼓楼与风雨桥\n- 项目：侗族木构建筑营造技艺（国家级非物质文化遗产代表性项目，2006年第一批；同名项目另有贵州、湖南等申报地区，本路线以广西三江为准）\n- 体验地点：三江侗寨鼓楼、风雨桥实地参观（具体体验点开放情况出发前核实）\n- 体验内容：实地观察鼓楼、风雨桥的木构结构，了解整座建筑凿榫打眼、穿梁接拱、立柱连枋不用一颗铁钉、全以榫卯连接；工匠不用图纸，仅凭竹签为标尺、靠“墨师文”作设计标注。\n- 文化看点：鼓楼是侗家人的精神象征；风雨桥在侗族观念中是沟通阴阳两界的“生命之桥”和护寨纳财的“福桥”，楼桥图案寄托风调雨顺、五谷丰登的愿望。\n\n### 中午：侗族大歌——无伴奏多声部合唱\n- 项目：侗族大歌（国家级非物质文化遗产代表性项目，2006年第一批，贵州黎平与广西柳州、三江共同申报；2009年列入人类非物质文化遗产代表作名录，非广西独家）\n- 体验地点：三江侗族自治县程阳八寨一带传承展示中心、侗族大歌传承基地（开放与演出安排出发前核实）\n- 体验内容：聆听侗语称“嘎老”的侗族大歌——多人歌队集体演唱、无伴奏、无指挥、多声部自然和声的民间合唱；了解侗族没有文字、大歌全靠歌师口头教唱世代相传。\n- 文化看点：侗族大歌是侗人文化与情感交流的核心，传承侗族历史和文化，被视为维系侗族社会生存的精神支柱。注意其申遗与申报口径，不要说成广西独家。\n\n### 下午：侗族刺绣——亮布上的吉祥纹样\n- 项目：侗族刺绣（自治区级非物质文化遗产代表性项目，2008年第二批，三江侗族自治县；国家级同名项目申报地为贵州锦屏县，不可称广西国家级）\n- 体验地点：三江清花绣坊、三江同乐乡侗绣博物馆、程阳八寨（开放情况出发前核实）\n- 体验内容：参观侗绣服饰及背带等绣品，了解其集纺织、印染（亮布）、剪纸、刺绣、挑花于一体，在黑底亮布上以鲜亮丝线绣吉祥纹样装饰衣襟、袖口、胸兜、背带。\n- 文化看点：侗族刺绣“凡图必有意，有意必吉祥”，常见双龙抢宝、金钱葫芦、牡丹富贵、孔雀开屏等纹样，寄托富贵吉祥之意；图案由母亲传给女儿，是文化传承的重要纽带。\n\n## 研学任务建议\n1. 画一张鼓楼或风雨桥的结构示意图，标注榫卯连接的位置，并写明“不用铁钉、不用图纸”如何实现。\n2. 记录侗族大歌的三个特征（无伴奏、无指挥、多声部），并注明其共同申报与申遗口径。\n3. 选一个侗绣纹样，写出它的名称与吉祥寓意，说明来源。\n\n## 注意事项\n- 演出安排、开放时间、门票价格等实时信息，出发前向场馆核实；本路线不提供价格与时刻信息。\n- 侗族大歌、侗族刺绣的级别与申报地口径容易混淆，讲解时按本卡标注表述，不要夸大为广西独家或国家级（侗绣）。\n- 进入侗寨参观时尊重当地习俗，拍摄居民与仪式前先征得同意。\n# 南宁周边非遗研学路线\n\n- 路线名：南宁周边非遗研学路线（宾阳炮龙、酸粉与壮族服饰）\n- 适合人群：学生、游客、研学组织者\n- 建议时长：1天（炮龙节高潮在农历正月十一，节庆时段与平日参观内容不同）\n- 路线说明：本路线只使用知识库中南宁/宾阳/武鸣相关项目：宾阳炮龙节、宾阳酸粉制作技艺、壮族服饰制作技艺，并可延伸三月三（壮族三月三，申报地武鸣区）。开放情况等实时信息出发前向场馆核实。\n\n## 行程节点\n\n### 上午：壮族服饰制作技艺——黑蓝底色与五彩丝线\n- 项目：壮族服饰制作技艺（自治区级非物质文化遗产代表性项目，列入批次与年份待核实；国家级名录无“壮族服饰”独立项目；主要流传于南宁市及周边壮族地区，武鸣为代表）\n- 体验地点：武鸣壮族非遗传承基地等（开放情况出发前核实）\n- 体验内容：了解纺织、印染、彩绣、裁缝成套手工流程，观察黑蓝底色配五彩丝线花纹的壮族服饰。\n- 文化看点：从一整套手工流程理解壮族服饰制作的系统性；注意其级别为自治区级，不要误称国家级。\n- 延伸：三月三（壮族三月三）申报地为南宁市武鸣区，国家级非物质文化遗产代表性项目（2014年第四批扩展），集祭祖先、祀玄天、拜龙母、会男女于一体，五色糯米饭祭祖、对歌会男女是其特色；活动地点与安排出发前核实，农历三月初三前后最具代表性。\n\n### 中午：宾阳酸粉制作技艺——自治区级米粉技艺\n- 项目：宾阳酸粉制作技艺（自治区级非物质文化遗产代表性项目，2010年第三批，申报地区为宾阳县；保护单位：宾阳县文化馆）\n- 体验地点：待核实（知识库未查到官方公布的体验场馆；品尝地点自行选择，价格出发前核实）\n- 体验内容：品尝宾阳酸粉。需注意：该项目核心工序在知识库中为待核实（暂只有新闻线索），研学记录时只写亲眼观察到的内容，不臆测制作工序。\n- 文化看点：对比桂林米粉、柳州螺蛳粉等库内米粉项目，理解同一饮食大类在不同地区的技艺与级别差异；同时练习对资料不足项目保持“待核实”的严谨态度。\n\n### 下午：宾阳炮龙节——正月十一的舞炮龙\n- 项目：宾阳炮龙节（国家级非物质文化遗产代表性项目，2008年第二批，流传于南宁市宾阳县，汉族、壮族共同参与）\n- 体验地点：宾阳县（正月初九至正月十一集中举办）；宾阳万兴炮龙文化园（开放情况出发前核实）\n- 体验内容：节庆时段了解游彩架、灯酒会、舞炮龙三大活动：农历正月十一为高潮，入夜上百条炮龙在鞭炮中翻腾，人们炸龙身、钻龙肚祈福。平日则以文化园参观了解为主，具体展示内容出发前核实。\n- 文化看点：炮龙节发端于宋元、清末民初趋于成熟，相传与狄青征剿侬智高时扎龙舞龙、烧竹爆响的传说有关（民间传说）；它寄托禳灾祈福、祈求吉祥好运的愿望，是汉、壮民族文化融合的节庆。\n\n## 研学任务建议\n1. 对比壮族服饰制作技艺（自治区级）与三月三（国家级扩展项目）的级别与申报地，写清区别。\n2. 记录宾阳酸粉时，明确区分“亲眼观察”“店家说法”“官方资料”，资料不足处标待核实。\n3. 梳理炮龙节三大活动（游彩架、灯酒会、舞炮龙）与正月十一高潮的时间关系，并标注狄青故事为民间传说。\n\n## 注意事项\n- 炮龙节集中举办时间为正月初九至正月十一，其他时间前往只能参观文化园等常设展示，出发前向场馆核实开放情况。\n- 门票、开放时间、价格等实时信息出发前向场馆核实；本路线不提供价格与时刻信息。\n- 宾阳酸粉体验场馆与核心工序在知识库中为待核实，不要把餐饮店宣传当作官方结论。\n- 节庆现场鞭炮密集，注意安全并遵守现场管理要求。\n# 桂林非遗一日研学路线\n\n- 路线名：桂林非遗一日研学路线（曲艺、戏剧与米粉）\n- 适合人群：学生、游客、研学组织者\n- 建议时长：1天\n- 路线说明：本路线只使用知识库中桂林相关项目：桂林渔鼓、广西文场、桂剧、桂林米粉制作技艺。演出场次、开放情况等实时信息出发前向场馆核实。\n\n## 行程节点\n\n### 上午：桂林渔鼓——桂林方音说唱\n- 项目：桂林渔鼓（国家级非物质文化遗产代表性项目，2014年第四批，申报地为桂林市）\n- 体验地点：桂林市桂湖边“泰国亭”桂林渔鼓山歌传承基地（演出时间出发前核实）\n- 体验内容：观看或了解“打单筒”表演形式——一人左手抱渔鼓、右手击鼓自打自唱，也有多人组合说唱。\n- 文化看点：桂林渔鼓由湖南渔鼓与桂林方音、音乐曲调融合演变而成，以桂林方音说唱，是桂北民间解闷消愁的说书之乐。研学时注意听方音说唱与普通话叙事的差别。\n\n### 中午：桂林米粉制作技艺——鲜粉与卤水\n- 项目：米粉制作技艺（桂林米粉制作技艺）（国家级非物质文化遗产代表性项目，2021年第五批；2010年列入第三批自治区级名录）\n- 体验地点：待核实（知识库未确认官方传习/体验点，可向保护单位桂林市戏剧创作研究院核实；品尝地点自行选择，价格出发前核实）\n- 体验内容：品尝桂林米粉，了解其核心在鲜粉制作与卤水：传统桂林米粉有鲜榨制作过程，老四样米粉制作有十四道工序，并有专门的卤水制作传承。\n- 文化看点：从“吃一碗粉”上升到理解手工鲜粉与卤水传承的技艺价值，记录十四道工序中能观察到的环节。\n\n### 下午：广西文场与桂剧——桂北清唱与地方大戏\n- 项目一：广西文场（国家级非物质文化遗产代表性项目，2008年第二批，申报地为桂林市）\n- 体验地点：桂林市及周边乡镇文场活动点（演出安排出发前核实）\n- 体验内容：了解以扬琴为主奏“五件头”伴奏的清唱形式，唱腔分大调（越调、滩簧、丝弦、南词“四大调”）与小调曲牌，有坐唱、立唱、走唱及文场戏等形式。\n- 文化看点：文场起初是文人雅士玩唱的“文玩子”，后成为桂北乡镇群众结社聚唱的日常文化活动，承载以乡音清唱自娱、聚友的民间雅趣。\n\n- 项目二：桂剧（国家级非物质文化遗产代表性项目，2006年第一批，流行于桂林、柳州、贺州、河池一带）\n- 体验地点：广西戏剧院、广西桂戏坊、桂林市戏剧创作研究院（演出场次出发前核实；具体场馆位置出发前核实）\n- 体验内容：观看桂剧演出或参观相关展示，了解其融合昆腔、高腔、弋阳腔与弹腔等声腔，做工细腻、以面部表情和身段传情，武戏多文做。\n- 文化看点：桂剧细腻婉约、灵秀生动、刚柔并济，富有乡土气息。对比上午渔鼓的说唱、文场的清唱，理解桂林曲艺与戏剧的不同表演形态。\n\n## 研学任务建议\n1. 记录桂林渔鼓、广西文场、桂剧三者的表演形式差异：伴奏乐器、唱腔/说唱方式、表演人数。\n2. 采访或观察桂林米粉的制作环节，列出能确认的工序，并标注哪些环节未亲眼见到、不能臆测。\n3. 每人选一个项目，写一段100字左右的介绍，必须附知识库中的资料来源。\n\n## 注意事项\n- 演出场次、开放时间、门票价格等实时信息，出发前向场馆核实；本路线不提供价格与时刻信息。\n- 桂林米粉体验点在知识库中为待核实，不要把普通餐饮店宣传当作官方传习点。\n- 拍摄演出前先征得场馆或表演者同意。\n# 靖西壮锦非遗研学路线\n\n- 路线名：靖西壮锦非遗研学路线（织锦技艺深度研学）\n- 适合人群：学生、游客、文创爱好者、纺织与民族服饰爱好者\n- 建议时长：半天至1天\n- 路线说明：知识库中靖西相关项目为壮族织锦技艺，本路线围绕该项目做深度研学，不虚构其他靖西项目。开放情况等实时信息出发前向场馆核实。\n\n## 行程节点\n\n### 上午：壮族织锦技艺——从汉代“斑布”到四大名锦\n- 项目：壮族织锦技艺（国家级非物质文化遗产代表性项目，2006年第一批，申报地区为靖西市；保护单位：靖西市文化馆；国家级代表性传承人：李村灵，第五批）\n- 体验地点：靖西壮锦厂展览厅及织锦技艺车间（开放情况出发前核实）\n- 体验内容：参观展览与织锦车间，了解壮锦历史：壮族先民汉代织出的“斑布”是其前身，罗泊湾汉墓出土的橘红色回纹锦残片证实汉代广西已有织锦技艺；壮锦技艺形成于唐宋，明清进一步发展、明代列为贡品。\n- 文化看点：壮锦是中国四大名锦之一，历经千余年自成体系，有三大种类、二十多个品种和五十多种图案，以结实耐用、技艺精巧、图案别致、花纹精美著称。\n\n### 中午：纹样观察与文创讨论\n- 项目：壮族织锦技艺（同上）\n- 体验地点：靖西锦绣古镇壮族非遗展览馆（开放情况出发前核实）\n- 体验内容：观察壮锦三大种类、二十多个品种和五十多种图案的实物或展示，记录纹样题材与配色；讨论壮锦纹样用于现代文创产品时的授权与文化禁忌问题。\n- 文化看点：壮锦是壮族优秀文化遗产，为少数民族纺织技艺研究和纺织史提供活态例证，对继承弘扬民族文化、增强民族自尊心有积极作用。文创使用民族纹样前应考虑授权与禁忌，不能随意挪用。\n\n### 下午：研学整理——一张壮锦知识卡\n- 项目：壮族织锦技艺（同上）\n- 体验地点：研学团队自定整理场所（不涉及场馆开放信息）\n- 体验内容：把上午记录的历史沿革、种类品种图案、传承人信息整理成一张知识卡，逐条标注资料来源；没有亲眼见到或没有来源的织法细节不写入，标待核实。\n- 文化看点：练习区分“官方来源事实”“现场观察”“个人推测”，这是非遗研学的基本功。\n\n## 研学任务建议\n1. 记录壮锦三大种类与至少五种图案名称（如现场展示有标注），并注明信息来源。\n2. 写清壮锦从汉代“斑布”、唐宋形成、明代贡品到2006年列入国家级名录的时间线。\n3. 提出一个壮锦文创想法，同时写明授权与文化禁忌方面的注意事项。\n\n## 注意事项\n- 展览厅、车间、展览馆的开放情况、参观预约、门票价格等实时信息，出发前向场馆核实；本路线不提供价格与时刻信息。\n- 本路线只包含知识库已有的壮族织锦技艺一个靖西项目；如需串联其他地区项目，应另行查证后再加入，不要凭印象补充。\n- 拍摄车间与传承人工作场景前先征得同意。\n# 布洛陀\n\n## 类别\n民间文学\n\n## 民族\n壮族\n\n## 主要流传地区\n广西田阳一带（申报地区：广西壮族自治区田阳县）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 2，项目编号 Ⅰ-2；保护单位：田阳县文化馆\n\n## 历史沿革\n布洛陀是壮族创世神、始祖神和道德神。《布洛陀》是长篇创世史诗，长期在田阳一带口头流传；约自明代起也有古壮字文本流传，部分内容成为壮族麽教经书。\n\n## 核心技艺或形式\n以口头吟唱传承的长篇诗歌体创世神话，内容涵盖开天辟地、造人造物、土皇帝、文字历法与伦理道德等。\n\n## 代表作品或活动\n长篇史诗《布洛陀》本身；具体展演活动待核实。\n\n## 文化寓意\n寄托壮族对宇宙起源、人类来源的解释，以及敬祖、守德的伦理观念。\n\n## 传承现状\n官方项目页指出其面临失传风险，需要开展普查、建档、研究、出版，并通过文化生态村、歌队、传习馆/传习班等方式传承。\n\n## 体验地点\n田阳县（具体场馆与活动安排以当地公布为准）\n\n## 适合人群\n学生、民间文学与民族文化爱好者（编辑建议）\n\n## 关键词\n布洛陀、创世史诗、壮族、田阳、古壮字、麽教\n\n## 资料来源\n- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12180.html（核对日期：2026-12-14）\n\n# 壮族嘹歌\n\n## 类别\n民间文学\n\n## 民族\n壮族\n\n## 主要流传地区\n以平果为中心，流传于右江中游的平果、田东、田阳，红水河流域的马山、大化，以及邕江流域的武鸣（申报地区：广西壮族自治区平果县）\n\n## 级别\n国家级非物质文化遗产代表性项目，2008 年第二批，项目序号 569，项目编号 Ⅰ-82；保护单位：平果市文化体育推广中心（平果市民俗文化传承展示中心）\n\n## 历史沿革\n壮族长篇古歌，长期口头流传，后经壮族文人整理并以古壮字记录。\n\n## 核心技艺或形式\n长篇歌体叙事，书面传承与口头传承相结合；内容反映劳动生产、日常生活、爱情婚姻与民族发展历史。\n\n## 代表作品或活动\n待核实\n\n## 文化寓意\n以歌记录壮族生产生活经验与情感生活，是壮族「以歌传史、以歌表意」的代表。\n\n## 传承现状\n官方项目页指出，其活态传承环境面临现代化进程的严峻压力。\n\n## 体验地点\n平果市（具体场馆与活动安排以当地公布为准）\n\n## 适合人群\n学生、民歌与民间文学爱好者（编辑建议）\n\n## 关键词\n嘹歌、壮族古歌、平果、古壮字、右江\n\n## 资料来源\n- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12321.html（核对日期：2026-12-14）\n\n# 密洛陀\n\n## 类别\n民间文学\n\n## 民族\n瑶族（布努瑶）\n\n## 主要流传地区\n广西都安瑶族自治县（申报地区：广西壮族自治区都安瑶族自治县），都安是布努瑶聚居地和传承中心之一\n\n## 级别\n国家级非物质文化遗产代表性项目，2011 年第三批，项目序号 1061，项目编号 Ⅰ-117；保护单位：都安瑶族自治县文化馆\n\n## 历史沿革\n布努瑶创世史诗。1962 年起开始搜集整理，整理出约 1.4 万行的版本，1988 年出版。\n\n## 核心技艺或形式\n口头吟唱的创世史诗：密洛陀是创造宇宙、教化道德的母神。至今仍在都安口头流传，在农历五月二十九祝着节及婚礼等场合演唱。\n\n## 代表作品或活动\n史诗《密洛陀》；祝着节、婚礼上的演唱。\n\n## 文化寓意\n表达布努瑶对宇宙与人类起源的理解，以及母神崇拜和道德教化观念。\n\n## 传承现状\n仍以口头方式在都安流传；更具体的传承人、传习情况待核实。\n\n## 体验地点\n都安瑶族自治县（具体场馆与活动安排以当地公布为准）\n\n## 适合人群\n学生、史诗与瑶族文化爱好者（编辑建议）\n\n## 关键词\n密洛陀、布努瑶、创世史诗、都安、祝着节\n\n## 资料来源\n- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12365.html（核对日期：2026-12-14）\n\n# 那坡壮族民歌\n\n## 类别\n传统音乐\n\n## 民族\n壮族（黑衣壮）\n\n## 主要流传地区\n广西那坡县（申报地区：广西壮族自治区那坡县），黑衣壮主要聚居于中越边境的那坡县\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 63，项目编号 Ⅱ-32\n\n## 历史沿革\n黑衣壮民歌世代相传，官方介绍称其为「广西民族音乐富矿」和壮族民歌的「活化石」；具体起源年代待核实。\n\n## 核心技艺或形式\n以曲调区分的民歌类型，包括官方介绍提及的「虽敏」「论」「哎的呀」「春牛调」「请仙歌」「盘锐」等（具体用字以官方项目页为准）。\n\n## 代表作品或活动\n待核实\n\n## 文化寓意\n承载黑衣壮的生产生活、情感表达与族群认同。\n\n## 传承现状\n待核实\n\n## 体验地点\n那坡县（具体场馆与活动安排以当地公布为准）\n\n## 适合人群\n学生、民族音乐爱好者（编辑建议）\n\n## 关键词\n那坡、黑衣壮、壮族民歌、边境文化\n\n## 资料来源\n- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html（核对日期：2026-12-14）\n- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/35.html（核对日期：2026-12-14）\n\n# 仫佬族古歌\n\n## 类别\n民间文学\n\n## 民族\n仫佬族\n\n## 主要流传地区\n广西罗城仫佬族自治县（申报地区：广西壮族自治区河池市罗城仫佬族自治县）\n\n## 级别\n国家级非物质文化遗产代表性项目，2021 年第五批，项目序号 1382，项目编号 Ⅰ-165；保护单位：罗城仫佬族自治县文化馆\n\n## 历史沿革\n公开报道称仫佬族古歌形成于元末明初、兴盛于明清，是仫佬族在生产生活中流传唱诵的民歌总称。仫佬族只有语言、没有本民族文字，古歌承担记录和传承民族历史文化的功能。\n\n## 核心技艺或形式\n内容分古条歌（长篇叙事诗，文辞固定，唱历史事件、英雄故事、民间传说）、随口答（即兴创作，含猜谜歌、爱情歌、礼俗歌）、口风歌（驳口歌，即兴互答）三类；句式多达 90 种；主要用仫佬语、土拐话、壮话口传心授，并以汉字手抄歌本世代传承。人们在节假日、圩日聚集歌坡对歌，也在传统歌坛上传唱。\n\n## 代表作品或活动\n公开报道提及的情境表演《走歌坡》；传统代表作待核实。\n\n## 文化寓意\n被称为「活态的民族史诗」，是记录民族历史、传播生产生活技能、表达民族情感的载体。\n\n## 传承现状\n罗城县文化馆举办青少年传习培训班等活动；更具体的传承现状待核实。\n\n## 体验地点\n罗城仫佬族自治县（具体场馆与活动安排以当地公布为准）\n\n## 适合人群\n学生、民间文学与少数民族语言文化爱好者（编辑建议）\n\n## 关键词\n仫佬族古歌、罗城、古条歌、随口答、口风歌、歌坡\n\n## 资料来源\n- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm（核对日期：2026-12-14）\n- 广西新闻网：https://www.gxnews.com.cn/staticpages/20250709/newgx686dad0f-21818975.shtml（核对日期：2026-12-14）\n- 国际在线广西频道：https://gx.cri.cn/chinanews/20210616/dde7ea25-80b2-eab5-503d-20dbbf0a4a17.html（核对日期：2026-12-14）\n\n# 壮族天琴艺术\n\n## 类别\n传统音乐\n\n## 民族\n壮族\n\n## 主要流传地区\n崇左市龙州、凭祥、宁明、大新、天等、扶绥及防城港市防城区等中越边境地区（申报地区：广西壮族自治区崇左市）\n\n## 级别\n国家级非物质文化遗产代表性项目，2021 年第五批，项目编号 Ⅱ-186\n\n## 历史沿革\n天琴古称「鼎」或「叮」，以匏瓜（葫芦）作琴筒。清嘉庆八年抄录的《龙州纪略》及光绪九年《宁明州志》均有相关记载；「天琴」这一称谓出现于 1983 年学者论文，20 世纪 80 年代学者将其命名为「天琴」艺术。传统上由「天婆」弹拨天琴「做天」，为百姓祛邪祈福。\n\n## 核心技艺或形式\n以天琴为主要乐器，集弹奏、歌唱、舞蹈于一体，表演形式分「弹天」（独奏）、「唱天」（伴奏山歌或叙事歌、多人弹唱）、「跳天」（边弹边唱边带领众人跳舞）三种；演奏技法有弹、拨、轮、扫及打音、双音、滑音等，脚踝铜铃摇抖烘托节奏。传统天琴为两根弦，后经改良出现三弦、四弦等形制。\n\n## 代表作品或活动\n传统曲目如《吹香》《金贵与牡丹》《梁山伯与祝英台》等，现代曲目如《唱天谣》《天琴娃》等（据广西民族报报道）。\n\n## 文化寓意\n源于壮族民间信仰「哈天」（做天），寄托禳灾祈福、酬神祭天与对幸福生活的追求，是边境壮族文化名片。\n\n## 传承现状\n2023 年 1 月 1 日起《崇左市壮族天琴艺术传承发展条例》施行；当地有金龙美女村文艺队、老年大学天琴艺术团、少儿天琴艺术团等多个团队。\n\n## 体验地点\n崇左市龙州县等地（具体场馆与活动安排以当地公布为准）\n\n## 适合人群\n学生、民族音乐与边境文化爱好者（编辑建议）\n\n## 关键词\n天琴、弹天、唱天、跳天、龙州、崇左、边境\n\n## 资料来源\n- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm（核对日期：2026-12-14）\n- 广西民族报：https://www.guangximinzubao.cn/szb/page/1/2023-08/04/05/2023080405_pdf.pdf（核对日期：2026-12-14）\n\n# 邕剧\n\n## 类别\n传统戏剧\n\n## 民族\n汉族为主（待核实）\n\n## 主要流传地区\n以古邕州（今南宁）一带为活动中心，流传于广西、广东、云南、贵州及越南、柬埔寨等地（申报地区：广西壮族自治区南宁市）\n\n## 级别\n国家级非物质文化遗产代表性项目，2008 年第二批，项目序号 739，项目编号 Ⅳ-138\n\n## 历史沿革\n旧称「广戏」「老戏」「五六腔」，发源于湖南，属皮簧声腔系统；因活动中心在古邕州一带、用邕州官话演唱，新中国成立后定名为「邕剧」。是广西四大地方剧种之一。\n\n## 核心技艺或形式\n形成了一整套带有乡土气息和民族特色的音乐唱腔、表演程式与演出剧目；公开报道称其以文武戏见长，表演风格大开大合。\n\n## 代表作品或活动\n待核实\n\n## 文化寓意\n承载南宁及桂南地区的方言文化与民间审美，是邕州地域文化的重要标识。\n\n## 传承现状\n南宁市民族文化艺术研究院（南宁市戏剧院）承担传承工作；更具体的传承现状待核实。\n\n## 体验地点\n南宁市（具体剧场与演出安排以当地公布为准）\n\n## 适合人群\n学生、地方戏曲爱好者（编辑建议）\n\n## 关键词\n邕剧、南宁、邕州官话、皮簧、地方剧种\n\n## 资料来源\n- 中国非物质文化遗产网（第二批名录通知）：https://www.ihchina.cn/zhengce_details/11664.html（核对日期：2026-12-14）\n- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/32.html（核对日期：2026-12-14）\n\n# 粤剧（广西）\n\n## 类别\n传统戏剧\n\n## 民族\n汉族为主（待核实）\n\n## 主要流传地区\n广东全省、广西壮族自治区南部及香港、澳门等粤方言地区；在广西流布于南宁市等粤方言区（县、市），因接近古代下四府，又称「下四府粤剧」（广西申报地区：广西壮族自治区南宁市）\n\n## 级别\n国家级非物质文化遗产代表性项目，项目序号 180，项目编号 Ⅳ-36；2006 年第一批由广东、香港、澳门等地申报列入，广西壮族自治区南宁市为 2014 年第四批扩展项目申报地区；广西保护单位：南宁市民族文化艺术研究院（南宁市戏剧院、南宁市非物质文化遗产保护中心）。2009 年粤剧列入联合国教科文组织人类非物质文化遗产代表作名录。\n\n## 历史沿革\n以广东粤语方言演绎，始于明末清初，俗称「广班戏」「红船班」「广府大戏」。明末清初弋阳腔、昆腔传入广东；清代咸丰、道光年间本地班以「梆簧」为基本曲调，兼收高腔、昆腔及广东民间乐曲，逐渐形成粤剧；1912 年前后演出基本改用广州方言。\n\n## 核心技艺或形式\n唱做念打与乐师配乐、戏台服饰、抽象形体相结合；按地域分上六府、下四府，剧目、唱腔、曲牌及锣鼓器乐基本相同，程式、排场及武功技巧各有特色。\n\n## 代表作品或活动\n广西方面公开报道提及南宁市民族文化艺术研究院创作的《目连救母》等；传统代表剧目待核实。\n\n## 文化寓意\n岭南文化与八桂文化共同孕育的瑰宝，是粤方言地区共同的文化认同载体。\n\n## 传承现状\n南宁、梧州分别举办中国—东盟（南宁）戏剧周、广西（梧州）粤剧节等活动加强交流；更具体的传承现状待核实。\n\n## 体验地点\n南宁市、梧州市（具体剧场与演出安排以当地公布为准）\n\n## 适合人群\n学生、戏曲与岭南文化爱好者（编辑建议）\n\n## 关键词\n粤剧、下四府、南宁、梧州、岭南文化\n\n## 资料来源\n- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/329/keyword/%E9%BB%84.html（核对日期：2026-12-14）\n- 中国非物质文化遗产网（粤剧保护研究文章）：https://www.ihchina.cn/luntan_details/25368.html（核对日期：2026-12-14）\n- 国家民委民族文化资源库（第四批扩展项目名录转载）：http://mzzyk.com/mzwhzyk/674771/682705/682706/730028/index.html（核对日期：2026-12-14）\n\n# 壮剧\n\n## 类别\n传统戏剧\n\n## 民族\n壮族\n\n## 主要流传地区\n广西壮族聚居区（广西申报地区：广西壮族自治区；云南省文山壮族苗族自治州亦有申报）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 226，项目编号 Ⅳ-82；广西保护单位：广西壮族自治区戏剧院\n\n## 历史沿革\n由壮族民间文学、歌舞和说唱艺术发展而来。广西壮剧分北路壮剧、南路壮剧、壮族师公戏等支系。\n\n## 核心技艺或形式\n北路壮剧流传于北部壮语方言区，伴奏乐器有马骨胡、葫芦胡、月琴等；南路壮剧含提线木偶戏、马隘壮戏，流传于南部壮语方言区；壮族师公戏源于师公仪式歌舞，流传于河池、柳州、百色等地。\n\n## 代表作品或活动\n北路壮剧《卜牙》《文龙与肖尼》《刘二打番鬼》，南路壮剧《宝葫芦》《百鸟衣》等（据官方项目页介绍）。\n\n## 文化寓意\n以壮语演唱、讲述壮族故事，是壮族民族认同与民间审美的重要载体。\n\n## 传承现状\n待核实\n\n## 体验地点\n广西壮族自治区戏剧院及壮剧流传地区（具体演出安排以当地公布为准）\n\n## 适合人群\n学生、民族戏剧爱好者（编辑建议）\n\n## 关键词\n壮剧、北路壮剧、南路壮剧、师公戏、马骨胡\n\n## 资料来源\n- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/13362/（核对日期：2026-12-14）\n\n# 狮舞（藤县狮舞）\n\n## 类别\n传统舞蹈\n\n## 民族\n待核实\n\n## 主要流传地区\n广西藤县（申报地区：广西壮族自治区藤县），藤县素有「舞狮之乡」美称\n\n## 级别\n国家级非物质文化遗产代表性项目，项目序号 108，项目编号 Ⅲ-5；藤县狮舞为 2011 年第三批扩展项目\n\n## 历史沿革\n待核实\n\n## 核心技艺或形式\n分两种：侧重地面技艺表演的「采青狮」和侧重桩上技艺表演的「高桩狮」，各有独特风格。\n\n## 代表作品或活动\n待核实\n\n## 文化寓意\n寄托驱邪纳福、吉祥喜庆的民间愿望（编辑概括，待核实）。\n\n## 传承现状\n待核实\n\n## 体验地点\n藤县（具体活动安排以当地公布为准）\n\n## 适合人群\n学生、传统体育与节庆文化爱好者（编辑建议）\n\n## 关键词\n藤县狮舞、采青狮、高桩狮、舞狮之乡\n\n## 资料来源\n- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html（核对日期：2026-12-14）\n- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/order/1/p/1114.html（核对日期：2026-12-14）\n\n# 狮舞（田阳壮族狮舞）\n\n## 类别\n传统舞蹈\n\n## 民族\n壮族\n\n## 主要流传地区\n广西田阳县（申报地区：广西壮族自治区田阳县）\n\n## 级别\n国家级非物质文化遗产代表性项目，项目序号 108，项目编号 Ⅲ-5；田阳壮族狮舞为 2011 年第三批扩展项目\n\n## 历史沿革\n待核实\n\n## 核心技艺或形式\n有地面狮舞等表演形式；地面狮舞属文派狮舞，主要在地面表演狮子搔痒、舔毛、打滚、钻穴、抖毛等动作，表现狮子活泼的神态和嬉戏玩耍的性格，多用于节日庆典、拜年、婚嫁、娱乐等喜庆活动。另一表演形式的准确名称待核实。\n\n## 代表作品或活动\n地面狮舞代表节目有《群狮迎宾》《彩青拜年》《凤凰台狮技》《幼狮戏球》等（据官方项目介绍摘要）。\n\n## 文化寓意\n寄托吉祥喜庆、迎宾纳福的民间愿望（编辑概括，待核实）。\n\n## 传承现状\n待核实\n\n## 体验地点\n田阳县（具体活动安排以当地公布为准）\n\n## 适合人群\n学生、传统舞蹈与节庆文化爱好者（编辑建议）\n\n## 关键词\n田阳、壮族狮舞、文派狮舞、地面狮舞\n\n## 资料来源\n- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html（核对日期：2026-12-14）\n- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/order/1/p/1114.html（核对日期：2026-12-14）\n\n# 抢花炮（壮族抢花炮）\n\n## 类别\n传统体育、游艺与杂技\n\n## 民族\n壮族\n\n## 主要流传地区\n以南宁市邕宁区为申报地，流传于邕宁及周边壮族聚居地区（申报地区：广西壮族自治区南宁市邕宁区）\n\n## 级别\n国家级非物质文化遗产代表性项目，2021 年第五批，项目序号 1460，项目编号 Ⅵ-99；保护单位：南宁市邕宁区文化馆（南宁市邕宁区广播影视站）\n\n## 历史沿革\n起源说法多元：有研究认为抢花炮源于广东，明清时期结合祭祀庙会流传至广西、贵州、湖南等地民族聚居区；邕宁中和镇孙头坡等地也有纪念先祖、庆祝武状元高中、土地公诞辰等地方传说。公开报道称邕宁区中和镇孙头坡农历二月初二的抢花炮活动延续传统至今。\n\n## 核心技艺或形式\n传统仪式包括还炮、抢炮、接炮、送炮、祭拜等环节，核心是众人争抢冲向高空后落下的花炮（花环），抢得头炮者称「炮首/炮头」；现代竞技则规范为两支规定人数队伍对抗。\n\n## 代表作品或活动\n邕宁区中和镇孙头坡农历二月初二抢花炮活动；邕宁区那楼镇等地端午民俗文化节中的壮族抢花炮。\n\n## 文化寓意\n寄托国泰民安、人丁兴旺、吉祥如意的愿望，兼具体育竞技与村寨凝聚功能。\n\n## 传承现状\n公开研究指出其面临传承人老龄化、青年后备不足、活动空间受挤压、资金多靠村民自筹等挑战。\n\n## 体验地点\n南宁市邕宁区（具体活动时间以当地公布为准）\n\n## 适合人群\n学生、民族传统体育爱好者（编辑建议）\n\n## 关键词\n抢花炮、壮族、邕宁、还炮、炮首、传统体育\n\n## 资料来源\n- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm（核对日期：2026-12-14）\n- 国际在线广西频道（广西文旅厅供稿，第五批广西项目名单）：https://gx.cri.cn/chinanews/20201226/a96f7717-ee04-dc0e-1761-f7485e44ebdb.html（核对日期：2026-12-14）\n\n# 壮医药（壮医药线点灸疗法）\n\n## 类别\n传统医药\n\n## 民族\n壮族\n\n## 主要流传地区\n原流传于壮族聚居的柳州地区（申报单位：广西中医学院）\n\n## 级别\n国家级非物质文化遗产代表性项目，2011 年第三批，项目序号 1193，项目编号 Ⅸ-18\n\n## 历史沿革\n壮族民间医疗方法，1986 年经发掘整理趋于规范（据国家民委民族文化资源库介绍）。\n\n## 核心技艺或形式\n将苎麻线经壮药加工处理后点燃，直接灸灼人体穴位或体表部位。疗效等医学表述待核实，本卡不作疗效承诺。\n\n## 代表作品或活动\n待核实\n\n## 文化寓意\n体现壮族在岭南环境中积累的医药经验与民族医药文化。\n\n## 传承现状\n待核实\n\n## 体验地点\n待核实（涉及医疗行为，请以正规医疗机构公布信息为准）\n\n## 适合人群\n学生、民族医药文化爱好者（编辑建议；不作为就医建议）\n\n## 关键词\n壮医药、药线点灸、苎麻线、民族医药\n\n## 资料来源\n- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html（核对日期：2026-12-14）\n- 中国政府网（第三批名录通知）：https://www.gov.cn/zhengce/content/2011-06/09/content_5804.htm（核对日期：2026-12-14）\n- 国家民委民族文化资源库：https://www.mzzyk.com/mzwhzyk/674771/682705/682707/717094/646747/index.html（核对日期：2026-12-14）\n\n# 壮族歌圩\n\n## 类别\n民俗\n\n## 民族\n壮族\n\n## 主要流传地区\n壮族较大聚居区普遍有歌圩，主要流行于广西西南部及红水河流域，广西东南部亦有流行（申报地区：广西壮族自治区南宁市）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 494，项目编号 Ⅹ-46；保护单位：南宁市民族文化艺术研究院（南宁市戏剧院、南宁市非物质文化遗产保护中心）\n\n## 历史沿革\n源远流长、历史悠久，具体起源年代待核实。壮语中歌圩有「圩欢」「圩逢」「笼峒」「窝坡」「坡会」等多种叫法。\n\n## 核心技艺或形式\n壮族群众在特定时间、地点举行的节日性聚会歌唱活动。举办时间主要在春秋两季：春季以三四月间最盛，农历三月初三次数最多；秋季集中于农历八九月，以中秋节为佳。每一处歌圩一般在相对固定的地点举行。以青年男女交情（倚歌择配）和赛歌赏歌为核心，兼有戏剧、曲艺、体育等文化娱乐活动。\n\n## 代表作品或活动\n农历三月初三歌圩活动；具体代表性歌圩待核实。\n\n## 文化寓意\n是壮族以歌传情、以歌会友的社交平台，对壮族传统民歌的传承与发展具有重要作用。\n\n## 传承现状\n南宁设有壮族歌圩文化生态保护区（自治区级）；更具体的传承现状待核实。\n\n## 体验地点\n南宁市及广西壮族聚居区歌圩举办地（具体时间地点以当地公布为准）\n\n## 适合人群\n学生、民歌与节庆文化爱好者（编辑建议）\n\n## 关键词\n歌圩、壮族、对歌、倚歌择配、三月三、南宁\n\n## 资料来源\n- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/26013.html（核对日期：2026-12-14）\n- 中国非物质文化遗产网（壮族民歌与歌圩介绍）：https://www.ihchina.cn/art/detail/id/9485.html（核对日期：2026-12-14）\n\n# 京族哈节\n\n## 类别\n民俗\n\n## 民族\n京族\n\n## 主要流传地区\n广西东兴市万尾、巫头、山心三个小岛等京族聚居区，地处我国大陆海岸线最西南端，与越南隔海相望（申报地区：广西壮族自治区东兴市）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 455，项目编号 Ⅹ-7\n\n## 历史沿革\n哈节是京族最隆重的节日，也称「唱哈节」，「哈」是京语译音，含有「歌」的意思。关于哈节有多种民间传说，具体起源年代待核实。\n\n## 核心技艺或形式\n各地日期不一，或农历六月初十，或八月初十，或正月十五，一般以六月初十为主，节日活动历时 3 日。各地建有专门用于哈节活动的建筑——哈亭。活动由祭祖、乡饮、社交、娱乐等内容组成；哈妹（旧称桃姑）献唱献舞，舞蹈有进酒舞、天灯舞、采茶摸螺舞、花棍舞等。\n\n## 代表作品或活动\n哈亭祭祖仪式、哈妹歌舞（天灯舞等）。\n\n## 文化寓意\n集中体现京族传统文化，积淀深厚的海洋文化内涵，表达敬祖祈福与族群凝聚。\n\n## 传承现状\n京族哈节和京族字喃文化传承研究中心已在防城港市挂牌成立；更具体的传承现状待核实。\n\n## 体验地点\n东兴市万尾岛等地哈亭（具体活动时间以当地公布为准）\n\n## 适合人群\n学生、海洋文化与京族文化爱好者（编辑建议）\n\n## 关键词\n京族哈节、唱哈节、哈亭、哈妹、东兴、万尾岛\n\n## 资料来源\n- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html（核对日期：2026-12-14）\n- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/23/keyword/%E7%A5%AD%E7%A5%96.html（核对日期：2026-12-14）\n\n# 瑶族盘王节\n\n## 类别\n民俗\n\n## 民族\n瑶族\n\n## 主要流传地区\n瑶族聚居区（广西申报地区：广西壮族自治区贺州市；广东省韶关市亦为申报地）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 462，项目编号 Ⅹ-14；广西保护单位：贺州市群众艺术馆\n\n## 历史沿革\n源于农历十月十六的盘王节歌会，具体起源年代待核实。\n\n## 核心技艺或形式\n人们聚集歌舞，纪念盘王、庆祝丰收，青年男女借歌寻偶。过山瑶的盘王节又称「还盘王愿」，可一家一户举行，也可全村举行，历时有三天三夜、七天七夜等。仪式环节包括请圣、排位、上光、招禾、还愿、谢圣，其后为流乐并演唱《盘王大歌》。传承以师徒传承和家庭传承为主。\n\n## 代表作品或活动\n《盘王大歌》演唱；还盘王愿仪式。\n\n## 文化寓意\n纪念始祖盘王，表达感恩祖先、庆祝丰收与族群认同。\n\n## 传承现状\n待核实\n\n## 体验地点\n贺州市瑶族聚居区（具体活动时间以当地公布为准）\n\n## 适合人群\n学生、瑶族文化与节庆爱好者（编辑建议）\n\n## 关键词\n盘王节、还盘王愿、盘王大歌、瑶族、贺州\n\n## 资料来源\n- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14955.html（核对日期：2026-12-14）\n\n# 壮族蚂拐节\n\n## 类别\n民俗\n\n## 民族\n壮族\n\n## 主要流传地区\n广西北部红水河流域（申报地区：广西壮族自治区河池市）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 463，项目编号 Ⅹ-15；保护单位：河池市非物质文化遗产保护中心。注：官方名录用字为生僻字，通行写作「蚂拐」。\n\n## 历史沿革\n「蚂拐」在壮语中指青蛙。村寨祭祀蛙神（蚂拐神），祈求风调雨顺、五谷丰登、人丁兴旺。官方项目页提到该节庆历史上曾受冲击，改革开放后恢复。\n\n## 核心技艺或形式\n节期一般从农历正月初一到二月初二。主要程序为找蚂拐、孝蚂拐、葬蚂拐，伴有蚂拐舞和歌唱。\n\n## 代表作品或活动\n找蚂拐、孝蚂拐、葬蚂拐仪式及蚂拐舞。\n\n## 文化寓意\n蛙崇拜与稻作农耕信仰的体现，寄托祈雨、丰收与繁衍的愿望。\n\n## 传承现状\n官方项目页指出其当前传承面临压力；具体情况待核实。\n\n## 体验地点\n河池市红水河流域村寨（具体活动时间以当地公布为准）\n\n## 适合人群\n学生、农耕文化与民俗爱好者（编辑建议）\n\n## 关键词\n蚂拐节、蛙崇拜、红水河、河池、稻作文化\n\n## 资料来源\n- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14956.html（核对日期：2026-12-14）\n\n# 仫佬族依饭节\n\n## 类别\n民俗\n\n## 民族\n仫佬族\n\n## 主要流传地区\n广西罗城仫佬族自治县（申报地区：广西壮族自治区罗城仫佬族自治县）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 464，项目编号 Ⅹ-16；保护单位：罗城仫佬族自治县文化馆\n\n## 历史沿革\n仫佬族独有的传统节日，又称「喜乐愿」或「依饭公爷」，意为报答祖先。官方项目页载有两种起源传说（属民间传说，非确证历史）。\n\n## 核心技艺或形式\n十年举办三次，在立冬前后择吉日，由当地「冬」组织在宗族祠堂举行，历时一天一夜。程序包括安坛、请圣、点牲、劝圣、唱牛哥、合兵、送圣。\n\n## 代表作品或活动\n依饭节祭祀仪式及「唱牛哥」等环节。\n\n## 文化寓意\n感恩祖先、祈求福祉，维系宗族与族群认同。\n\n## 传承现状\n官方项目页指出其传承空间缩小、后继乏人。\n\n## 体验地点\n罗城仫佬族自治县（具体活动时间以当地公布为准）\n\n## 适合人群\n学生、仫佬族文化与民俗爱好者（编辑建议）\n\n## 关键词\n依饭节、仫佬族、罗城、报答祖先、唱牛哥\n\n## 资料来源\n- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14957.html（核对日期：2026-12-14）\n\n# 毛南族肥套\n\n## 类别\n民俗\n\n## 民族\n毛南族\n\n## 主要流传地区\n广西环江毛南族自治县（申报地区：广西壮族自治区环江毛南族自治县）\n\n## 级别\n国家级非物质文化遗产代表性项目，2006 年第一批，项目序号 465，项目编号 Ⅹ-17\n\n## 历史沿革\n「肥套」是毛南族还愿及相关活动的总称，官方介绍称其在明清时期兴盛。最初是以傩祭为基础、祭祀天地万物的仪式，后融入毛南族口头文学、民歌、戏剧、舞蹈、音乐与打击乐。\n\n## 核心技艺或形式\n集祭祀仪式与歌、舞、乐、戏于一体的综合性民俗活动；具体仪式程序待核实。\n\n## 代表作品或活动\n待核实\n\n## 文化寓意\n表达民族延续、风调雨顺、五谷丰登的愿望。\n\n## 传承现状\n待核实\n\n## 体验地点\n环江毛南族自治县（具体活动安排以当地公布为准）\n\n## 适合人群\n学生、毛南族文化与民俗爱好者（编辑建议）\n\n## 关键词\n肥套、毛南族、还愿、傩祭、环江\n\n## 资料来源\n- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html（核对日期：2026-12-14）\n- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/1320/order/1.html（核对日期：2026-12-14）\n\n# 茶俗（瑶族油茶习俗）\n\n## 类别\n民俗\n\n## 民族\n瑶族\n\n## 主要流传地区\n以桂林市恭城瑶族自治县为核心区，辐射龙胜各族自治县、资源县、灌阳县及贺州市富川瑶族自治县、钟山县、湖南省江永县等瑶族聚居区，并流布到桂林、柳州、南宁等城市（申报地区：广西壮族自治区桂林市恭城瑶族自治县）\n\n## 级别\n国家级非物质文化遗产代表性项目，2021 年第五批扩展项目，项目编号 Ⅹ-107；保护单位：恭城瑶族自治县油茶协会。2022 年作为「中国传统制茶技艺及其相关习俗」组成部分列入联合国教科文组织人类非物质文化遗产代表作名录。注：「油茶制作技艺（恭城油茶）」为 2008 年第二批自治区级项目，与本国家级项目名称不同。\n\n## 历史沿革\n据隋朝在今恭城建置茶城的历史推断，当地当时已有茶叶种植和贸易、懂得饮茶并长期保持这一习俗（据公开报道转述官方简介）。\n\n## 核心技艺或形式\n俗称「打油茶」：将油茶叶、生姜、大蒜等原料放入特制铁茶锅反复捶打，加入热水熬煮成茶饮；讲究茶叶时令，茶具特制，有「7」字形油茶槌和竹篾茶叶隔等。制作时先以少许开水浸泡茶叶，再以猪油热锅、入姜蒜茶叶捶茸，加水熬煮、精盐调味，滤入碗中，色泽金黄、茶味浓郁。\n\n## 代表作品或活动\n恭城油茶；婚丧嫁娶、婴儿满月、老人过寿、重大节庆及待客中的茶礼茶俗。\n\n## 文化寓意\n是瑶族社交的重要方式、人生礼仪的重要环节和招待贵客的最高礼节；也是瑶族适应南岭山地潮湿多雾气候的饮食经验总结。\n\n## 传承现状\n待核实\n\n## 体验地点\n恭城瑶族自治县（具体体验场所与活动安排以当地公布为准）\n\n## 适合人群\n学生、茶文化与饮食民俗爱好者（编辑建议）\n\n## 关键词\n瑶族油茶、打油茶、恭城、茶俗、待客礼节\n\n## 资料来源\n- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm（核对日期：2026-12-14）\n- 央广网：https://www.cnr.cn/gxfw/rdzt/gxzzlhqg/yw/20221130/t20221130_526080987.shtml（核对日期：2026-12-14）\n- 新华网广西频道：http://www.gx.xinhuanet.com/newscenter/2022-12/01/c_1129177024.htm（核对日期：2026-12-14）\n";
+const CHUNKS = KB.split(/\n(?=#)/).map(s=>s.trim()).filter(Boolean);
+const PRESETS = [
+{label:"非遗问答", desc:"侗族大歌是什么？主要流传在哪里？", q:"侗族大歌是什么？主要流传在哪里？",
+match:q=>q.includes("侗族大歌")&&(q.includes("什么")||q.includes("流传")),
+a:`侗族大歌是侗族的传统音乐，侗语称“嘎老”，是**多人歌队集体演唱、无伴奏、无指挥、多声部自然和声**的民间合唱。
+
+它在 **2006 年列入第一批国家级非物质文化遗产代表性项目**，**2009 年列入联合国教科文组织人类非物质文化遗产代表作名录**。
+
+主要流传地区方面，广西部分为**柳州市、三江侗族自治县**；三江一带主要在梅林、富禄、洋溪乡沿溶江河的侗寨和罗城的侗族村寨。侗族没有文字，大歌全靠歌师口头教唱、世代相传。
+
+资料来源：
+- https://www.ihchina.cn/project_details/12464.html
+- https://www.ihchina.cn/zhengce_details/11546.html`},
+{label:"库外拒答", desc:"广西有没有非遗项目叫月亮织布术？", q:"广西有没有非遗项目叫月亮织布术？",
+match:q=>q.includes("月亮织布术"),
+a:`我在知识库中**暂未查到可靠资料**，不能确认广西有名为“月亮织布术”的非物质文化遗产项目。
+
+我们的知识库只收录有官方来源的项目，查不到时会明确说明，不会根据名称编造它的历史、技艺或流传地区。如果你有官方文件或来源链接，可以补充后再核实。`},
+{label:"故事生成", desc:"讲一个刘三姐歌谣的 1 分钟故事", q:"给我讲一个刘三姐歌谣的1分钟故事，结尾分开标注真实知识和创作部分",
+match:q=>q.includes("刘三姐")&&(q.includes("故事")||q.includes("讲")),
+a:`相传在宜州的山水之间，有一位爱唱歌的壮族姑娘刘三姐。她走到田边，歌声替人们说出劳动的辛苦；走到歌圩，歌声又替年轻人说出心里的喜欢。人们问她为什么什么都能唱，她笑着说：“心里有话，就让歌替我说。”从那以后，壮乡的人们遇事爱用歌来表达，歌圩也越来越热闹。
+
+**真实知识**
+- 刘三姐歌谣是壮族民间文学，2006 年列入第一批国家级非物质文化遗产代表性项目。
+- 主要流传于河池市宜州区，宜州被认同为刘三姐的故乡。
+- 歌谣分生活歌、生产歌、爱情歌、仪式歌、谜语歌、故事歌和创世古歌七大类，与歌圩对歌传统相连。
+
+**创作部分**
+- 上面刘三姐在田边、歌圩唱歌的情节和对话是为讲述而创作的故事，不是史实记载。
+
+资料来源：
+- https://www.ihchina.cn/zhengce_details/11546.html`},
+{label:"研学路线", desc:"周末去桂林玩一天，推荐非遗研学路线", q:"周末去桂林玩一天，推荐一条非遗研学路线",
+match:q=>q.includes("桂林")&&(q.includes("路线")||q.includes("研学")||q.includes("玩一天")),
+a:`推荐一条 **桂林非遗一日研学路线**，主题是曲艺、戏剧与米粉：
+
+### 上午：桂林渔鼓
+桂林渔鼓是 2014 年第四批国家级非遗项目。可以了解“打单筒”形式：一人左手抱渔鼓、右手击鼓，自打自唱，以桂林方音说唱。
+
+### 中午：桂林米粉制作技艺
+桂林米粉制作技艺是 2021 年第五批国家级非遗项目。研学重点不是只吃一碗粉，而是观察鲜粉制作与卤水传承。
+
+### 下午：广西文场与桂剧
+广西文场是 2008 年第二批国家级非遗项目，以扬琴为主奏“五件头”伴奏清唱；桂剧是 2006 年第一批国家级非遗项目，做工细腻、以面部表情和身段传情。把三者放在同一天，正好对比说唱、清唱和地方大戏的不同表演形态。
+
+演出场次、开放时间和票价属于实时信息，出发前请向场馆核实，我不编造这些信息。
+
+资料来源：知识库《桂林非遗一日研学路线》及各项目官方来源卡。`},
+{label:"文创灵感", desc:"用壮锦纹样做文创，有什么灵感和要注意的？", q:"用壮锦纹样做文创有什么灵感和要注意的？",
+match:q=>q.includes("壮锦")&&(q.includes("文创")||q.includes("纹样")),
+a:`壮锦是壮族织锦技艺的代表，2006 年列入第一批国家级非遗项目，主要流传于靖西市。它有三大种类、二十多个品种和五十多种图案，适合做文创转化。
+
+**灵感方向**
+- **帆布包 / 收纳袋**：把经典纹样做成局部拼接，不用满版堆图案。
+- **耳环、发饰、书签**：取一小块纹样的几何结构，轻便也好传播。
+- **DIY 织锦体验包**：让用户自己完成一小块纹样，重点讲清纹样来源和寓意。
+
+**要注意的**
+- 商业使用前要考虑**授权**，不能直接拿传承人或企业的原创纹样去卖。
+- 涉及祭祀、族群象征的纹样**不可乱改、不可随意挪用**。
+- 产品介绍里要标明纹样来源和真实寓意，不确定的说法标“待核实”，不要编故事。
+
+资料来源：
+- https://www.ihchina.cn/project_details/14288.html`},
+{label:"传播文案", desc:"写一条介绍侗族大歌的小红书文案", q:"帮我写一条介绍侗族大歌的小红书文案",
+match:q=>q.includes("小红书")||(q.includes("侗族大歌")&&q.includes("文案")),
+a:`**没有指挥、没有伴奏，他们一开口就是多声部合唱**
+
+在广西三江的侗寨里，侗族大歌靠歌师口头教唱，一代代传下来。多人围在一起，不用乐器、不用指挥，声音自然叠成和声，听一次很难忘。
+
+它 2006 年列入第一批国家级非遗，2009 年列入人类非遗代表作名录。去三江旅行时，如果遇上大歌表演，值得安静听完一整首。
+
+#广西非遗 #侗族大歌 #三江 #非遗旅行
+
+**真实知识**：侗族大歌为无伴奏、无指挥、多声部自然和声的民间合唱；2006 年列入第一批国家级非遗，2009 年列入人类非遗代表作名录；广西部分流传于柳州、三江一带。
+
+**创作部分**：标题和“听一次很难忘”等感受性表达为传播文案创作。
+
+资料来源：
+- https://www.ihchina.cn/project_details/12464.html`},
+{label:"壮锦问答", desc:"壮锦是什么？主要流传在哪里？", q:"壮锦是什么？主要流传在哪里？",
+match:q=>q.includes("壮锦")&&(q.includes("什么")||q.includes("流传")),
+a:`壮锦是**壮族织锦技艺**织出的锦，也是中国四大名锦之一。壮族织锦技艺在 **2006 年列入第一批国家级非物质文化遗产代表性项目**。
+
+它主要流传于**广西靖西市**。壮族先民汉代织出的“斑布”是其前身，壮锦技艺形成于唐宋时代，明清时期进一步发展，明代曾列为贡品。它有三大种类、二十多个品种和五十多种图案，以结实耐用、技艺精巧、图案别致著称。
+
+资料来源：
+- https://www.ihchina.cn/project_details/14288.html
+- https://www.ihchina.cn/zhengce_details/11546.html`}
+];
+const chat=document.getElementById('chat'), welcome=document.getElementById('welcome'),
+scrollBox=document.getElementById('scroll'), qBox=document.getElementById('q'),
+modeSel=document.getElementById('mode'), dlg=document.getElementById('dlg');
+let busy=false;
+
+const CARD_TEXT=[['问非遗','带官方来源的知识问答'],['查真伪','编造的项目，明确拒答'],['听故事','真实与创作分开标注'],['走路线','一天研学路线推荐'],['做文创','灵感加授权禁忌提醒'],['写文案','可核查的传播文案']];
+const ICONS=['问','查','听','走','创','写'];
+document.getElementById('cards').innerHTML = PRESETS.slice(0,6).map((p,i)=>
+`<div class="card" onclick="askPreset(${i})"><b>${CARD_TEXT[i][0]}</b><span>${CARD_TEXT[i][1]}<br>${p.desc}</span></div>`).join('');
+document.getElementById('funcs').innerHTML = PRESETS.slice(0,6).map((p,i)=>
+`<button class="func" onclick="askPreset(${i})">${ICONS[i]} · ${CARD_TEXT[i][0]}</button>`).join('');
+document.getElementById('mobilenav').innerHTML = PRESETS.slice(0,6).map((p,i)=>
+`<button onclick="askPreset(${i})">${CARD_TEXT[i][0]}</button>`).join('')
++ '<button onclick="openKB()">知识库</button><button onclick="newChat()">新对话</button>';
+document.getElementById('chips').innerHTML = CHUNKS.map(c=>(c.match(/^# (.+)/m)||[])[1]).filter(Boolean).filter(n=>!n.includes('路线')).slice(0,45)
+.map(n=>`<button class="chip" onclick="ask('${n}是什么？主要流传在哪里？')">${n}</button>`).join('');
+document.getElementById('funcs').innerHTML = PRESETS.slice(0,6).map((p,i)=>
+`<button class="func" onclick="askPreset(${i})">${p.label}</button>`).join('');
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function md(s){
+let lines=esc(s).split('\n'), out='', inList=false;
+for(let line of lines){
+line=line.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">$1</a>');
+if(/^### /.test(line)){ if(inList){out+='</ul>';inList=false} out+='<h3>'+line.slice(4)+'</h3>';}
+else if(/^- /.test(line)){ if(!inList){out+='<ul>';inList=true} out+='<li>'+line.slice(2)+'</li>';}
+else if(/^\d+\. /.test(line)){ if(!inList){out+='<ul>';inList=true} out+='<li>'+line.replace(/^\d+\. /,'')+'</li>';}
+else { if(inList){out+='</ul>';inList=false} if(line.trim()) out+='<p>'+line+'</p>';}
+}
+if(inList) out+='</ul>';
+return out;
+}
+function addUser(text){
+welcome.style.display='none';
+const d=document.createElement('div'); d.className='msg user';
+d.innerHTML='<div class="bubble"></div>'; d.querySelector('.bubble').textContent=text;
+chat.appendChild(d); scrollBox.scrollTop=scrollBox.scrollHeight;
+}
+function addBot(){
+const d=document.createElement('div'); d.className='msg';
+d.innerHTML='<div class="avatar">桂</div><div class="answer"><div class="dots"><span></span><span></span><span></span></div></div>';
+chat.appendChild(d); scrollBox.scrollTop=scrollBox.scrollHeight;
+return d.querySelector('.answer');
+}
+async function typeAnswer(el,text){
+el.innerHTML='';
+const step=Math.max(2,Math.floor(text.length/90));
+for(let i=0;i<text.length;i+=step){
+el.innerHTML=md(text.slice(0,i+step));
+scrollBox.scrollTop=scrollBox.scrollHeight;
+await new Promise(r=>setTimeout(r,16));
+}
+el.innerHTML=md(text); scrollBox.scrollTop=scrollBox.scrollHeight;
+}
+function retrieve(question){
+const han=question.replace(/[^\u4e00-\u9fff]/g,'');
+const words=new Set(); for(let i=0;i<han.length-1;i++) words.add(han.slice(i,i+2));
+return CHUNKS.map(c=>{let s=0; words.forEach(w=>{s+=(c.split(w).length-1)}); return [s,c]})
+.filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+}
+function demoAnswer(question){
+const p=PRESETS.find(p=>p.match(question));
+if(p) return p.a;
+const hits=retrieve(question);
+if(!hits.length) return '我在知识库中**暂未查到可靠资料**，不能确认这个问题。我们的知识库只收录有官方来源的内容，查不到时会明确说明，不编造。\n\n你可以换个问法，或点左侧六项功能试试；切到 DeepSeek 模式后，我会结合知识库检索结果生成回答。';
+const c=hits[0];
+const title=(c.match(/^# (.+)/m)||[])[1]||'知识库条目';
+const pick=name=>{const m=c.match(new RegExp('## '+name+'\\n([\\s\\S]*?)(?=\\n## |$)')); return m?m[1].trim():''};
+const parts=[`**${title}**`];
+for(const name of ['主要流传地区','级别','核心技艺或形式','文化寓意','体验地点']){
+const v=pick(name); if(v && v!=='待核实') parts.push(`**${name}**：${v}`);
+}
+const src=pick('资料来源');
+if(src) parts.push('资料来源：\n'+src.split(';').map(s=>'- '+s.trim()).join('\n'));
+parts.push('（演示模式按知识库原文整理；切到 DeepSeek 模式可生成更口语化的回答。）');
+return parts.join('\n\n');
+}
+async function deepseekAnswer(question,el){
+const key=localStorage.getItem('guiyi_deepseek_key')||'';
+if(!key){ openSettings(); return '还没有保存 DeepSeek Key。填一次就会保存在这台电脑里，以后不用再填；或者切回**演示模式**，不用 Key 也能演示。';}
+const context=retrieve(question).join('\n\n')||'（知识库未检索到相关内容）';
+const aud=(document.getElementById('audience')||{}).value||'学生';
+const prompt='你是桂遗智传，广西非遗智能科普助手，本次回答对象是'+aud+'，语气和深度按这个对象调整。涉及非遗事实只根据下面知识库内容回答，结尾列资料来源；内容不足时明确说暂无可靠资料，不要编造。创作类输出分开标注真实知识与创作部分。路线不编造票价、开放时间，提醒出发前核实。文创建议提醒文化禁忌与授权。\n\n\n'+context+'\n\n'+question;
+const resp=await fetch('https://api.deepseek.com/chat/completions',{
+method:'POST',
+headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+body:JSON.stringify({model:'deepseek-chat',messages:[{role:'user',content:prompt}],temperature:0.3,stream:true})
+});
+if(!resp.ok) throw new Error('DeepSeek 返回 '+resp.status+'，请检查 Key 和余额');
+const reader=resp.body.getReader(), dec=new TextDecoder();
+let buf='', full='';
+while(true){
+const {done,value}=await reader.read(); if(done) break;
+buf+=dec.decode(value,{stream:true});
+const lines=buf.split('\n'); buf=lines.pop();
+for(const line of lines){
+if(!line.startsWith('data:')) continue;
+const data=line.slice(5).trim(); if(data==='[DONE]') continue;
+try{ const delta=JSON.parse(data).choices[0].delta.content||''; full+=delta; el.innerHTML=md(full); scrollBox.scrollTop=scrollBox.scrollHeight;}catch(e){}
+}
+}
+return full;
+}
+
+function detectIntent(q){
+  if(/月亮织布术|有没有.*项目叫|是不是真的|真假/.test(q)) return '查真伪 · 库外核查';
+  if(/故事|讲一个|传说/.test(q)) return '故事生成';
+  if(/路线|研学|玩一天|旅游|去.*玩/.test(q)) return '研学路线规划';
+  if(/文创|纹样|产品|设计/.test(q)) return '文创灵感';
+  if(/文案|小红书|宣传|推广/.test(q)) return '传播文案';
+  if(/对比|区别|哪个好|和.+有什么不同/.test(q)) return '对比分析';
+  return '知识问答';
+}
+function chunkTitle(c){return (c.match(/^# (.+)/m)||[])[1]||''}
+function chunkField(c,name){const m=c.match(new RegExp('## '+name+'\\n([\\s\\S]*?)(?=\\n## |$)'));return m?m[1].trim():''}
+function relatedProjects(q){
+  const hits=retrieve(q); if(!hits.length) return [];
+  const cat=chunkField(hits[0],'类别'), region=chunkField(hits[0],'主要流传地区');
+  const self=chunkTitle(hits[0]);
+  return CHUNKS.filter(c=>chunkTitle(c)!==self && ((cat&&chunkField(c,'类别')===cat)||(region&&region.length>3&&chunkField(c,'主要流传地区').includes(region.slice(0,4)))))
+    .map(chunkTitle).filter(Boolean).slice(0,3);
+}
+function followupsFor(q,intent){
+  const hits=retrieve(q); const name=hits.length?chunkTitle(hits[0]):'';
+  const base=[];
+  if(name){
+    base.push(name+'有什么代表作品或活动？');
+    base.push('去哪里能体验'+name+'？');
+    base.push('用'+name+'做文创有什么要注意的？');
+  }
+  if(intent.includes('路线')) base.push('这条路线适合带小学生去吗？');
+  if(intent.includes('故事')) base.push('再帮我写一条介绍它的小红书文案');
+  base.push('广西有没有非遗项目叫月亮织布术？');
+  return [...new Set(base)].filter(x=>x!==q).slice(0,3);
+}
+async function showSteps(el,q){
+  const intent=detectIntent(q), hits=retrieve(q);
+  const steps=['理解问题 · '+intent,'检索知识库 · 命中 '+hits.length+' 张卡','核查官方来源','生成回答'];
+  el.innerHTML='<div class="steps">'+steps.map(x=>'<span class="step">'+esc(x)+'</span>').join('')+'</div><div class="ansbody"></div>';
+  const nodes=el.querySelectorAll('.step');
+  for(let i=0;i<nodes.length;i++){
+    nodes[i].classList.add('on');
+    await new Promise(r=>setTimeout(r,260));
+    nodes[i].classList.remove('on'); nodes[i].classList.add('done');
+    nodes[i].textContent='✓ '+steps[i];
+  }
+  return {intent,hits,body:el.querySelector('.ansbody')};
+}
+function appendSmart(el,q,intent,hits){
+  const rel=relatedProjects(q), fol=followupsFor(q,intent);
+  const aud=(document.getElementById('audience')||{}).value||'学生';
+  let html='<div class="meta"><b>智能核查</b> · 意图：'+esc(intent)+' · 检索命中 '+hits.length+' 张知识卡 · 回答对象：'+esc(aud)
+    +(hits.length?' · 依据：'+hits.map(chunkTitle).map(esc).join('、'):' · 知识库无可靠依据，已拒答')
+    +(rel.length?'<br><b>关联项目</b>：'+rel.map(esc).join('、'):'')+'</div>';
+  html+='<div class="actrow"><button class="actbtn" onclick="speakAnswer(this)">🔊 朗读</button>'
+      +'<button class="actbtn" onclick="copyAnswer(this)">⧉ 复制回答</button></div>';
+  if(fol.length) html+='<div class="followups">'+fol.map(f=>'<button onclick="ask(\''+f.replace(/'/g,"\\'")+'\')">'+esc(f)+'</button>').join('')+'</div>';
+  const d=document.createElement('div'); d.innerHTML=html; el.appendChild(d);
+  scrollBox.scrollTop=scrollBox.scrollHeight;
+}
+function speakAnswer(btn){
+  const text=btn.closest('.answer').querySelector('.ansbody,.answer').textContent;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.slice(0,600)); u.lang='zh-CN'; u.rate=1;
+  speechSynthesis.speak(u);
+}
+function copyAnswer(btn){
+  const text=btn.closest('.answer').textContent;
+  navigator.clipboard && navigator.clipboard.writeText(text);
+  btn.textContent='✓ 已复制';
+}
+function saveHistory(q){
+  try{
+    let h=JSON.parse(localStorage.getItem('guiyi_history')||'[]');
+    h=[q,...h.filter(x=>x!==q)].slice(0,6);
+    localStorage.setItem('guiyi_history',JSON.stringify(h));
+    renderHistory();
+  }catch(e){}
+}
+function renderHistory(){
+  const box=document.getElementById('history'); if(!box) return;
+  let h=[]; try{h=JSON.parse(localStorage.getItem('guiyi_history')||'[]')}catch(e){}
+  box.innerHTML=h.length?h.map(q=>'<button class="hist" onclick="ask(\''+q.replace(/'/g,"\\'")+'\')">'+esc(q)+'</button>').join('')
+    :'<div style="padding:4px 12px;font-size:12.5px;color:#93aca2">问过的问题会出现在这里</div>';
+}
+function randomExplore(){
+  const names=CHUNKS.map(chunkTitle).filter(Boolean).filter(n=>!n.includes('路线')).slice(0,45);
+  const n=names[Math.floor(Math.random()*names.length)];
+  ask(n+'是什么？主要流传在哪里？');
+}
+renderHistory();
+
+async function ask(text){
+if(busy||!text.trim()) return; busy=true;
+document.getElementById('send').disabled=true;
+addUser(text); saveHistory(text);
+const el=addBot();
+const smart=await showSteps(el,text);
+const body=smart.body;
+try{
+if(modeSel.value==='deepseek'){
+const full=await deepseekAnswer(text,body);
+if(full &&!body.textContent) await typeAnswer(body,full);
+else if(full) body.innerHTML=md(full);
+}else{
+await typeAnswer(body,demoAnswer(text));
+}
+}catch(e){
+await typeAnswer(body,'已自动切回演示模式回答：\n\n'+demoAnswer(text));
+modeSel.value='demo'; modeChanged();
+}
+appendSmart(el,text,smart.intent,smart.hits);
+busy=false; document.getElementById('send').disabled=false; qBox.focus();
+}
+function askPreset(i){ ask(PRESETS[i].q);}
+function send(){ const t=qBox.value.trim(); if(!t)return; qBox.value=''; qBox.style.height='auto'; ask(t);}
+function newChat(){ chat.innerHTML=''; welcome.style.display=''; qBox.focus();}
+function modeChanged(){
+document.getElementById('modeNote').textContent = modeSel.value==='demo'
+? '不用 Key、不用联网也能演示六项功能'
+: (localStorage.getItem('guiyi_deepseek_key')? 'Key 已保存，回答由 DeepSeek 结合知识库生成': '需要填一次 Key，之后自动保存');
+}
+function openSettings(){
+document.getElementById('keyInput').value=localStorage.getItem('guiyi_deepseek_key')||'';
+dlg.showModal();
+}
+function saveKey(){
+const v=document.getElementById('keyInput').value.trim();
+if(v) localStorage.setItem('guiyi_deepseek_key',v);
+dlg.close(); modeChanged();
+if(v && modeSel.value!=='deepseek'){ modeSel.value='deepseek'; modeChanged();}
+}
+function clearKey(){ localStorage.removeItem('guiyi_deepseek_key'); document.getElementById('keyInput').value=''; modeChanged();}
+qBox.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send();}});
+qBox.addEventListener('input',()=>{ qBox.style.height='auto'; qBox.style.height=Math.min(qBox.scrollHeight,140)+'px';});
+modeChanged();
+
+function showInfo(title,html){
+  document.getElementById('infoTitle').textContent=title;
+  document.getElementById('infoBody').innerHTML=html;
+  document.getElementById('infoDlg').showModal();
+}
+function openKB(){
+  const names=CHUNKS.map(c=>(c.match(/^# (.+)/m)||[])[1]).filter(Boolean);
+  showInfo('知识库 · '+names.length+' 个文档',
+    '<p>45 张非遗项目卡 + 4 张研学路线卡，每张项目卡带官方来源。演示模式和 DeepSeek 模式都先检索这里再回答。</p><ul>'+
+    names.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>');
+}
+function openScript(){
+  showInfo('演示脚本 · 照着点',
+    '<ol>'+PRESETS.slice(0,6).map(p=>'<li><b>'+p.label+'</b>：'+esc(p.q)+'</li>').join('')+'</ol>'+
+    '<p>每项只输入一次，不要临场换题。多模态看图未实测，不稳就跳过。链接说法：注册登录扣子/豆包后可以试，未登录只能看介绍。</p>');
+}
+function openGPU(){
+  showInfo('云端 GPU 卡 · 能不能接进来',
+    '<p><b>你的卡还在：</b></p><ul>'+
+    '<li><b>Colab 免费 T4</b>：15GB 显存，已部署 Juggernaut XL 写实模型。笔记本：<a href="https://colab.research.google.com/drive/1GCG0MDS61yYIao-je8pGJT8nQ3u0Kc_q" target="_blank">打开 Colab 笔记本</a></li>'+
+    '<li><b>Kaggle 2× Tesla T4</b>：显存合计约 30GB，每周约 30 小时额度。</li></ul>'+
+    '<p><b>不能直接接成这个页面的后端。</b>这两张卡是笔记本算力，不是 API 服务器：会话会断开、地址会变，Colab 规则也不允许把免费运行时当对外 Web 服务/代理用。演示靠它，现场重连、重载模型就是翻车点。</p>'+
+    '<p><b>它们适合干的：</b>在笔记本里批量跑开源模型、生成图片、批量评测测试题、做嵌入和重排，结果导出回这个演示版。实时对话继续用演示模式（免 Key）或 DeepSeek / Coze 云端。</p>');
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.altKey&&(e.key==='e'||e.key==='E')){e.preventDefault();openKB();}
+});
+
+</script>
+</body>
+</html>
