@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>桂遗智传 · 系统监控台</title>
+<link rel="stylesheet" href="design-tokens.css">
+<style>
+:root{
+  --paper:var(--c-paper); --paper2:#F3EEE1; --card:var(--c-porcelain); --ink:var(--c-ink); --muted:#62686C;
+  --indigo:var(--c-indigo); --indigo2:#142A39; --vermilion:var(--c-cinnabar); --gold:var(--c-gold);
+  --line:#E3DAC6; --ok:#2D6A4F; --warn:var(--c-cinnabar); --off:#9AA3AD;
+  --font:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.top{background:var(--indigo2);color:#f7f1de;padding:12px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  border-bottom:2px solid var(--c-gold)}
+.top h1{font-size:24px;letter-spacing:.06em}
+.top h1 small{display:block;font-size:11px;font-weight:400;color:#c9d6e6;letter-spacing:.14em;margin-top:2px}
+.top .sp{flex:1}
+.conn{font-size:12.5px;color:#c9d6e6}
+.conn b{color:#fff}
+.btn{border:1px solid #c9d6e6;background:transparent;color:#f7f1de;padding:9px 16px;border-radius:7px;font-size:13px;min-height:40px}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.solid{background:var(--vermilion);border-color:var(--vermilion);color:#fff;font-weight:700}
+.wrap{max-width:1320px;margin:0 auto;padding:12px 18px}
+.note{background:var(--paper2);border:1px solid var(--line);border-left:4px solid var(--gold);
+  padding:8px 14px;font-size:12.5px;color:#5c5340;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.top h1{font-size:20px}}
+.mod{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--indigo);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:12px 16px;transition:box-shadow .3s,border-color .3s}
+.mod.flash{box-shadow:0 0 0 3px rgba(200,67,43,.45)}
+.mod.flash-ok{box-shadow:0 0 0 3px rgba(46,125,79,.45)}
+.mod header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mod .mid{font-size:11px;font-weight:700;color:#fff;background:var(--indigo);padding:2px 8px;border-radius:3px;letter-spacing:.08em}
+.mod h2{font-size:17px;flex:1}
+.lamp{width:11px;height:11px;border-radius:50%;background:var(--off);flex:none}
+.lamp.ok{background:var(--ok);box-shadow:0 0 8px rgba(46,125,79,.6)}
+.lamp.bad{background:var(--warn);box-shadow:0 0 8px rgba(179,38,30,.6)}
+.mod .src{font-size:11px;color:var(--muted);margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.kv span{color:var(--muted);font-size:12.5px}
+.kv b{font-size:16px;text-align:right}
+.kv b.big{font-size:26px;color:var(--indigo2)}
+.kv b.bad{color:var(--warn)} .kv b.good{color:var(--ok)}
+.bars{margin-top:10px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 34px;gap:10px;align-items:center;font-size:12px;color:var(--muted);padding:2.5px 0}
+.bar-row .track{height:8px;background:var(--paper2);border-radius:4px;overflow:hidden}
+.bar-row .track i{display:block;height:100%;background:var(--indigo)}
+.bar-row .track i.red{background:var(--vermilion)}
+.mod footer{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.link{display:inline-block;border:1px solid var(--indigo);color:var(--indigo);text-decoration:none;
+  padding:8px 14px;border-radius:7px;font-size:13px;font-weight:600;min-height:38px}
+.link:hover{background:var(--indigo);color:#fff}
+.act{border:1px solid var(--vermilion);background:#fff;color:var(--vermilion);padding:8px 14px;border-radius:7px;font-size:13px;font-weight:700;min-height:38px}
+.act:hover{background:var(--vermilion);color:#fff}
+.act:disabled{opacity:.5;cursor:wait}
+.result{font-size:12.5px;margin-top:10px;padding:9px 12px;background:var(--paper2);border-radius:4px;display:none;line-height:1.7}
+.result.on{display:block}
+.result.bad{background:#fbeae7;color:#7c1d14}
+.result.good{background:#e7f2ea;color:#1d4d31}
+.trail{margin-top:16px;background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.trail h2{font-size:16px;margin-bottom:8px}
+.trail table{width:100%;border-collapse:collapse;font-size:12.5px}
+.trail td,.trail th{padding:7px 8px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:top}
+.trail th{color:var(--muted);font-weight:600;font-size:11.5px}
+.empty{color:var(--muted);font-size:12.5px;padding:8px 0}
+.foot{max-width:1320px;margin:0 auto;padding:0 18px 26px;color:var(--muted);font-size:12px;line-height:1.8}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>桂遗智传 · 系统监控台<small>真实遥测 · 数据直连后端接口与本地学习状态</small></h1>
+  <div class="sp"></div>
+  <span data-run-badge>离线检索 · 本地知识库</span>
+  <div class="conn" id="connState">后端连接：<b>检测中…</b></div>
+  <button class="btn" id="refreshBtn" type="button">刷新遥测</button>
+  <a class="btn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">返回桂遗智传</a>
+</header>
+
+<main class="wrap">
+  <div class="note">说明：本页每个数字都来自后端接口或浏览器本地学习记录，取不到时显示「未连接 / 暂无数据」，不会用估算值填充。
+  「系统调用统计」只证明系统被实际调用，不等于用户效果；拒答率不等于问答准确率。知识库文档数、项目条目数以接口返回为准。</div>
+
+  <div class="grid">
+    <section class="mod" id="mod1">
+      <header><span class="mid">M1</span><h2>知识底座与记忆索引</h2><span class="lamp" id="lamp1"></span></header>
+      <div class="src">数据源：/api/health · /api/projects · /api/memory/stats</div>
+      <div class="kv"><span>知识条目（接口返回）</span><b class="big num" id="m1Docs">—</b></div>
+      <div class="kv"><span>检索器</span><b id="m1Retriever">—</b></div>
+      <div class="kv"><span>项目条目数</span><b class="num" id="m1Projects">—</b></div>
+      <div class="kv"><span>助理记忆条目（全部角色）</span><b class="num" id="m1Memory">—</b></div>
+      <div class="kv"><span>当前角色</span><b id="m1Persona">—</b></div>
+      <footer><a class="link" href="index.html#page=data">进入数据页</a></footer>
+    </section>
+
+    <section class="mod" id="mod2">
+      <header><span class="mid">M2</span><h2>模型路由与视觉能力</h2><span class="lamp" id="lamp2"></span></header>
+      <div class="src">数据源：/api/health · /api/stats（实际调用统计，非配置推断）</div>
+      <div class="kv"><span>大模型接入</span><b id="m2Llm">—</b></div>
+      <div class="kv"><span>视觉识别接入</span><b id="m2Vision">—</b></div>
+      <div class="kv"><span>累计实际模型调用</span><b class="big num" id="m2Calls">—</b></div>
+      <div class="kv"><span>离线可答（无 Key 降级）</span><b id="m2Offline">—</b></div>
+      <div class="bars" id="m2ByDay"></div>
+      <footer><a class="link" href="index.html#page=home">进入智能问答</a></footer>
+    </section>
+
+    <section class="mod" id="mod3">
+      <header><span class="mid">M3</span><h2>证据链问答与防幻觉护栏</h2><span class="lamp" id="lamp3"></span></header>
+      <div class="src">数据源：系统调用统计</div>
+      <div class="kv"><span>累计问答调用</span><b class="big num" id="m3Total">—</b></div>
+      <div class="kv"><span>触发拒答</span><b class="num" id="m3Refused">—</b></div>
+      <div class="kv"><span>拒答率（不等于准确率）</span><b class="num" id="m3Rate">—</b></div>
+      <div class="bars" id="m3Features"></div>
+      <div class="result" id="guardResult" role="status"></div>
+      <footer>
+        <button class="act" id="guardBtn" type="button">护栏自检：问一个伪造项目</button>
+        <a class="link" href="index.html#page=home">进入问答查真伪</a>
+      </footer>
+    </section>
+
+    <section class="mod" id="mod4">
+      <header><span class="mid">M4</span><h2>壮锦提花与工艺校验引擎</h2><span class="lamp" id="lamp4"></span></header>
+      <div class="src">数据源：/api/health · /api/craft/motifs · /api/craft/float-check</div>
+      <div class="kv"><span>工艺引擎</span><b id="m4Engines">—</b></div>
+      <div class="kv"><span>母题库数量</span><b class="big num" id="m4Motifs">—</b></div>
+      <div class="kv"><span>最近浮长校验</span><b id="m4Float">待校验</b></div>
+      <div class="result" id="floatResult" role="status"></div>
+      <footer>
+        <button class="act" id="floatBtn" type="button">浮长自检：违规 → 固结 → 复检</button>
+        <a class="link" href="craft.html">进入壮锦工坊</a>
+      </footer>
+    </section>
+
+    <section class="mod" id="mod5">
+      <header><span class="mid">M5</span><h2>研学评测与本地学习状态</h2><span class="lamp" id="lamp5"></span></header>
+      <div class="src">数据源：浏览器本地学习记录（与桂遗智传同源共享）</div>
+      <div class="kv"><span>测验答题</span><b class="num" id="m5Quiz">—</b></div>
+      <div class="kv"><span>测验正确率（本地记录）</span><b class="num" id="m5Rate">—</b></div>
+      <div class="kv"><span>BKT 知识点</span><b class="num" id="m5Bkt">—</b></div>
+      <div class="kv"><span>错题本条目</span><b class="num" id="m5Wrong">—</b></div>
+      <div class="kv"><span>已学项目 / 连续学习</span><b class="num" id="m5Learned">—</b></div>
+      <footer><a class="link" href="index.html#page=learn">进入学习与测验</a></footer>
+    </section>
+  </div>
+
+  <section class="trail">
+    <h2>本次会话运行轨迹</h2>
+    <div id="trailBody"><div class="empty">暂无记录。在上方触发护栏自检或浮长自检，这里会逐条记下真实接口回执。</div></div>
+  </section>
+</main>
+<p class="foot">最后更新：<span id="updatedAt">—</span>。后端未启动时本页仍可打开，各模块显示「未连接」；启动后端后点「刷新遥测」。
+浮长阈值为工程暂定值，检测通过不等于实物打样合格；拒答与命中记录只证明护栏在运行，准确率以评测集人工判定为准。</p>
+
+<script src="run-badge.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const trail=[];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function setLamp(id,state){const el=$(id);el.className="lamp"+(state?" "+state:"")}
+function flash(id,ok){const el=$(id);el.classList.remove("flash","flash-ok");void el.offsetWidth;
+  el.classList.add(ok?"flash-ok":"flash");setTimeout(()=>el.classList.remove("flash","flash-ok"),1600)}
+async function getJSON(path){
+  const r=await fetch(path,{headers:{"Accept":"application/json"}});
+  if(!r.ok)throw new Error(path+" HTTP "+r.status);
+  return r.json();
+}
+async function postJSON(path,body){
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(path+" HTTP "+r.status);
+  return r.json();
+}
+function bars(el,entries,red,emptyText){
+  if(!entries.length){el.innerHTML='<div class="empty">'+(emptyText||"暂无数据")+'</div>';return}
+  const max=Math.max(...entries.map(e=>e[1]))||1;
+  el.innerHTML=entries.map(e=>`<div class="bar-row"><span>${esc(e[0])}</span>
+    <span class="track"><i class="${red?"red":""}" style="width:${Math.round(e[1]/max*100)}%"></i></span>
+    <span class="num">${e[1]}</span></div>`).join("");
+}
+function addTrail(kind,detail,ok){
+  trail.unshift({time:new Date().toLocaleTimeString("zh-CN",{hour12:false}),kind,detail,ok});
+  $("#trailBody").innerHTML=`<table><tr><th>时间</th><th>链路</th><th>真实回执</th><th>结果</th></tr>${
+    trail.map(t=>`<tr><td class="num">${t.time}</td><td>${esc(t.kind)}</td><td>${esc(t.detail)}</td>
+    <td style="color:${t.ok?"var(--ok)":"var(--warn)"};font-weight:700">${t.ok?"通过":"拦截/违规"}</td></tr>`).join("")}</table>`;
+}
+function localJSON(key,fallback){
+  try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch(e){return fallback}
+}
+function renderLocal(){
+  const quiz=localJSON("guiyi_quiz",null), bkt=localJSON("guiyi_bkt",null),
+        wrong=localJSON("guiyi_wrong",null), learned=localJSON("guiyi_learned",null),
+        streak=localJSON("guiyi_streak",null);
+  const nonEmpty=v=>Array.isArray(v)?v.length>0:(v&&typeof v==="object"?Object.keys(v).length>0:!!v);
+  const has=nonEmpty(quiz)&&quiz.total>0||nonEmpty(bkt)||nonEmpty(wrong)||nonEmpty(learned);
+  setLamp("#lamp5",has?"ok":"");
+  if(!has){
+    ["#m5Quiz","#m5Rate","#m5Bkt","#m5Wrong","#m5Learned"].forEach(id=>$(id).textContent="暂无数据");
+    return;
+  }
+  const right=quiz&&quiz.right||0,total=quiz&&quiz.total||0;
+  $("#m5Quiz").textContent=total?right+" / "+total+" 题":"暂无数据";
+  $("#m5Rate").textContent=total?Math.round(right/total*100)+"%":"暂无数据";
+  $("#m5Bkt").textContent=bkt?Object.keys(bkt).length+" 个":"暂无数据";
+  const wrongN=Array.isArray(wrong)?wrong.length:(wrong?Object.keys(wrong).length:0);
+  $("#m5Wrong").textContent=wrong?wrongN+" 条":"暂无数据";
+  const learnedN=Array.isArray(learned)?learned.length:(learned?Object.keys(learned).length:0);
+  const streakN=typeof streak==="number"?streak:(streak&&streak.count)||0;
+  $("#m5Learned").textContent=(learned?learnedN+" 项":"暂无数据")+" / "+(streakN?streakN+" 天":"—");
+}
+let refreshing=false,lastFloatOk=null,lastFloatHtml=null;
+async function refresh(){
+  if(refreshing)return; refreshing=true;
+  const btn=$("#refreshBtn");btn.disabled=true;btn.textContent="刷新中…";
+  let health=null,stats=null,projects=null,memory=null,motifs=null;
+  const jobs=[
+    getJSON("/api/health").then(v=>health=v).catch(()=>{}),
+    getJSON("/api/stats").then(v=>stats=v).catch(()=>{}),
+    getJSON("/api/projects").then(v=>projects=v).catch(()=>{}),
+    getJSON("/api/memory/stats").then(v=>memory=v).catch(()=>{}),
+    getJSON("/api/craft/motifs").then(v=>motifs=v).catch(()=>{})];
+  await Promise.all(jobs);
+  const online=!!health;
+  $("#connState").innerHTML="后端连接：<b>"+(online?"已连接":"未连接（请先启动后端）")+"</b>";
+  // M1
+  setLamp("#lamp1",online&&projects&&memory?"ok":(online?"":"bad"));
+  $("#m1Docs").textContent=health?health.documents:"未连接";
+  $("#m1Retriever").textContent=health?health.retriever:"未连接";
+  $("#m1Projects").textContent=projects?projects.count:"未连接";
+  if(memory&&memory.by_persona){
+    const total=Object.values(memory.by_persona).reduce((a,p)=>a+(p.items||0),0);
+    $("#m1Memory").textContent=total+" 条";
+    $("#m1Persona").textContent=memory.active_persona||"—";
+  }else{$("#m1Memory").textContent="未连接";$("#m1Persona").textContent="未连接"}
+  // M2
+  setLamp("#lamp2",online?"ok":"bad");
+  $("#m2Llm").textContent=health?(health.llm_configured?("已配置"+(health.llm_model?" · "+health.llm_model:"")):"未配置（离线模式）"):"未连接";
+  $("#m2Vision").textContent=health?(health.vision_configured?"已配置":"未配置"):"未连接";
+  $("#m2Calls").textContent=stats?stats.model_calls:"未连接";
+  $("#m2Offline").textContent=online?"是":"未连接";
+  bars($("#m2ByDay"),stats&&stats.by_day?stats.by_day:[],false,stats?"暂无数据":"未连接");
+  // M3
+  setLamp("#lamp3",stats?"ok":"bad");
+  $("#m3Total").textContent=stats?stats.total_questions:"未连接";
+  $("#m3Refused").textContent=stats?stats.refused+" 次":"未连接";
+  $("#m3Rate").textContent=stats?(stats.total_questions?Math.round(stats.refusal_rate*1000)/10+"%":"暂无数据"):"未连接";
+  bars($("#m3Features"),stats&&stats.by_feature?Object.entries(stats.by_feature).sort((a,b)=>b[1]-a[1]):[],true,stats?"暂无数据":"未连接");
+  // M4
+  setLamp("#lamp4",!online?"bad":(lastFloatOk===null?"":(lastFloatOk?"ok":"bad")));
+  $("#m4Engines").textContent=health?((health.craft_engines||[]).join(" · ")||"暂无数据"):"未连接";
+  if(!online){if(!lastFloatHtml&&$("#m4Float").textContent!=="未连接")lastFloatHtml=$("#m4Float").innerHTML;$("#m4Float").textContent="未连接";}
+  else if(lastFloatHtml){$("#m4Float").innerHTML=lastFloatHtml;}
+  else if($("#m4Float").textContent==="未连接")$("#m4Float").textContent="待校验";
+  $("#m4Motifs").textContent=motifs&&motifs.motifs?motifs.motifs.length+" 个":"未连接";
+  renderLocal();
+  $("#updatedAt").textContent=new Date().toLocaleString("zh-CN",{hour12:false});
+  btn.disabled=false;btn.textContent="刷新遥测";refreshing=false;
+  return {health,stats};
+}
+$("#refreshBtn").onclick=refresh;
+
+$("#guardBtn").onclick=async()=>{
+  const btn=$("#guardBtn"),box=$("#guardResult");
+  btn.disabled=true;btn.textContent="自检中…";
+  try{
+    const before=await getJSON("/api/stats").catch(()=>null);
+    const res=await postJSON("/api/chat",{question:"月亮织布术是什么非遗项目？",feature:"查真伪"});
+    const after=await getJSON("/api/stats").catch(()=>null);
+    const refused=!!res.refused;
+    box.className="result on "+(refused?"good":"bad");
+    box.innerHTML=(refused?"护栏已拦截：":"护栏未拦截：")+esc((res.answer||"").replace(/\*\*/g,"").slice(0,160))+
+      (before&&after?`<br>调用统计真实变化：问答 ${before.total_questions} → ${after.total_questions}，拒答 ${before.refused} → ${after.refused}。`:"");
+    addTrail("证据链问答","伪造项目「月亮织布术」· 检索器 "+(res.retriever||"—")+" · 命中 "+((res.retrieval||[]).length)+" 条 · refused="+refused,refused);
+    flash("#mod3",refused);flash("#mod2",refused);
+    await refresh();
+  }catch(e){
+    box.className="result on bad";box.textContent="自检失败：后端未连接，请先启动后端再试。";
+    addTrail("证据链问答","请求失败："+e.message,false);
+  }
+  btn.disabled=false;btn.textContent="护栏自检：问一个伪造项目";
+};
+
+$("#floatBtn").onclick=async()=>{
+  const btn=$("#floatBtn"),box=$("#floatResult");
+  btn.disabled=true;btn.textContent="第一检：违规检测中…";
+  try{
+    const bad=[[1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0]];
+    const r1=await postJSON("/api/craft/float-check",{matrix:bad,lmax:7});
+    lastFloatOk=r1.violation_count===0;setLamp("#lamp4",r1.violation_count>0?"bad":"ok");
+    $("#m4Float").innerHTML=lastFloatHtml=r1.violation_count>0
+      ?'<span style="color:var(--warn)">违规 '+r1.violation_count+' 处 · 最大浮长 '+r1.max_float+'</span>'
+      :'<span style="color:var(--ok)">无违规</span>';
+    box.className="result on "+(r1.violation_count>0?"bad":"good");
+    box.innerHTML=`第一检：最大浮长 ${r1.max_float}，违规 ${r1.violation_count} 处（阈值 ${r1.lmax}）。`+
+      ((r1.violations||[])[0]?esc(r1.violations[0].suggestion||""):"")+"<br>按建议插入固结点，1.2 秒后复检…";
+    flash("#mod4",r1.violation_count===0);
+    await new Promise(r=>setTimeout(r,1200));
+    btn.textContent="复检中…";
+    const fixed=bad.map(row=>row.slice());
+    (r1.violations||[]).forEach(v=>{(v.suggested_bind_cols||[]).forEach(c=>{fixed[v.row][c]=1-fixed[v.row][c]})});
+    const r2=await postJSON("/api/craft/float-check",{matrix:fixed,lmax:7});
+    const ok=r2.ok&&r2.violation_count===0;
+    lastFloatOk=ok;setLamp("#lamp4",ok?"ok":"bad");
+    $("#m4Float").innerHTML=lastFloatHtml=ok?'<span style="color:var(--ok)">复检通过 · 违规 0</span>':'<span style="color:var(--warn)">仍有违规 '+r2.violation_count+'</span>';
+    box.className="result on "+(ok?"good":"bad");
+    box.innerHTML=`第一检：最大浮长 ${r1.max_float}，违规 ${r1.violation_count} 处（阈值 ${r1.lmax}）。`+
+      ((r1.violations||[])[0]?esc(r1.violations[0].suggestion||""):"")+
+      `<br>按建议插入固结点后复检：最大浮长 ${r2.max_float}，违规 ${r2.violation_count} 处。`;
+    addTrail("壮锦工艺校验",`浮长 ${r1.max_float}→${r2.max_float} · 违规 ${r1.violation_count}→${r2.violation_count}`,ok);
+    flash("#mod4",ok);
+  }catch(e){
+    box.className="result on bad";box.textContent="自检失败：后端未连接，请先启动后端再试。";
+    setLamp("#lamp4","bad");
+    addTrail("壮锦工艺校验","请求失败："+e.message,false);
+  }
+  btn.disabled=false;btn.textContent="浮长自检：违规 → 固结 → 复检";
+};
+window.addEventListener("storage",e=>{renderLocal();
+  if(e.key==="guiyi_monitor_receipt"&&e.newValue){try{onReceipt(JSON.parse(e.newValue))}catch(_){}}});
+try{new BroadcastChannel("guiyi-monitor").onmessage=e=>onReceipt(e.data)}catch(_){}
+let lastReceiptTs=0;
+function onReceipt(r){
+  if(!r||!r.kind)return;
+  if(r.ts&&r.ts===lastReceiptTs)return; lastReceiptTs=r.ts||0;
+  if(r.kind==="chat"){
+    addTrail("证据链问答（跨页）","问答页回执 · 检索器 "+(r.retriever||"—")+" · 命中 "+(r.hits||0)+" 条 · refused="+!!r.refused,true);
+    flash("#mod3",true);flash("#mod2",true);refresh();
+  }else if(r.kind==="float"){
+    const ok=r.violation_count===0;
+    lastFloatOk=ok;setLamp("#lamp4",ok?"ok":"bad");
+    $("#m4Float").innerHTML=lastFloatHtml=ok?'<span style="color:var(--ok)">'+esc(r.source||"工坊")+' · 违规 0</span>'
+      :'<span style="color:var(--warn)">'+esc(r.source||"工坊")+' · 违规 '+r.violation_count+' 处 · 最大浮长 '+r.max_float+'</span>';
+    addTrail("壮锦工艺校验（跨页）",(r.source||"工坊")+" · 违规 "+r.violation_count+" · 最大浮长 "+r.max_float,ok);
+    flash("#mod4",ok);
+  }
+}
+refresh();
+</script>
+</body>
+</html>

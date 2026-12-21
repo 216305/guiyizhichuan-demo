@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桂遗智造 · 坭兴陶/铜鼓3D工坊</title>
+<link rel="stylesheet" href="design-tokens.css">
+<style>
+/* 令牌见 design-tokens.css（唯一来源） */
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+button,input,select{font:inherit}
+.topbar{position:relative;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.seal{width:38px;height:38px;font-size:var(--fs-xl);box-shadow:inset 0 0 0 2px rgba(250,248,243,.28);border-radius:var(--radius-sm);background:var(--red);color:#fbf8f2;display:grid;place-items:center;font-family:"Songti SC",serif;font-weight:700}
+.topbar h1{margin:0;font-size:var(--fs-lg);color:var(--indigo)}
+.topbar .sub{font-size:var(--fs-xs);color:var(--muted)}
+.topbar a{margin-left:auto;min-height:36px;display:inline-flex;align-items:center;font-size:var(--fs-base);color:var(--indigo)}
+.wrap{display:grid;grid-template-columns:300px 1fr 260px;gap:12px;padding:12px;max-width:1480px;margin:0 auto}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.card h3{margin:0 0 8px;font-size:var(--fs-base);color:var(--indigo)}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+button.chip{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius-pill);padding:6px 14px;min-height:36px;cursor:pointer;font-size:var(--fs-base)}
+button.chip.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+button.chip:hover{border-color:var(--indigo)}
+button.primary{border:0;border-radius:var(--radius-sm);padding:9px 18px;min-height:44px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;width:100%}
+label{display:block;font-size:var(--fs-sm);color:var(--muted);margin:10px 0 4px}
+input[type=range]{width:100%}
+select{width:100%;padding:7px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff}
+#view{width:100%;height:560px;border-radius:var(--radius);background:var(--paper-warm);display:block;touch-action:none}
+#profile{width:100%;height:340px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);touch-action:none;cursor:grab}
+.stat{font-size:var(--fs-sm);line-height:1.9;color:var(--ink)}
+.stat b{color:var(--indigo)}
+.warn{color:var(--red);font-size:var(--fs-sm)}
+.note{font-size:var(--fs-sm);color:var(--muted);line-height:1.6}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.swatch.on{border-color:var(--indigo)}
+.topbar::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background-image:var(--huiwen);background-repeat:repeat-x}
+.card{box-shadow:var(--shadow-sm)}
+@media(max-width:640px){#view{height:420px}.topbar a{margin-left:0}}
+body{font-variant-numeric:tabular-nums}
+#scultaPreview{width:100%;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius-sm);display:none}
+.sculta-dl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sculta-dl a{border:1px solid var(--line);border-radius:var(--radius-pill);padding:6px 14px;min-height:36px;display:inline-flex;align-items:center;color:var(--indigo);text-decoration:none;font-size:var(--fs-base)}
+button.primary:disabled{opacity:.55;cursor:wait}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="seal" id="seal">陶</div>
+<div><h1 id="pageTitle">坭兴陶 3D 拉坯工坊</h1><div class="sub" id="pageSub">钦州坭兴陶（国家级非遗）· 选器型 → 拉坯塑形 → 壮锦纹样刻绘 → 窑变 → 导出STL打印</div></div><span data-run-badge>离线检索 · 本地知识库</span>
+<span aria-current="page" title="在智造空间顶部可切换到壮锦纹样工坊（2D）">泥陶与铜鼓工坊（3D）</span></div>
+
+<div class="wrap">
+  <div class="card">
+    <h3>品类</h3><div class="btnrow"><button class="chip on" id="kindPottery">坭兴陶拉坯</button><button class="chip" id="kindDrum">广西铜鼓</button></div><h3 style="margin-top:14px" id="presetTitle">1 · 选器型</h3>
+    <div class="btnrow" id="presets"></div>
+    <h3 style="margin-top:14px" id="profileTitle">2 · 拉坯（拖拽剖面控制点）</h3>
+    <canvas id="profile" width="270" height="340"></canvas>
+    <div class="btnrow" style="margin:6px 0"><button class="chip" id="addPt">+ 加节点</button><button class="chip" id="delPt">− 删节点</button><button class="chip" id="expPt">导出剖面</button><button class="chip" id="impPt">导入剖面</button><span class="note" id="ptCount"></span></div><div class="note">双击剖面曲线任意处加节点；选中节点按删除键或点删节点。节点越多塑形越细。</div><div class="note" id="profileNote">拖动圆点改变腹径/口径/高度。壁厚锁定3.5mm，半径与间距有护栏，拉不出无法打印的废坯。</div>
+    <label id="wallLabel">壁厚 <span id="wallVal">3.5</span> mm</label>
+    <input type="range" id="wall" min="3" max="4" step="0.1" value="3.5">
+  </div>
+
+  <div class="card" style="padding:8px">
+    <canvas id="view"></canvas><div class="btnrow" style="margin:6px 0"><button class="chip" id="resetView" type="button">重置视角</button><span class="note">拖动旋转 · 滚轮/双指缩放，转乱了点这里回正</span></div>
+    <div class="note" id="renderNote" style="padding:6px 4px 2px">拖动旋转预览 · 滚轮缩放</div>
+  </div>
+
+  <div class="card">
+    <h3 id="patternTitle">3 · 纹样刻绘</h3>
+    <label id="motifLabel">壮锦母题</label>
+    <select id="motif"></select>
+    <label id="modeLabel">刻法</label>
+    <div class="btnrow">
+      <button class="chip on" id="modeYin">阴刻（凹）</button>
+      <button class="chip" id="modeYang">阳刻（凸）</button>
+      <button class="chip" id="modeNone">不刻</button>
+    </div>
+    <label>刻深 <span id="depthVal">0.8</span> mm</label>
+    <input type="range" id="depth" min="0.4" max="1.2" step="0.1" value="0.8">
+    <label><span id="repLabel">环绕重复</span> <span id="repVal">6</span> 圈</label>
+    <input type="range" id="repeat" min="3" max="12" step="1" value="6">
+    <label id="bandLabel">纹样带位置</label>
+    <input type="range" id="band" min="0" max="100" step="1" value="50">
+    <h3 style="margin-top:14px" id="materialTitle">4 · 窑变材质</h3>
+    <div class="btnrow" id="glazes"></div>
+    <h3 style="margin-top:14px">5 · 导出打印</h3>
+    <div class="stat" id="stats"></div>
+    <div class="warn" id="warn"></div>
+    <button class="primary" id="exportBtn" style="margin-top:8px">导出 STL（3D打印）</button><button class="chip" id="exportOBJ" style="width:100%;margin-top:6px">导出 OBJ（3D预览/分享）</button>
+    <div class="note" style="margin-top:6px">二进制STL，单位mm，闭合壁厚水密网格，可直接发创客空间/淘宝3D打印。纹样为真实几何位移烘焙，非贴图。</div>
+    <h3 style="margin-top:14px">6 · 生成可打印模型（Sculta引擎）</h3>
+    <div class="btnrow"><button class="chip on" id="scultaKindDrum" type="button">广西铜鼓</button><button class="chip" id="scultaKindPot" type="button">坭兴陶罐</button></div>
+    <div id="scultaParams"></div>
+    <button class="primary" id="scultaGen" type="button" style="margin-top:8px">生成可打印模型</button>
+    <div class="note" id="scultaStatus" style="margin-top:6px">后端 Sculta 引擎参数化生成，严格水密校验后交付 STL/GLB。需用后端启动页打开（py backend/app.py），离线单文件版无此功能。</div>
+    <img id="scultaPreview" alt="Sculta生成模型四视图预览">
+    <div class="stat" id="scultaCheck"></div>
+    <div class="sculta-dl" id="scultaDownloads"></div>
+  </div>
+</div>
+
+<script src="run-badge.js"></script>
+<script src="craft3d-core.js"></script>
+<script src="three.min.js"></script>
+<script>
+var MOTIFS = [{"id": "wan", "name": "万字纹", "matrix": ["0000000000000000", "0000000000000000", "0000000000000000", "0000000111111000", "0000000100001000", "0000000100001000", "0000000100001000", "0001111111111000", "0001000100000000", "0001000100000000", "0001000100000000", "0001000100000000", "0001111100000000", "0000000000000000", "0000000000000000", "0000000000000000"]}, {"id": "hui", "name": "回纹", "matrix": ["0000000000000000", "0111111111111100", "0100000000000010", "0101111111110010", "0101000000001010", "0101011111001010", "0101010000101010", "0101010100101010", "0101010010101010", "0101010000101010", "0101001111101010", "0101000000001010", "0100111111111010", "0100000000000010", "0011111111111110", "0000000000000000"]}, {"id": "ling", "name": "菱形纹", "matrix": ["0000000100000000", "0000001010000000", "0000010101000000", "0000101010100000", "0001010101010000", "0010101010101000", "0101010101010100", "1010101010101010", "0101010101010100", "0010101010101000", "0001010101010000", "0000101010100000", "0000010101000000", "0000001010000000", "0000000100000000", "0000000000000000"]}, {"id": "shui", "name": "水波纹", "matrix": ["0000000000000000", "0000001000000010", "0000011100000111", "1000110110001101", "1101100011011000", "0111001001110010", "0010011100100111", "1000110110001101", "1101100011011000", "0111001001110010", "0010011100100111", "1000110110001101", "1101100011011000", "0111000001110000", "0010000000100000", "0000000000000000"]}, {"id": "taiyang", "name": "太阳纹", "matrix": ["0000000000000000", "0000000110000000", "0000000110000000", "0001100110011000", "0001110110111000", "0000110000110000", "0000001111000000", "0111101111011110", "0111101111011110", "0000001111000000", "0000110000110000", "0001110110111000", "0001100110011000", "0000000110000000", "0000000110000000", "0000000000000000"]}, {"id": "wa", "name": "蛙纹", "matrix": ["0000000000000000", "0000000000000000", "0001110000111000", "0010110000110100", "0000001001000000", "0010011111100100", "0000111111110000", "0011001111001100", "0011001111001100", "0000111111110000", "0010011111100100", "0000001001000000", "0010110000110100", "0001110000111000", "0000000000000000", "0000000000000000"]}, {"id": "feng", "name": "凤纹", "matrix": ["0000000000000000", "0000000000000000", "0001001001001000", "0000111001110000", "0000111001110000", "0001011001101000", "0001111001111000", "0000111001110000", "0000111001110000", "0001111001111000", "0001011001101000", "0000111001110000", "0000111001110000", "0001001001001000", "0000000000000000", "0000000000000000"]}, {"id": "hudie", "name": "蝴蝶纹", "matrix": ["0000000000000000", "0000011001100000", "0000000110000000", "0001110110111000", "0011111111111100", "0011111111111100", "0001110110111000", "0000000110000000", "0000000110000000", "0001110110111000", "0011111111111100", "0011111111111100", "0001110110111000", "0000000110000000", "0000011001100000", "0000000000000000"]}, {"id": "zhizhu", "name": "蜘蛛纹", "matrix": ["0000000000000000", "0100000000000010", "0110000000000110", "0011110000111100", "0011110000111100", "0111110000111110", "0111111111111110", "0111001111001110", "0111001111001110", "0111111111111110", "0111110000111110", "0011110000111100", "0011110000111100", "0110000000000110", "0100000000000010", "0000000000000000"]}];
+var state = { kind:(new URLSearchParams(location.search).get('mode')==='drum'?'drum':'pottery'), preset:'meiping', pts:JSON.parse(JSON.stringify(Craft3D.PRESETS.meiping.pts)),
+  motif:4, mode:'yin', depth:0.8, repeat:6, bandC:0.5, wall:3.5, glaze:'gutong', mesh:null };
+var GLAZES = {
+  gutong:{name:'古铜', color:0x8a5a33, rough:0.45, metal:0.55, css:'#8a5a33'},
+  zixia:{name:'紫霞', color:0x6e4a63, rough:0.35, metal:0.35, css:'#6e4a63'},
+  tieqing:{name:'铁青', color:0x3d4a4a, rough:0.5, metal:0.4, css:'#3d4a4a'},
+  zhusha:{name:'朱砂', color:0xa8322d, rough:0.4, metal:0.25, css:'#a8322d'},
+  bronze:{name:'古铜', color:0x7d5a2e, rough:0.38, metal:0.82, css:'#7d5a2e'},
+  gilt:{name:'鎏金', color:0xc59a3d, rough:0.28, metal:0.9, css:'#c59a3d'},
+  patina:{name:'铜绿', color:0x4f7d6a, rough:0.62, metal:0.45, css:'#4f7d6a'}
+};
+function $(id){return document.getElementById(id);}
+
+/* ---- 控件 ---- */
+function renderPresets(){
+  $('presets').innerHTML='';
+  var items=state.kind==='drum'?{tonggu:Craft3D.DRUM_PRESET}:Craft3D.PRESETS;
+  Object.keys(items).forEach(function(id){
+    var b=document.createElement('button'); b.className='chip'+(id===state.preset?' on':'');
+    b.textContent=items[id].name; b.dataset.id=id;
+    b.onclick=function(){ state.preset=id; state.pts=JSON.parse(JSON.stringify(items[id].pts));
+      document.querySelectorAll('#presets .chip').forEach(function(x){x.classList.toggle('on',x.dataset.id===id);});
+      rebuild(); };
+    $('presets').appendChild(b);
+  });
+}
+function renderGlazes(){
+  $('glazes').innerHTML='';
+  var ids=state.kind==='drum'?['bronze','gilt','patina']:['gutong','zixia','tieqing','zhusha'];
+  ids.forEach(function(id){
+    var b=document.createElement('button'); b.className='swatch'+(id===state.glaze?' on':'');
+    b.style.background=GLAZES[id].css; b.title=GLAZES[id].name; b.dataset.id=id;
+    b.onclick=function(){ state.glaze=id;
+      document.querySelectorAll('#glazes .swatch').forEach(function(x){x.classList.toggle('on',x.dataset.id===id);});
+      applyGlaze(); };
+    $('glazes').appendChild(b);
+  });
+}
+function setKind(kind){
+  state.kind=kind;
+  $('kindPottery').classList.toggle('on',kind==='pottery');
+  $('kindDrum').classList.toggle('on',kind==='drum');
+  if(kind==='drum'){
+    state.preset='tonggu'; state.pts=JSON.parse(JSON.stringify(Craft3D.DRUM_PRESET.pts));
+    state.glaze='bronze'; state.depth=Math.max(state.depth,0.9); $('depth').value=state.depth; $('depthVal').textContent=state.depth;
+    $('seal').textContent='鼓'; $('pageTitle').textContent='广西铜鼓 3D 工坊';
+    $('pageSub').textContent='壮族铜鼓习俗 · 鼓面太阳纹/同心弦纹浮雕 → 立蛙环耳 → 青铜材质 → 导出STL打印';
+    $('presetTitle').textContent='1 · 铜鼓原型'; $('profileTitle').textContent='2 · 鼓身塑形（拖拽剖面控制点）';
+    $('profileNote').textContent='拖动圆点改变鼓面、收腰与鼓足比例。半径30–75mm护栏，鼓面浮雕为CPU几何烘焙。';
+    $('wallLabel').style.display='none'; $('wall').style.display='none';
+    $('patternTitle').textContent='3 · 鼓面纹样浮雕'; $('motifLabel').textContent='太阳纹（固定母题）';
+    $('motif').disabled=true; $('modeLabel').textContent='浮雕方式';
+    $('modeYin').textContent='浅浮雕'; $('modeYang').textContent='高浮雕'; $('modeNone').textContent='素面';
+    $('repLabel').textContent='同心弦纹'; $('bandLabel').textContent='立蛙位置（固定四蛙）'; $('band').disabled=true;
+    $('materialTitle').textContent='4 · 青铜材质'; dist=330; rotX=0.62;
+  }else{
+    state.preset='meiping'; state.pts=JSON.parse(JSON.stringify(Craft3D.PRESETS.meiping.pts)); state.glaze='gutong';
+    $('seal').textContent='陶'; $('pageTitle').textContent='坭兴陶 3D 拉坯工坊';
+    $('pageSub').textContent='钦州坭兴陶（国家级非遗）· 选器型 → 拉坯塑形 → 壮锦纹样刻绘 → 窑变 → 导出STL打印';
+    $('presetTitle').textContent='1 · 选器型'; $('profileTitle').textContent='2 · 拉坯（拖拽剖面控制点）';
+    $('profileNote').textContent='拖动圆点改变腹径/口径/高度。壁厚锁定3.5mm，半径与间距有护栏，拉不出无法打印的废坯。';
+    $('wallLabel').style.display='block'; $('wall').style.display='block';
+    $('patternTitle').textContent='3 · 纹样刻绘'; $('motifLabel').textContent='壮锦母题'; $('motif').disabled=false;
+    $('modeLabel').textContent='刻法'; $('modeYin').textContent='阴刻（凹）'; $('modeYang').textContent='阳刻（凸）'; $('modeNone').textContent='不刻';
+    $('repLabel').textContent='环绕重复'; $('bandLabel').textContent='纹样带位置'; $('band').disabled=false;
+    $('materialTitle').textContent='4 · 窑变材质'; dist=300; rotX=0.25;
+  }
+  renderPresets(); renderGlazes(); rebuild();
+}
+$('kindPottery').onclick=function(){setKind('pottery');};
+$('kindDrum').onclick=function(){setKind('drum');};
+MOTIFS.forEach(function(m,i){ var o=document.createElement('option'); o.value=i; o.textContent=m.name; $('motif').appendChild(o); });
+$('motif').value=state.motif;
+$('motif').onchange=function(){ state.motif=+this.value; rebuild(); };
+function setMode(m){ state.mode=m;
+  $('modeYin').classList.toggle('on',m==='yin'); $('modeYang').classList.toggle('on',m==='yang');
+  $('modeNone').classList.toggle('on',m==='none'); rebuild(); }
+$('modeYin').onclick=function(){setMode('yin');};
+$('modeYang').onclick=function(){setMode('yang');};
+$('modeNone').onclick=function(){setMode('none');};
+$('depth').oninput=function(){ state.depth=+this.value; $('depthVal').textContent=this.value; rebuild(); };
+$('repeat').oninput=function(){ state.repeat=+this.value; $('repVal').textContent=this.value; rebuild(); };
+$('band').oninput=function(){ state.bandC=+this.value/100; rebuild(); };
+$('wall').oninput=function(){ state.wall=+this.value; $('wallVal').textContent=this.value; rebuild(); };
+$('exportOBJ').onclick=function(){var pos=state.mesh.positions,idx=state.mesh.indices,obj='';
+for(var i=0;i<pos.length;i+=3)obj+='v '+pos[i].toFixed(2)+' '+pos[i+1].toFixed(2)+' '+pos[i+2].toFixed(2)+'\n';
+for(var j=0;j<idx.length;j+=3)obj+='f '+(idx[j]+1)+' '+(idx[j+1]+1)+' '+(idx[j+2]+1)+'\n';
+var b=new Blob([obj],{type:'model/obj'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=state.preset+'.obj';a.click();};
+$('resetView').onclick=function(){rotY=0.6;rotX=0.25;dist=300;render();};
+$('exportBtn').onclick=function(){
+  var stl=Craft3D.toSTL(state.mesh, state.preset);
+  var blob=new Blob([stl.buffer],{type:'model/stl'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=(state.kind==='drum'?'tonggu':'nixingtao_'+state.preset)+'.stl'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ---- 剖面编辑器 ---- */
+var pc=$('profile'), pctx=pc.getContext('2d'), dragIdx=-1;
+function profXY(p){ return [30+p[0]*1.55, 325-p[1]*2.35]; }
+function drawProfile(){
+  pctx.clearRect(0,0,270,340);
+  var outer=Craft3D.sampleProfile(state.pts,90);
+  pctx.strokeStyle='#c9bca6'; pctx.beginPath();
+  pctx.moveTo(30,10); pctx.lineTo(30,325); pctx.stroke();
+  pctx.strokeStyle='#1b3246'; pctx.lineWidth=2; pctx.beginPath();
+  outer.forEach(function(p,i){ var xy=profXY(p); i?pctx.lineTo(xy[0],xy[1]):pctx.moveTo(xy[0],xy[1]); });
+  pctx.stroke();
+  pctx.strokeStyle='#ded5c5'; pctx.lineWidth=1; pctx.beginPath();
+  outer.forEach(function(p,i){ var xy=profXY([Math.max(2,p[0]-state.wall),p[1]]); i?pctx.lineTo(xy[0],xy[1]):pctx.moveTo(xy[0],xy[1]); });
+  pctx.stroke();
+  state.pts.forEach(function(p,i){ var xy=profXY(p);
+    pctx.fillStyle=i===dragIdx?'#a8322d':'#b88933';
+    pctx.beginPath(); pctx.arc(xy[0],xy[1],7,0,7); pctx.fill();
+    pctx.fillStyle='#fff'; pctx.beginPath(); pctx.arc(xy[0],xy[1],3,0,7); pctx.fill(); });
+}
+function profPos(e){ var r=pc.getBoundingClientRect();
+  return [(e.clientX-r.left)*270/r.width,(e.clientY-r.top)*340/r.height]; }
+pc.addEventListener('pointerdown',function(e){ var xy=profPos(e);
+  dragIdx=-1; state.pts.forEach(function(p,i){ var q=profXY(p);
+    if(Math.hypot(q[0]-xy[0],q[1]-xy[1])<22) dragIdx=i; });
+  if(dragIdx>=0) pc.setPointerCapture(e.pointerId); });
+pc.addEventListener('pointermove',function(e){ if(dragIdx<0)return; var xy=profPos(e);
+  state.pts[dragIdx][0]=Math.round(Math.max(state.kind==='drum'?30:8,Math.min(state.kind==='drum'?75:70,(xy[0]-30)/1.55)));
+  if(dragIdx>0) state.pts[dragIdx][1]=Math.round(Math.max(4,(325-xy[1])/2.35));
+  state.pts=state.kind==='drum'?Craft3D.sanitizeDrum(state.pts):Craft3D.sanitize(state.pts); rebuild(); });
+function endDrag(){ dragIdx=-1; drawProfile(); }
+pc.addEventListener('pointerup',endDrag);
+pc.addEventListener('pointercancel',endDrag);
+window.addEventListener('pointerup',endDrag);
+pc.addEventListener('dblclick',function(e){ var xy=profPos(e);
+  var r=Math.max(state.kind==='drum'?30:8,Math.min(state.kind==='drum'?75:70,(xy[0]-30)/1.55));
+  var y=Math.max(4,(325-xy[1])/2.35);
+  state.pts.push([r,y]); state.pts.sort(function(a,b){return a[1]-b[1];});
+  state.pts=state.kind==='drum'?Craft3D.sanitizeDrum(state.pts):Craft3D.sanitize(state.pts); rebuild(); });
+function delSelected(){ if(state.pts.length<=3){alert('至少保留3个节点');return;}
+  var i=dragIdx>=0?dragIdx:state.pts.length-2; state.pts.splice(i,1); dragIdx=-1; rebuild(); }
+$('delPt').onclick=delSelected;
+$('expPt').onclick=function(){var b=new Blob([JSON.stringify({kind:state.kind,preset:state.preset,pts:state.pts},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='profile_'+state.preset+'.json';a.click();};
+$('impPt').onclick=function(){var i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=function(){i.files[0].text().then(function(s){try{var d=JSON.parse(s);if(d.pts&&d.pts.length>=3){state.pts=d.pts;rebuild();}else alert('剖面文件不对');}catch(e){alert('剖面文件不对');}});};i.click();};
+$('addPt').onclick=function(){ var a=state.pts[state.pts.length-2],b=state.pts[state.pts.length-1];
+  state.pts.splice(state.pts.length-1,0,[(a[0]+b[0])/2,(a[1]+b[1])/2]); rebuild(); };
+window.addEventListener('keydown',function(e){ if((e.key==='Delete'||e.key==='Backspace')&&dragIdx>=0) delSelected(); });
+
+/* ---- 3D 渲染（Three.js，失败降级2D线框） ---- */
+var renderer,scene,camera,meshObj,rotY=0.6,rotX=0.25,dist=300,useThree=typeof THREE!=='undefined';
+if(useThree){
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:$('view'),antialias:true,alpha:true});
+    scene=new THREE.Scene();
+    camera=new THREE.PerspectiveCamera(38,1.4,1,2000);
+    scene.add(new THREE.AmbientLight(0xfff2e0,0.55));
+    var key=new THREE.DirectionalLight(0xffffff,0.95); key.position.set(120,180,140); scene.add(key);
+    var fill=new THREE.DirectionalLight(0xdfe8ff,0.35); fill.position.set(-140,60,-80); scene.add(fill);
+  }catch(e){ useThree=false; }
+}
+if(!useThree) $('renderNote').textContent='离线降级：Three.js未加载，显示2D线框预览；拉坯/刻绘/STL导出不受影响。联网后刷新即为3D渲染。';
+function applyGlaze(){ if(meshObj&&useThree){ var g=GLAZES[state.glaze];
+  meshObj.material.color.setHex(g.color); meshObj.material.roughness=g.rough; meshObj.material.metalness=g.metal; } }
+function render(){
+  var cv=$('view'), w=cv.clientWidth||800, h=560;
+  if(useThree){
+    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+    camera.position.set(Math.sin(rotY)*Math.cos(rotX)*dist, 70+Math.sin(rotX)*dist*0.6, Math.cos(rotY)*Math.cos(rotX)*dist);
+    camera.lookAt(0,state.mesh.height/2,0); renderer.render(scene,camera);
+  }else{
+    cv.width=w; cv.height=h; var ctx=cv.getContext('2d');
+    ctx.clearRect(0,0,w,h); ctx.strokeStyle='rgba(27,50,70,.55)'; ctx.lineWidth=1;
+    var pos=state.mesh.positions, idx=state.mesh.indices, sc=2.6, cx=w/2, cy=h-70;
+    var cyv=Math.cos(rotY), syv=Math.sin(rotY);
+    function proj(i){ var x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];
+      return [cx+(x*cyv+z*syv)*sc, cy-y*sc+(x*syv-z*cyv)*0.35]; }
+    ctx.beginPath();
+    for(var t=0;t<idx.length;t+=18){ var a=proj(idx[t]),b=proj(idx[t+1]),c=proj(idx[t+2]);
+      ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.closePath(); }
+    ctx.stroke();
+  }
+}
+var dragging=false,lx=0,ly=0;
+$('view').addEventListener('pointerdown',function(e){ if(state.kind==='drum')playDrum(e.offsetY<200?'face':e.offsetY<380?'waist':'foot'); dragging=true;lx=e.clientX;ly=e.clientY;});
+window.addEventListener('pointermove',function(e){ if(!dragging)return;
+  rotY+=(e.clientX-lx)*0.01; rotX=Math.max(-0.2,Math.min(1.1,rotX+(e.clientY-ly)*0.005));
+  lx=e.clientX;ly=e.clientY; render(); });
+window.addEventListener('pointerup',function(){dragging=false;});
+$('view').addEventListener('wheel',function(e){ e.preventDefault();
+  dist=Math.max(180,Math.min(600,dist+e.deltaY*0.3)); render(); },{passive:false});
+
+function rebuild(){
+  var bandH=0.42, c=state.bandC;
+  if(state.kind==='drum'){
+    state.mesh=Craft3D.buildDrumMesh(state.pts,{ rings:state.repeat,
+      depth:state.mode==='none'?0:(state.mode==='yang'?Math.min(1.5,state.depth*1.5):state.depth) });
+  }else{
+    state.mesh=Craft3D.buildMesh(state.pts,{ wall:state.wall,
+      motif:state.mode==='none'?null:MOTIFS[state.motif].matrix,
+      motifRepeat:state.repeat, depth:state.depth,
+      mode:state.mode==='yang'?'yang':'yin',
+      band:[Math.max(0.03,c-bandH/2),Math.min(0.97,c+bandH/2)] });
+  }
+  if(useThree){
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(state.mesh.positions,3));
+    geo.setIndex(new THREE.BufferAttribute(state.mesh.indices,1));
+    geo.computeVertexNormals();
+    var g=GLAZES[state.glaze];
+    var mat=new THREE.MeshStandardMaterial({color:g.color,roughness:g.rough,metalness:g.metal,side:THREE.DoubleSide});
+    if(meshObj){ meshObj.geometry.dispose(); meshObj.material.dispose(); scene.remove(meshObj); }
+    meshObj=new THREE.Mesh(geo,mat); scene.add(meshObj);
+  }
+  drawProfile(); render(); var pcEl=$('ptCount'); if(pcEl)pcEl.textContent='当前'+state.pts.length+'个节点';
+  var chk=Craft3D.checkManifold(state.mesh);
+  var warns=Craft3D.overhangWarnings(state.pts);
+  var modelName=state.kind==='drum'?'广西铜鼓':Craft3D.PRESETS[state.preset].name;
+  $('stats').innerHTML='模型 <b>'+modelName+'</b> · 高 <b>'+state.mesh.height.toFixed(0)+'mm</b><br>'+
+    '三角面 <b>'+state.mesh.stats.triangles+'</b> · 浮雕位移顶点 <b>'+state.mesh.stats.displacedVertices+'</b><br>'+
+    (state.kind==='drum'?'立蛙 <b>4</b> · 环耳 <b>2</b> · 同心弦纹 <b>'+state.mesh.stats.rings+'圈</b><br>':'')+
+    '水密检查 <b>'+(chk.watertight?'通过（非流形边0）':'未通过 '+chk.nonManifoldEdges)+'</b>';
+  $('warn').textContent=state.kind==='drum'?'立蛙/环耳为闭合预制件并与鼓体相交，切片软件会做并集；首次打印建议先切片预览。':
+    (warns.length?'悬垂提醒：'+warns.length+'处剖面斜率偏大，打印可能需支撑（最高点y≈'+warns[0].y+'mm）':'');
+}
+setKind(state.kind);
+</script>
+<script>
+function playDrum(zone){try{var C=new(window.AudioContext||window.webkitAudioContext)();var o=C.createOscillator(),g=C.createGain();var f=zone==='face'?98:zone==='waist'?147:196;o.type='sine';o.frequency.setValueAtTime(f,C.currentTime);o.frequency.exponentialRampToValueAtTime(f*0.6,C.currentTime+0.8);g.gain.setValueAtTime(0.6,C.currentTime);g.gain.exponentialRampToValueAtTime(0.001,C.currentTime+1.2);o.connect(g);g.connect(C.destination);o.start();o.stop(C.currentTime+1.2);}catch(e){}}
+</script>
+<script>
+/* ---- v7.7.0 Sculta 引擎：生成可打印模型（铜鼓/陶罐） ---- */
+(function(){
+  var CONF={
+    drum:[['diameter_mm','鼓面直径',80,300,160,'mm'],['height_mm','鼓身高度',50,250,110,'mm'],
+          ['sun_rays','太阳芒数',6,24,12,'道'],['studs','乳钉数',8,48,24,'颗']],
+    pot:[['mouth_mm','口径',40,200,90,'mm'],['height_mm','高度',80,400,220,'mm'],
+         ['wall_mm','壁厚',3,8,4,'mm']]
+  };
+  var kind='drum', vals={};
+  function el(id){return document.getElementById(id);}
+  function renderParams(){
+    var box=el('scultaParams'); box.innerHTML='';
+    CONF[kind].forEach(function(c){
+      if(vals[c[0]]===undefined) vals[c[0]]=c[4];
+      var lab=document.createElement('label');
+      lab.textContent=c[1]+' ';
+      var span=document.createElement('span'); span.textContent=vals[c[0]]; lab.appendChild(span);
+      lab.appendChild(document.createTextNode(' '+c[5]));
+      var input=document.createElement('input');
+      input.type='range'; input.min=c[2]; input.max=c[3]; input.step=1; input.value=vals[c[0]];
+      input.dataset.key=c[0];
+      input.oninput=function(){ vals[c[0]]=+input.value; span.textContent=input.value; };
+      box.appendChild(lab); box.appendChild(input);
+    });
+  }
+  function setKind(k){ kind=k;
+    el('scultaKindDrum').classList.toggle('on',k==='drum');
+    el('scultaKindPot').classList.toggle('on',k==='pot');
+    renderParams();
+  }
+  el('scultaKindDrum').onclick=function(){setKind('drum');};
+  el('scultaKindPot').onclick=function(){setKind('pot');};
+  function b64Blob(b64,type){
+    var bin=atob(b64), arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    return new Blob([arr],{type:type});
+  }
+  function addDownload(label,b64,type,filename){
+    var a=document.createElement('a'); a.textContent=label;
+    a.href=URL.createObjectURL(b64Blob(b64,type)); a.download=filename;
+    el('scultaDownloads').appendChild(a);
+  }
+  el('scultaGen').onclick=function(){
+    var btn=el('scultaGen'), status=el('scultaStatus');
+    var params={}; CONF[kind].forEach(function(c){ params[c[0]]=vals[c[0]]; });
+    btn.disabled=true; btn.textContent='生成中…（严格水密校验）';
+    status.textContent='正在调用后端 Sculta 引擎，首次运行可能要下载引擎，请稍等。';
+    el('scultaDownloads').innerHTML=''; el('scultaCheck').innerHTML='';
+    fetch('/api/craft/sculta-generate',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({kind:kind,params:params})})
+    .then(function(r){ return r.json().then(function(d){ return {status:r.status,data:d}; }); })
+    .then(function(res){
+      var d=res.data;
+      if(res.status!==200||!d.ok){
+        status.textContent='生成未完成：'+(d.message||d.error||'未知错误')+' 可先用上方「导出 STL」浏览器端导出。';
+        return;
+      }
+      var img=el('scultaPreview');
+      img.src='data:image/png;base64,'+d.files.preview_png_base64; img.style.display='block';
+      var c=d.check;
+      el('scultaCheck').innerHTML='模型 <b>'+d.name+'</b> · 尺寸 <b>'+c.size_mm.join('×')+'mm</b><br>'+
+        '水密检查 <b>'+(c.watertight?'通过（非流形边0）':'未通过')+'</b> · 三角面 <b>'+c.faces+'</b>';
+      var base=kind==='drum'?'tonggu_sculta':'nixingtao_sculta';
+      addDownload('下载 STL（3D打印）',d.files.stl_base64,'model/stl',base+'.stl');
+      addDownload('下载 GLB（3D预览/分享）',d.files.glb_base64,'model/gltf-binary',base+'.glb');
+      status.textContent='生成完成，严格校验通过。STL 可直接发创客空间/淘宝3D打印。';
+    })
+    .catch(function(){
+      status.textContent='连不上后端：此功能需用 py backend/app.py 启动后从后端地址打开；离线单文件版请用上方「导出 STL」。';
+    })
+    .finally(function(){ btn.disabled=false; btn.textContent='生成可打印模型'; });
+  };
+  renderParams();
+})();
+</script><script>
+window.GuiyiCraftModule={id:'3d',edit:'拉坯节点+参数化建模',exportFormats:['STL','OBJ'],
+ validate:function(){var warn=document.getElementById('warn'),stats=document.getElementById('stats');
+  var items=[{name:'壁厚',pass:state.kind==='drum'||state.wall>=3,detail:state.kind==='drum'?'铜鼓实心浮雕':'壁厚 '+state.wall+'mm（≥3 防打印破壁）'},
+   {name:'器型节点',pass:state.pts.length>=3,detail:state.pts.length+' 个剖面控制点'},
+   {name:'网格',pass:!!state.mesh,detail:state.mesh?'已生成水密网格，可导出 STL':'网格未生成'}];
+  if(warn&&warn.textContent.trim())items.push({name:'页面警告',pass:false,detail:warn.textContent.trim()});
+  return{ok:items.every(function(i){return i.pass;}),items:items};},
+ exportFile:function(fmt){document.getElementById(fmt==='OBJ'?'exportOBJ':'exportBtn').click();},
+ getState:function(){return{kind:state.kind,preset:state.preset,pts:state.pts,motif:state.motif,mode:state.mode,
+   depth:state.depth,repeat:state.repeat,bandC:state.bandC,wall:state.wall,glaze:state.glaze};},
+ setState:function(s){if(!s||!Array.isArray(s.pts))return;
+   if(s.kind&&s.kind!==state.kind)setKind(s.kind);
+   state.preset=s.preset||state.preset;state.pts=s.pts;
+   if(s.motif!=null){state.motif=s.motif;document.getElementById('motif').value=s.motif;}
+   if(s.depth!=null){state.depth=s.depth;document.getElementById('depth').value=s.depth;document.getElementById('depthVal').textContent=s.depth;}
+   if(s.repeat!=null){state.repeat=s.repeat;document.getElementById('repeat').value=s.repeat;document.getElementById('repVal').textContent=s.repeat;}
+   if(s.bandC!=null){state.bandC=s.bandC;document.getElementById('band').value=s.bandC*100;}
+   if(s.wall!=null){state.wall=s.wall;document.getElementById('wall').value=s.wall;document.getElementById('wallVal').textContent=s.wall;}
+   if(s.glaze)state.glaze=s.glaze;
+   renderPresets();renderGlazes();
+   if(s.mode)setMode(s.mode);else rebuild();}};
+</script>
+<script src="craft-common.js"></script></body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>广西剪纸工坊 · 桂遗智传</title><link rel="stylesheet" href="design-tokens.css">
+<style>body{margin:0;background:var(--c-paper,#F7F4ED);color:var(--c-ink,#232A2E);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}h1{font-family:'Songti SC','STSong',serif;color:var(--c-indigo,#1E3A4C);font-size:24px;margin:4px 0}
+.sub{color:#6b7280;font-size:13px;margin-bottom:12px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+button,select{padding:7px 12px;border:1px solid #d8cfc0;border-radius:7px;background:#FFFDF8;cursor:pointer;font-size:14px}
+button.on{background:var(--c-indigo,#1E3A4C);color:#fff}button.primary{background:var(--c-cinnabar,#B8352F);color:#fff;border-color:transparent}
+canvas{background:#FFFDF8;border:1px solid #d8cfc0;border-radius:8px;touch-action:none;max-width:100%}
+.note{font-size:13px;padding:10px 12px;border-left:3px solid var(--c-indigo,#1E3A4C);background:#FFFDF8;border-radius:6px;margin:10px 0}
+.warn{border-left-color:var(--c-cinnabar,#B8352F)}.sw{width:26px;height:26px;border-radius:6px;border:2px solid transparent;padding:0}
+.sw.on{border-color:#232A2E}</style></head><body><div class="wrap">
+<h1>广西剪纸工坊</h1><div class="sub">对称折剪 · 连通校验（剪纸须连成一片）· 导出 SVG 矢量图，可打印描样</div>
+<div class="bar"><span>折法</span>
+<button data-fold="2" class="fold on">左右对折</button><button data-fold="4" class="fold">四折团花</button><button data-fold="8" class="fold">八折团花</button>
+<span>工具</span><button id="tPaint" class="on">剪刀（镂空）</button><button id="tErase">还原纸面</button>
+<button id="preset">团花示例</button><button id="clear">清空</button><button id="undo">撤销</button>
+<label>成品边长 <select id="sizeMm"><option value="120">120mm</option><option value="180" selected>180mm</option><option value="240">240mm</option></select></label>
+<button id="exportSvg" class="primary">导出 SVG（mm）</button></div>
+<canvas id="cv" width="576" height="576"></canvas>
+<div class="note" id="check">连通校验：—</div>
+<div class="note">说明：红色为保留的纸面，白色为剪掉的镂空。真实剪纸靠「连」——纸面必须连成一片，孤立小块剪完会掉落，校验会标出。蜡染、银饰、榫卯、竹编工坊已在智造空间上线。</div>
+</div><script>
+const N=24,S=24,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let fold=2,tool=1,grid=Array.from({length:N},()=>Array(N).fill(1)),hist=[];
+function symCells(r,c){const pts=new Set(),add=(a,b)=>pts.add(a+','+b);
+ add(r,c);add(r,N-1-c);
+ if(fold>=4){add(N-1-r,c);add(N-1-r,N-1-c);}
+ if(fold>=8){add(c,r);add(c,N-1-r);add(N-1-c,r);add(N-1-c,N-1-r);}
+ return [...pts].map(s=>s.split(',').map(Number));}
+function draw(){ctx.clearRect(0,0,576,576);
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){ctx.fillStyle=grid[r][c]?'#B8352F':'#FFFDF8';ctx.fillRect(c*S,r*S,S,S);}
+ ctx.strokeStyle='rgba(30,58,76,.15)';for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*S,0);ctx.lineTo(i*S,576);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*S);ctx.lineTo(576,i*S);ctx.stroke();}
+ bridgeInfo().forEach(u=>{const r=Math.floor(u/N),c=u%N;ctx.strokeStyle='#1E3A4C';ctx.lineWidth=2;ctx.strokeRect(c*S+2,r*S+2,S-4,S-4);});
+ ctx.strokeStyle='#A8843C';ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(288,0);ctx.lineTo(288,576);ctx.stroke();
+ if(fold>=4){ctx.beginPath();ctx.moveTo(0,288);ctx.lineTo(576,288);ctx.stroke();}
+ if(fold>=8){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(576,576);ctx.moveTo(576,0);ctx.lineTo(0,576);ctx.stroke();}
+ ctx.setLineDash([]);checkConn();}
+function bridgeInfo(){ /* 桥宽：割点=剪断即散的连接格；最窄连接=1格宽 */
+ const idx=(r,c)=>r*N+c,disc=new Array(N*N).fill(-1),low=new Array(N*N).fill(0),parent=new Array(N*N).fill(-1);
+ const art=new Set();let timer=0;
+ function dfs(u){disc[u]=low[u]=timer++;let children=0;const r=Math.floor(u/N),c=u%N;
+  for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=r+dr,y=c+dc;
+   if(x<0||x>=N||y<0||y>=N||!grid[x][y])continue;const v=idx(x,y);
+   if(disc[v]<0){children++;parent[v]=u;dfs(v);low[u]=Math.min(low[u],low[v]);
+    if(parent[u]<0&&children>1)art.add(u);
+    if(parent[u]>=0&&low[v]>=disc[u])art.add(u);}
+   else if(v!==parent[u])low[u]=Math.min(low[u],disc[v]);}}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]&&disc[idx(r,c)]<0)dfs(idx(r,c));
+ return art;}
+function validate(){const seen=Array.from({length:N},()=>Array(N).fill(0));let comps=0,paper=0;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(!grid[r][c])continue;paper++;if(seen[r][c])continue;comps++;
+  const q=[[r,c]];seen[r][c]=1;while(q.length){const[a,b]=q.pop();
+   for(const[da,db]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=a+da,y=b+db;
+    if(x>=0&&x<N&&y>=0&&y<N&&grid[x][y]&&!seen[x][y]){seen[x][y]=1;q.push([x,y]);}}}}
+ const sizeMm=+document.getElementById('sizeMm').value,cellMm=sizeMm/N,art=bridgeInfo();
+ const items=[
+  {name:'纸面连通',pass:paper>0&&comps===1,detail:paper?('纸面 '+paper+' 格，分成 '+comps+' 块'):'纸面已全部剪掉'},
+  {name:'桥宽',pass:art.size===0||cellMm>=2,detail:art.size?('有 '+art.size+' 处单格连接桥，最窄约 '+cellMm.toFixed(1)+'mm'+(cellMm>=2?'（≥2mm 可剪）':'（<2mm 易断，放大成品或加宽连接）')):'无单格窄桥，连接结实'},
+  {name:'成品尺寸',pass:true,detail:sizeMm+'×'+sizeMm+'mm，每格 '+cellMm.toFixed(1)+'mm'}];
+ return{ok:items.every(i=>i.pass),items,components:comps,bridgeCells:art.size,cellMm:cellMm};}
+function checkConn(){const seen=Array.from({length:N},()=>Array(N).fill(0));let comps=0,paper=0;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(!grid[r][c])continue;paper++;if(seen[r][c])continue;comps++;
+  const q=[[r,c]];seen[r][c]=1;while(q.length){const[a,b]=q.pop();
+   for(const[da,db]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=a+da,y=b+db;
+    if(x>=0&&x<N&&y>=0&&y<N&&grid[x][y]&&!seen[x][y]){seen[x][y]=1;q.push([x,y]);}}}}
+ const el=document.getElementById('check'),v=validate();
+ el.className='note'+(v.ok?'':' warn');
+ el.textContent='连通/桥宽校验：'+v.items.map(i=>(i.pass?'✓ ':'⚠ ')+i.name+' '+i.detail).join(' · ');}
+let down=false;
+function pos(e){const b=cv.getBoundingClientRect();const x=(e.clientX-b.left)*576/b.width,y=(e.clientY-b.top)*576/b.height;
+ return[Math.floor(y/S),Math.floor(x/S)];}
+function paint(e){const[r,c]=pos(e);if(r<0||r>=N||c<0||c>=N)return;
+ for(const[a,b]of symCells(r,c))grid[a][b]=tool?0:1;draw();}
+cv.addEventListener('pointerdown',e=>{hist.push(JSON.stringify(grid));down=true;paint(e);});
+cv.addEventListener('pointermove',e=>{if(down)paint(e);});
+addEventListener('pointerup',()=>down=false);
+document.querySelectorAll('.fold').forEach(b=>b.onclick=()=>{fold=+b.dataset.fold;
+ document.querySelectorAll('.fold').forEach(x=>x.classList.toggle('on',x===b));draw();});
+const tp=document.getElementById('tPaint'),te=document.getElementById('tErase');
+tp.onclick=()=>{tool=1;tp.classList.add('on');te.classList.remove('on');};
+te.onclick=()=>{tool=0;te.classList.add('on');tp.classList.remove('on');};
+document.getElementById('clear').onclick=()=>{hist.push(JSON.stringify(grid));grid=Array.from({length:N},()=>Array(N).fill(1));draw();};
+document.getElementById('undo').onclick=()=>{if(hist.length){grid=JSON.parse(hist.pop());draw();}};
+document.getElementById('preset').onclick=()=>{hist.push(JSON.stringify(grid));
+ grid=Array.from({length:N},()=>Array(N).fill(1));
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++){const dx=c-11.5,dy=r-11.5,d=Math.hypot(dx,dy);
+  if(d>10.5||(d>3&&d<4.2)||(Math.abs(Math.abs(dx)-Math.abs(dy))<1.2&&d>5&&d<9))grid[r][c]=0;}
+ draw();};
+function exportSvg(){const sizeMm=+document.getElementById('sizeMm').value,cell=sizeMm/N;let rects='';
+ for(let r=0;r<N;r++){let c=0;while(c<N){if(!grid[r][c]){c++;continue;}let s=c;while(c<N&&grid[r][c])c++;
+  rects+='<rect x="'+(s*cell).toFixed(2)+'" y="'+(r*cell).toFixed(2)+'" width="'+((c-s)*cell).toFixed(2)+'" height="'+cell.toFixed(2)+'"/>';}}
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+sizeMm+'mm" height="'+sizeMm+'mm" viewBox="0 0 '+sizeMm+' '+sizeMm+'">'
+  +'<title>桂遗智传广西剪纸描样 '+sizeMm+'mm（原型，未激光切割验证）</title>'
+  +'<rect width="'+sizeMm+'" height="'+sizeMm+'" fill="#FFFDF8"/><g fill="#B8352F">'+rects+'</g></svg>';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+ a.download='guangxi-papercut.svg';a.click();}
+document.getElementById('exportSvg').onclick=exportSvg;
+document.getElementById('sizeMm').onchange=draw;
+draw();
+window.GuiyiCraftModule={id:'papercut',edit:'对折/团花镂空编辑',validate:validate,exportFormats:['SVG'],exportFile:exportSvg,
+ getState:function(){return{grid:grid,fold:fold,sizeMm:document.getElementById('sizeMm').value};},
+ setState:function(s){if(!s)return;if(Array.isArray(s.grid)&&s.grid.length===N)grid=s.grid;
+  if(s.fold){fold=s.fold;document.querySelectorAll('.fold').forEach(x=>x.classList.toggle('on',+x.dataset.fold===fold));}
+  if(s.sizeMm)document.getElementById('sizeMm').value=s.sizeMm;draw();}};
+</script><script src="craft-common.js"></script></body></html>

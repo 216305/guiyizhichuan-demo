@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>竹编花竹帽工坊 · 桂遗智传</title><link rel="stylesheet" href="design-tokens.css">
+<style>body{margin:0;background:var(--c-paper,#F7F4ED);color:var(--c-ink,#232A2E);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}h1{font-family:'Songti SC','STSong',serif;color:var(--c-indigo,#1E3A4C);font-size:24px;margin:4px 0}
+.sub{color:#6b7280;font-size:13px;margin-bottom:12px}.bar{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;align-items:center}
+button{padding:7px 12px;border:1px solid #d8cfc0;border-radius:7px;background:#FFFDF8;cursor:pointer;font-size:14px}
+button.primary{background:var(--c-cinnabar,#B8352F);color:#fff;border-color:transparent}
+canvas{background:#FFFDF8;border:1px solid #d8cfc0;border-radius:8px;max-width:100%}
+.note{font-size:13px;padding:10px 12px;border-left:3px solid var(--c-indigo,#1E3A4C);background:#FFFDF8;border-radius:6px;margin:10px 0;line-height:1.7}
+.warn{border-left-color:var(--c-cinnabar,#B8352F)}label{font-size:13px}</style></head><body><div class="wrap">
+<h1>竹编花竹帽工坊</h1><div class="sub">毛南族花竹帽 · 锥面展开图 · 经纬篾条排布（锥面近似，真实曲面与压挑顺序未复刻）</div>
+<div class="bar">
+<label>帽檐半径 <input type="range" id="rBrim" min="120" max="220" value="170"> <b id="rBrimV">170</b> mm</label>
+<label>帽顶半径 <input type="range" id="rTop" min="40" max="110" value="75"> <b id="rTopV">75</b> mm</label>
+<label>帽高 <input type="range" id="hHat" min="40" max="140" value="85"> <b id="hHatV">85</b> mm</label>
+<label>经篾数 <input type="range" id="nWarp" min="24" max="96" step="4" value="56"> <b id="nWarpV">56</b></label>
+<label>纬篾圈数 <input type="range" id="nWeft" min="6" max="28" value="14"> <b id="nWeftV">14</b></label>
+<label>篾宽 <input type="range" id="stripW" min="2" max="8" value="4"> <b id="stripWV">4</b> mm</label>
+<button id="exportSvg" class="primary">导出展开图 SVG（mm）</button></div>
+<canvas id="cv" width="760" height="560"></canvas>
+<div class="note" id="check">展开/篾距校验：—</div>
+<div class="note">原理：花竹帽近似为圆台（截锥），侧面可无拉伸展开为扇环：展开半径=母线长，扇角=2π×帽檐半径÷母线长。经篾沿母线放射、纬篾沿同心弧排布，交点压挑交替示意。导出 SVG 为毫米级展开图可打印裁样；真实花竹帽的双层编织、锁边与曲面收分本页不模拟，篾条实际下料须留余量。</div>
+</div><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const ids=['rBrim','rTop','hHat','nWarp','nWeft','stripW'];
+function params(){const o={};ids.forEach(id=>o[id]=+document.getElementById(id).value);return o;}
+function geometry(p){ // 圆台侧面展开
+ const slant=Math.hypot(p.rBrim-p.rTop,p.hHat);           // 母线长
+ const rOut=slant*p.rBrim/(p.rBrim-p.rTop);               // 展开外半径（锥顶到檐）
+ const rIn=rOut-slant;                                    // 展开内半径（锥顶到顶口）
+ const angle=2*Math.PI*p.rBrim/rOut;                      // 扇角 rad
+ return{slant,rOut,rIn,angle};}
+function validate(){const p=params(),g=geometry(p);
+ const gapBrim=2*Math.PI*p.rBrim/p.nWarp-p.stripW;        // 檐口经篾净距
+ const gapTop=2*Math.PI*p.rTop/p.nWarp-p.stripW;          // 顶口经篾净距（最密）
+ const weftPitch=g.slant/p.nWeft;
+ const items=[
+  {name:'展开扇角',pass:g.angle<Math.PI*1.6,detail:(g.angle*180/Math.PI).toFixed(0)+'°，母线 '+g.slant.toFixed(0)+' mm'},
+  {name:'顶口篾距',pass:gapTop>=0.5,detail:'净距 '+gapTop.toFixed(1)+' mm（≥0.5 防挤叠；檐口 '+gapBrim.toFixed(1)+'）'},
+  {name:'纬篾间距',pass:weftPitch>=p.stripW*0.8,detail:'圈距 '+weftPitch.toFixed(1)+' mm vs 篾宽 '+p.stripW+' mm'}];
+ return{ok:items.every(i=>i.pass),items,geometry:g};}
+function draw(){const p=params(),g=geometry(p);ctx.clearRect(0,0,760,560);
+ const cx=380,cy=520,scale=Math.min(480/g.rOut,700/(2*g.rOut*Math.sin(Math.min(g.angle,Math.PI)/2)+40));
+ const a0=-Math.PI/2-g.angle/2;
+ // 扇环底
+ ctx.beginPath();ctx.arc(cx,cy,g.rOut*scale,a0,a0+g.angle);ctx.arc(cx,cy,g.rIn*scale,a0+g.angle,a0,true);ctx.closePath();
+ ctx.fillStyle='#F3E9CF';ctx.fill();ctx.strokeStyle='#A8843C';ctx.stroke();
+ // 纬篾同心弧 + 压挑示意
+ for(let i=1;i<=p.nWeft;i++){const r=(g.rIn+g.slant*i/p.nWeft)*scale;
+  ctx.beginPath();ctx.arc(cx,cy,r,a0,a0+g.angle);
+  ctx.strokeStyle=i%2?'rgba(168,132,60,.75)':'rgba(120,90,40,.55)';ctx.lineWidth=Math.max(1,p.stripW*scale*0.8);ctx.stroke();}
+ // 经篾放射线
+ ctx.lineWidth=Math.max(1,p.stripW*scale*0.55);
+ for(let i=0;i<=p.nWarp;i++){const a=a0+g.angle*i/p.nWarp;
+  ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*g.rIn*scale,cy+Math.sin(a)*g.rIn*scale);
+  ctx.lineTo(cx+Math.cos(a)*g.rOut*scale,cy+Math.sin(a)*g.rOut*scale);
+  ctx.strokeStyle=i%2?'rgba(90,120,60,.6)':'rgba(60,90,45,.45)';ctx.stroke();}
+ ctx.fillStyle='#232A2E';ctx.font='14px sans-serif';
+ ctx.fillText('展开扇环：外半径 '+g.rOut.toFixed(0)+'mm · 内半径 '+g.rIn.toFixed(0)+'mm · 扇角 '+(g.angle*180/Math.PI).toFixed(0)+'°（图为缩放预览，导出为毫米原尺寸）',30,28);
+ const v=validate(),el=document.getElementById('check');el.className='note'+(v.ok?'':' warn');
+ el.innerHTML='展开/篾距校验：'+v.items.map(i=>(i.pass?'✓ ':'⚠ ')+i.name+' '+i.detail).join(' · ');}
+function exportSvg(){const p=params(),g=geometry(p);
+ const W=Math.ceil(2*g.rOut*Math.sin(Math.min(g.angle,Math.PI)/2))+20,H=Math.ceil(g.rOut)+20,cx=W/2,cy=H-10;
+ const a0=-Math.PI/2-g.angle/2,pt=(r,a)=>(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1);
+ let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'">'
+  +'<title>桂遗智传花竹帽锥面展开图（近似，未复刻真实编织）</title>'
+  +'<path d="M'+pt(g.rOut,a0)+' A'+g.rOut.toFixed(1)+' '+g.rOut.toFixed(1)+' 0 '+(g.angle>Math.PI?1:0)+' 1 '+pt(g.rOut,a0+g.angle)
+  +' L'+pt(g.rIn,a0+g.angle)+' A'+g.rIn.toFixed(1)+' '+g.rIn.toFixed(1)+' 0 '+(g.angle>Math.PI?1:0)+' 0 '+pt(g.rIn,a0)+' Z" fill="#F3E9CF" stroke="#A8843C"/>';
+ for(let i=1;i<=p.nWeft;i++){const r=g.rIn+g.slant*i/p.nWeft;
+  s+='<path d="M'+pt(r,a0)+' A'+r.toFixed(1)+' '+r.toFixed(1)+' 0 '+(g.angle>Math.PI?1:0)+' 1 '+pt(r,a0+g.angle)+'" fill="none" stroke="#A8843C" stroke-width="'+(p.stripW*0.8)+'"/>';}
+ for(let i=0;i<=p.nWarp;i++){const a=a0+g.angle*i/p.nWarp;
+  s+='<line x1="'+(cx+Math.cos(a)*g.rIn).toFixed(1)+'" y1="'+(cy+Math.sin(a)*g.rIn).toFixed(1)+'" x2="'+(cx+Math.cos(a)*g.rOut).toFixed(1)+'" y2="'+(cy+Math.sin(a)*g.rOut).toFixed(1)+'" stroke="#5a783c" stroke-width="'+(p.stripW*0.55)+'"/>';}
+ s+='</svg>';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));a.download='guangxi-bamboo-hat-unfold.svg';a.click();}
+ids.forEach(id=>{document.getElementById(id).oninput=e=>{document.getElementById(id+'V').textContent=e.target.value;draw();};});
+document.getElementById('exportSvg').onclick=exportSvg;draw();
+window.GuiyiCraftModule={id:'bamboo',edit:'帽型/篾条数参数',validate:validate,exportFormats:['SVG'],exportFile:exportSvg,
+ getState:function(){return{params:params()};},
+ setState:function(s){if(!s||!s.params)return;ids.forEach(function(id){if(s.params[id]!=null){document.getElementById(id).value=s.params[id];document.getElementById(id+'V').textContent=s.params[id];}});draw();}};
+</script><script src="craft-common.js"></script></body></html>

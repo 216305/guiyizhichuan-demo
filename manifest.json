@@ -1,0 +1,24 @@
+{
+ "name": "桂遗智传 · 广西非遗智能科普",
+ "short_name": "桂遗智传",
+ "description": "回答可核查的广西非遗智能科普应用：探索、学习、数据与智能问答。",
+ "lang": "zh-CN",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#faf8f3",
+ "theme_color": "#1f3a52",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

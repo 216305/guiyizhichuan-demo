@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>榫卯工坊 · 桂遗智传</title><link rel="stylesheet" href="design-tokens.css">
+<style>body{margin:0;background:var(--c-paper,#F7F4ED);color:var(--c-ink,#232A2E);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}h1{font-family:'Songti SC','STSong',serif;color:var(--c-indigo,#1E3A4C);font-size:24px;margin:4px 0}
+.sub{color:#6b7280;font-size:13px;margin-bottom:12px}.bar{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;align-items:center}
+button{padding:7px 12px;border:1px solid #d8cfc0;border-radius:7px;background:#FFFDF8;cursor:pointer;font-size:14px}
+button.primary{background:var(--c-cinnabar,#B8352F);color:#fff;border-color:transparent}
+canvas{background:#FFFDF8;border:1px solid #d8cfc0;border-radius:8px;max-width:100%}
+.note{font-size:13px;padding:10px 12px;border-left:3px solid var(--c-indigo,#1E3A4C);background:#FFFDF8;border-radius:6px;margin:10px 0;line-height:1.7}
+.warn{border-left-color:var(--c-cinnabar,#B8352F)}label{font-size:13px}</style></head><body><div class="wrap">
+<h1>榫卯工坊</h1><div class="sub">侗族木构 · 直榫参数化 · 公差干涉校验 · STL 打印教具（直榫教具原型，非建筑结构验算）</div>
+<div class="bar">
+<label>榫头长 <input type="range" id="tLen" min="10" max="40" value="24"> <b id="tLenV">24</b> mm</label>
+<label>榫头宽 <input type="range" id="tWid" min="8" max="36" value="20"> <b id="tWidV">20</b> mm</label>
+<label>榫头厚 <input type="range" id="tThi" min="6" max="24" value="12"> <b id="tThiV">12</b> mm</label>
+<label>配合公差 <input type="range" id="tol" min="-4" max="10" value="3"> <b id="tolV">0.3</b> mm</label>
+<label>母材厚 <input type="range" id="mThi" min="16" max="40" value="28"> <b id="mThiV">28</b> mm</label>
+<button id="exportStl" class="primary">导出 STL（榫+卯两件）</button>
+<button id="exportSvg">导出剖面 SVG</button></div>
+<canvas id="cv" width="760" height="420"></canvas>
+<div class="note" id="check">公差/干涉校验：—</div>
+<div class="note">原理：榫头插入榫眼靠公差配合——公差为负是过盈（插不进/胀裂），0 附近过渡配合（紧），0.2–0.4mm 是 3D 打印教具的间隙配合甜区，过大则晃动。导出 STL 含带榫头件与带榫眼件两件，打印后可手插验证配合；真实侗族木构的燕尾榫、穿斗节点与受力本页不模拟。</div>
+</div><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const ids=['tLen','tWid','tThi','tol','mThi'];
+function params(){return{tLen:+tLenEl.value,tWid:+tWidEl.value,tThi:+tThiEl.value,tol:+tolEl.value/10,mThi:+mThiEl.value};}
+const tLenEl=document.getElementById('tLen'),tWidEl=document.getElementById('tWid'),tThiEl=document.getElementById('tThi'),
+ tolEl=document.getElementById('tol'),mThiEl=document.getElementById('mThi');
+function validate(){const p=params();
+ const fit=p.tol<0?'过盈配合（干涉）':p.tol<=0.1?'过渡配合（紧）':p.tol<=0.5?'间隙配合':'间隙过大（晃动）';
+ const wall=(p.mThi-p.tThi)/2;
+ const items=[
+  {name:'配合类型',pass:p.tol>=0.1&&p.tol<=0.5,detail:fit+'，单边间隙 '+p.tol.toFixed(1)+' mm（打印教具建议 0.2–0.4）'},
+  {name:'榫眼侧壁',pass:wall>=4,detail:'单侧 '+wall.toFixed(1)+' mm（≥4 防劈裂）'},
+  {name:'榫头长厚比',pass:p.tLen/p.tThi<=3,detail:(p.tLen/p.tThi).toFixed(1)+'（≤3 防折断）'}];
+ return{ok:items.every(i=>i.pass),items,fit:fit};}
+function draw(){const p=params(),S=7;ctx.clearRect(0,0,760,420);
+ // 左：带榫头件侧剖；右：带榫眼件
+ ctx.fillStyle='#C9A227';ctx.strokeStyle='#7a5c14';
+ const bx=70,by=120,bw=34*S,bh=p.mThi*S;ctx.fillRect(bx,by,bw,bh);ctx.strokeRect(bx,by,bw,bh);
+ const ty=by+(p.mThi-p.tThi)/2*S;ctx.fillRect(bx+bw,ty,p.tLen*S,p.tThi*S);ctx.strokeRect(bx+bw,ty,p.tLen*S,p.tThi*S);
+ ctx.fillStyle='#8a6d2f';const mx=470;ctx.fillRect(mx,by,bw,bh);ctx.strokeRect(mx,by,bw,bh);
+ ctx.fillStyle='#FFFDF8';const holeH=(p.tThi+p.tol*2)*S;
+ ctx.fillRect(mx,by+(p.mThi-p.tThi-p.tol*2)/2*S,p.tLen*S,holeH);
+ ctx.strokeStyle='#B8352F';ctx.setLineDash([5,4]);ctx.strokeRect(mx,by+(p.mThi-p.tThi-p.tol*2)/2*S,p.tLen*S,holeH);ctx.setLineDash([]);
+ ctx.fillStyle='#232A2E';ctx.font='14px sans-serif';
+ ctx.fillText('榫头件：榫长 '+p.tLen+' × 宽 '+p.tWid+' × 厚 '+p.tThi+' mm',bx,by-14);
+ ctx.fillText('榫眼件：眼深 '+p.tLen+' mm，单边间隙 '+p.tol.toFixed(1)+' mm',mx,by-14);
+ ctx.fillText('→ 插入方向',bx+bw+p.tLen*S+12,ty+p.tThi*S/2);
+ const v=validate(),el=document.getElementById('check');el.className='note'+(v.ok?'':' warn');
+ el.innerHTML='公差/干涉校验：'+v.items.map(i=>(i.pass?'✓ ':'⚠ ')+i.name+' '+i.detail).join(' · ');}
+// —— STL 生成：盒体+榫头 / 盒体带通孔榫眼（四面框） ——
+function quad(tris,a,b,c,d){tris.push([a,b,c],[a,c,d]);}
+function box(tris,x,y,z,dx,dy,dz){
+ const p=[[x,y,z],[x+dx,y,z],[x+dx,y+dy,z],[x,y+dy,z],[x,y,z+dz],[x+dx,y,z+dz],[x+dx,y+dy,z+dz],[x,y+dy,z+dz]];
+ quad(tris,p[0],p[3],p[2],p[1]);quad(tris,p[4],p[5],p[6],p[7]);
+ quad(tris,p[0],p[1],p[5],p[4]);quad(tris,p[2],p[3],p[7],p[6]);
+ quad(tris,p[0],p[4],p[7],p[3]);quad(tris,p[1],p[2],p[6],p[5]);}
+function buildStl(){const p=params(),tris=[],W=44; // 母材宽44
+ box(tris,0,0,0,34,W,p.mThi); // 榫头件基座
+ box(tris,34,(W-p.tWid)/2,(p.mThi-p.tThi)/2,p.tLen,p.tWid,p.tThi); // 榫头
+ const ox=90,hw=p.tWid+p.tol*2,hh=p.tThi+p.tol*2,hy=(W-hw)/2,hz=(p.mThi-hh)/2;
+ box(tris,ox,0,0,34,hy,p.mThi);box(tris,ox,hy+hw,0,34,W-hy-hw,p.mThi); // 眼两侧
+ box(tris,ox,hy,0,34,hw,hz);box(tris,ox,hy,hz+hh,34,hw,p.mThi-hz-hh); // 眼上下（通孔）
+ let out='solid guiyi-mortise-tenon\n';
+ tris.forEach(t=>{out+=' facet normal 0 0 0\n  outer loop\n'+t.map(v=>'   vertex '+v.map(n=>n.toFixed(3)).join(' ')).join('\n')+'\n  endloop\n endfacet\n';});
+ return out+'endsolid guiyi-mortise-tenon\n';}
+function download(name,content,type){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();}
+function exportStl(){download('guangxi-mortise-tenon.stl',buildStl(),'model/stl');}
+function exportSvg(){const p=params();
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="160mm" height="80mm" viewBox="0 0 160 80"><title>桂遗智传直榫剖面（教具原型）</title>'
+ +'<rect x="5" y="20" width="34" height="'+p.mThi+'" fill="#C9A227"/><rect x="39" y="'+(20+(p.mThi-p.tThi)/2)+'" width="'+p.tLen+'" height="'+p.tThi+'" fill="#C9A227"/>'
+ +'<rect x="95" y="20" width="34" height="'+p.mThi+'" fill="#8a6d2f"/><rect x="95" y="'+(20+(p.mThi-p.tThi-p.tol*2)/2)+'" width="'+p.tLen+'" height="'+(p.tThi+p.tol*2)+'" fill="#fff" stroke="#B8352F" stroke-dasharray="2 1"/>'
+ +'<text x="5" y="14" font-size="5">榫头 '+p.tLen+'×'+p.tWid+'×'+p.tThi+'mm 公差'+p.tol.toFixed(1)+'mm</text></svg>';
+ download('guangxi-mortise-section.svg',svg,'image/svg+xml');}
+ids.forEach(id=>{document.getElementById(id).oninput=e=>{
+ document.getElementById(id+'V').textContent=id==='tol'?(+e.target.value/10).toFixed(1):e.target.value;draw();};});
+document.getElementById('exportStl').onclick=exportStl;
+document.getElementById('exportSvg').onclick=exportSvg;draw();
+window.GuiyiCraftModule={id:'mortise',edit:'榫头/榫眼尺寸参数',validate:validate,exportFormats:['STL','SVG'],
+ exportFile:function(fmt){if(fmt==='SVG')exportSvg();else exportStl();},
+ getState:function(){return{params:params()};},
+ setState:function(s){if(!s||!s.params)return;var p=s.params;
+  tLenEl.value=p.tLen;tWidEl.value=p.tWid;tThiEl.value=p.tThi;tolEl.value=p.tol*10;mThiEl.value=p.mThi;
+  ids.forEach(function(id){document.getElementById(id+'V').textContent=id==='tol'?(+document.getElementById(id).value/10).toFixed(1):document.getElementById(id).value;});draw();}};
+</script><script src="craft-common.js"></script></body></html>

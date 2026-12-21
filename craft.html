@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桂遗智传 · 壮锦可计算提花引擎</title>
+<link rel="stylesheet" href="design-tokens.css">
+<style>
+/* 令牌见 design-tokens.css（唯一来源） */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+
+/* Top bar (non-sticky to avoid overlapping inside embedded iframe) */
+.topbar{
+  position:relative;background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:flex-start;gap:10px}
+.brand-seal{
+  width:38px;height:38px;border-radius:var(--radius-sm);
+  background:var(--red);color:#fbf8f2;
+  display:grid;place-items:center;
+  font-family:"Songti SC","STSong",serif;font-weight:700;font-size:var(--fs-xl);
+  box-shadow:inset 0 0 0 2px rgba(251,248,242,.28);
+  flex-shrink:0;
+}
+.brand-txt h1{margin:0;font-size:var(--fs-lg);font-weight:700;color:var(--indigo);letter-spacing:.3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.brand-tag{font-size:var(--fs-xs);font-weight:600;color:var(--gold);background:var(--gold-soft);border:1px solid rgba(184,137,51,.35);padding:2px 7px;border-radius:var(--radius-pill)}
+.brand-sub{font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.score-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:var(--radius-pill);font-size:var(--fs-sm);font-weight:700;
+  border:1px solid var(--line);background:var(--surface);
+  transition:all .2s ease;
+}
+.score-pill.pass{color:var(--green);background:var(--green-soft);border-color:rgba(36,106,73,.3)}
+.score-pill.warn{color:var(--red);background:var(--red-soft);border-color:rgba(168,50,45,.3)}
+.btn{
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--indigo);
+  border-radius:var(--radius-sm);padding:6px 11px;min-height:36px;font-size:var(--fs-sm);font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  transition:background-color .15s,border-color .15s,transform .12s;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--indigo)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--indigo);color:#fbf8f2;border-color:var(--indigo)}
+.btn.primary:hover{background:var(--indigo-deep)}
+.btn.accent{background:var(--red);color:#fbf8f2;border-color:var(--red)}
+.btn.accent:hover{background:#8f2824}
+.btn.sm{padding:5px 9px;min-height:32px;font-size:var(--fs-sm)}
+.btn.active-tool{background:var(--indigo);color:#fbf8f2;border-color:var(--indigo)}
+
+.topbar::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background-image:var(--huiwen);background-repeat:repeat-x}
+@media(max-width:900px){.swatch-pick{width:26px;height:40px!important}.toggle-label{min-height:44px}input[type="checkbox"]{width:20px;height:20px;flex-shrink:0}}
+@media(max-width:640px){.topbar{align-items:flex-start}.brand{flex:1 1 100%}.top-actions{flex:1 1 100%}}
+/* Main grid: stays 2-column down to 760px so iframe inside main app stays side-by-side */
+.workspace{
+  max-width:1480px;margin:0 auto;padding:12px;
+  display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start;
+}
+@media(max-width:760px){
+  .workspace{grid-template-columns:1fr;padding:10px}
+}
+
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:12px;
+}
+.panel + .panel{margin-top:10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.panel-title{font-size:var(--fs-base);font-weight:700;color:var(--indigo);display:flex;align-items:center;gap:6px}
+.panel-badge{font-size:var(--fs-xs);color:var(--muted);background:var(--surface-2);padding:2px 7px;border-radius:var(--radius-pill)}
+
+/* Semantic compiler */
+.prompt-row{display:flex;gap:6px}
+.prompt-row input{
+  flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);background:#fff;color:var(--ink);font-size:var(--fs-base);
+}
+.prompt-row input:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 2px rgba(27,50,70,.12)}
+#presetChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}#presetChips .chip{width:100%}.preset-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);
+  border-radius:var(--radius-pill);padding:3px 11px;min-height:32px;font-size:var(--fs-sm);cursor:pointer;
+  transition:all .14s;
+}
+.chip:hover{border-color:var(--indigo);color:var(--indigo);background:var(--surface)}
+.chip.active{background:var(--indigo);color:#fbf8f2;border-color:var(--indigo)}
+.rule-readout{
+  margin-top:8px;padding:7px 9px;border-radius:var(--radius-sm);
+  background:var(--surface-2);border:1px dashed var(--line-strong);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--fs-xs);
+  color:var(--indigo);line-height:1.45;word-break:break-all;
+}
+
+/* Unit motif pixel editor */
+.editor-wrap{display:flex;flex-direction:column;align-items:center;gap:9px}
+#motifCanvas{
+  width:100%;max-width:304px;aspect-ratio:1/1;
+  border-radius:var(--radius-sm);border:1px solid var(--line-strong);
+  cursor:crosshair;touch-action:none;background:#162432;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.color-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
+.swatch-item{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:2px}
+.swatch-item.active{border-color:var(--indigo);box-shadow:0 0 0 1px var(--indigo)}
+.swatch{
+  width:28px;height:28px;border-radius:var(--radius-xs);border:0;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);padding:0;
+}
+.swatch-pick{
+  width:18px;height:22px;border:0;background:transparent;padding:0;cursor:pointer;
+}
+.swatch-del{
+  border:0;background:transparent;color:var(--muted);font-size:var(--fs-sm);cursor:pointer;padding:0 3px;line-height:1;
+}
+.swatch-del:hover{color:var(--red)}
+.add-color-btn{
+  border:1px dashed var(--line-strong);background:var(--bg);color:var(--indigo);
+  border-radius:var(--radius-sm);padding:4px 8px;font-size:var(--fs-sm);font-weight:600;cursor:pointer;
+}
+.add-color-btn:hover{border-color:var(--indigo);background:var(--surface-2)}
+.tool-row{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;flex-wrap:wrap}
+.size-pills{display:inline-flex;gap:4px;flex-wrap:wrap}
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctrl{display:flex;flex-direction:column;gap:4px}
+.ctrl label{font-size:var(--fs-sm);font-weight:600;color:var(--ink-soft);display:flex;justify-content:space-between}
+.ctrl select,.ctrl input[type="range"]{width:100%}
+.ctrl select{
+  padding:5px 7px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  background:#fff;color:var(--ink);font-size:var(--fs-sm);
+}
+.ctrl input[type="range"]{accent-color:var(--indigo);cursor:pointer}
+.palette-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.pal-btn{
+  border:1px solid var(--line);background:var(--bg);border-radius:var(--radius-sm);
+  padding:5px 7px;cursor:pointer;text-align:left;transition:all .14s;
+}
+.pal-btn:hover{border-color:var(--indigo)}
+.pal-btn.active{border-color:var(--indigo);background:var(--surface);box-shadow:0 0 0 1px var(--indigo)}
+.pal-name{font-size:var(--fs-sm);font-weight:600;color:var(--ink);margin-bottom:3px}
+.pal-dots{display:flex;gap:3px}
+.pal-dots i{display:block;width:11px;height:11px;border-radius:var(--radius-xs);border:1px solid rgba(0,0,0,.15)}
+
+/* Right main viewport */
+.viewport-panel{display:flex;flex-direction:column;gap:10px}
+.view-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seg-tabs{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:3px;gap:3px}
+.seg-tab{
+  border:0;background:transparent;color:var(--ink-soft);font-size:var(--fs-sm);font-weight:600;
+  padding:5px 11px;border-radius:var(--radius-sm);cursor:pointer;min-height:34px;transition:all .16s;
+}
+.seg-tab.active{background:var(--indigo);color:#fbf8f2;box-shadow:0 2px 6px rgba(27,50,70,.18)}
+.toggle-label{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-sm);color:var(--ink-soft);cursor:pointer;user-select:none}
+.stage-box{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  background:#111720;border:1px solid #263140;
+  min-height:380px;display:flex;align-items:center;justify-content:center;padding:12px;
+}
+#loomCanvas{
+  max-width:100%;height:auto;border-radius:var(--radius-xs);
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+  display:block;cursor:crosshair;
+}
+.hover-tip{
+  position:absolute;left:12px;bottom:12px;
+  background:rgba(17,23,32,.88);color:#f4efe6;
+  border:1px solid rgba(255,255,255,.15);border-radius:var(--radius-sm);
+  padding:5px 9px;font-size:var(--fs-xs);pointer-events:none;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+/* Telemetry KPI row */
+.kpi-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:720px){.kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px}
+.kpi .k-label{font-size:var(--fs-xs);color:var(--muted)}
+.kpi .k-val{font-size:var(--fs-xl);font-weight:700;color:var(--indigo);margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .k-val.bad{color:var(--red)}
+.kpi .k-val.good{color:var(--green)}
+.kpi .k-sub{font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
+
+/* Physics action bar */
+.physics-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:9px 11px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--line);
+}
+.physics-msg{font-size:var(--fs-sm);color:var(--ink-soft);line-height:1.5;flex:1;min-width:200px}
+.physics-msg b{color:var(--indigo)}
+.physics-btns{display:flex;gap:7px;flex-wrap:wrap}
+
+/* Provenance card */
+details.prov-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);overflow:hidden;
+}
+details.prov-card>summary{
+  list-style:none;cursor:pointer;padding:11px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:var(--fs-base);font-weight:700;color:var(--indigo);background:var(--surface-2);
+}
+details.prov-card>summary::-webkit-details-marker{display:none}
+.prov-body{padding:12px 14px;font-size:var(--fs-sm);color:var(--ink-soft);line-height:1.68;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.prov-body{grid-template-columns:1fr}}
+.prov-body h4{margin:0 0 5px;font-size:var(--fs-base);color:var(--indigo)}
+.prov-body a{color:var(--red);text-decoration:none;border-bottom:1px dashed rgba(168,50,45,.4)}
+.prov-body a:hover{border-bottom-style:solid}
+
+/* Toast */
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);
+  background:var(--indigo-deep);color:#fbf8f2;padding:8px 15px;border-radius:var(--radius-pill);
+  font-size:var(--fs-sm);font-weight:600;opacity:0;pointer-events:none;z-index:60;
+  transition:opacity .2s ease,transform .2s ease;box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<script src="monitor-receipt.js"></script>
+<script src="run-badge.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-seal">锦</div>
+    <div class="brand-txt">
+      <h1>桂遗智传 · 壮锦可计算提花引擎 <span class="brand-tag">国家级非遗 Ⅷ-20 · 靖西</span></h1>
+      <div class="brand-sub">通经断纬参数化矩阵原型 · 自由分辨率与自定义色纬 · 浮长规则约束校验 · 矢量与意匠点阵导出</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span data-run-badge>离线检索 · 本地知识库</span>
+    <div id="scorePill" class="score-pill pass">规则合规 100 分</div>
+    <button id="btnExportSvg" class="btn sm" type="button">导出 SVG</button>
+    <button id="btnExportCsv" class="btn sm" type="button">导出 CSV</button>
+    <button id="btnExportDst" class="btn sm" type="button">导出 DST 绣花</button>
+    <button id="btnExportBmp" class="btn sm" type="button">导出 BMP 纹板</button>
+    <button id="btnExportWif" class="btn sm" type="button" title="穿综草案，未上机验证，不可称可上机提花文件">导出 WIF 草案（未上机）</button>
+    <button id="btnSaveWorkspace" class="btn accent sm" type="button">存入创作者空间</button>
+    <button id="btnExportPng" class="btn primary sm" type="button">导出规格图</button>
+    <span class="btn sm" aria-current="page" title="在智造空间顶部可切换到泥陶与铜鼓工坊（3D）">壮锦纹样工坊（2D）</span>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- Left studio controls -->
+  <section>
+    <!-- 1. Semantic compiler -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">1. 语义指令转译器</span>
+        
+      </div>
+      <div class="prompt-row">
+        <input id="semanticInput" type="text" placeholder="如：靖西八角花四方连续，红蓝金配色，浮长≤5" value="靖西经典八角花四方连续，红蓝金配色，最大浮长5">
+        <button id="btnCompile" class="btn primary sm" type="button">转译织造</button>
+      </div>
+      <div class="preset-chips" id="presetChips">
+        <button class="chip active" type="button" data-prompt="靖西经典八角花四方连续，红蓝金配色，最大浮长5">靖西八角花</button>
+        <button class="chip" type="button" data-prompt="罗泊湾汉墓橘红回纹，双向镜像，最大浮长4">汉墓回纹</button>
+        <button class="chip" type="button" data-prompt="壮族蛙纹与水波菱格，当代靛白配色，最大浮长5">蛙纹菱格</button>
+        <button class="chip" type="button" data-prompt="双凤太阳纹二方连续围巾边带，山林翡翠配色，最大浮长6">双凤边带</button>
+        <button class="chip" type="button" data-prompt="铜鼓太阳纹四方连续，红黑底配色，最大浮长5">铜鼓太阳纹</button>
+        <button class="chip" type="button" data-prompt="万字纹双向镜像，靖西红蓝金配色，最大浮长5">万字纹</button>
+        <button class="chip" type="button" data-prompt="蝴蝶纹四方连续，当代靛白配色，最大浮长5">蝴蝶纹</button>
+        <button class="chip" type="button" data-prompt="蜘蛛纹错排旋转连续，山林翡翠配色，最大浮长5">蜘蛛纹</button>
+        <button class="chip" type="button" data-prompt="水波纹二方连续边带，当代靛白配色，最大浮长4">水波边带</button>
+      </div>
+      
+      <div id="ruleReadout" class="rule-readout"></div>
+      <div id="dslReadout" style="display:none;margin-top:8px;padding:8px 10px;border-radius:var(--radius-sm);background:#f4efe2;border:1px solid rgba(120,100,40,.35);font-size:var(--fs-sm);line-height:1.6;white-space:pre-wrap"></div>
+      <div id="guardAlert" style="display:none;margin-top:8px;padding:8px 10px;border-radius:var(--radius-sm);background:#fbeae9;border:1px solid rgba(168,50,45,.35);color:#a8322d;font-size:var(--fs-sm);line-height:1.5"></div>
+    </div>
+
+    <!-- 2. Unit Motif Editor (Resizable 16/24/32/48 + Custom Colors + Tools) -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">2. 自由母题编辑器（<span id="unitTitle">24×24</span>）</span>
+        <div class="size-pills" id="sizePills">
+          <button class="chip" type="button" data-size="16">16</button>
+          <button class="chip active" type="button" data-size="24">24</button>
+          <button class="chip" type="button" data-size="32">32</button>
+          <button class="chip" type="button" data-size="48">48</button>
+          <button class="chip" type="button" data-size="64">64</button>
+          <label style="font-size:var(--fs-sm)">画幅
+          <select id="aspectSel" title="非正方形母题：横幅边带/竖幅挂幅" style="padding:3px 6px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);font-size:var(--fs-sm);background:#fff">
+            <option value="square" selected>正方形 1:1</option>
+            <option value="wide">横幅 2:1（边带）</option>
+            <option value="tall">竖幅 1:2（挂幅）</option>
+          </select></label>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <canvas id="motifCanvas" width="304" height="304"></canvas>
+
+        <!-- Custom color bar: every thread color is editable + unlimited custom colors up to 12 -->
+        <div class="color-bar" id="colorBar"></div>
+
+        <!-- Drawing tools -->
+        <div class="tool-row">
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button id="toolPen" class="btn sm active-tool" type="button" data-tool="pen" title="画笔：拖动画格">画笔</button>
+            <button id="toolEraser" class="btn sm" type="button" data-tool="eraser" title="橡皮：擦回经底色">橡皮</button>
+            <button id="toolLine" class="btn sm" type="button" data-tool="line" title="直线：按下拖到终点松开">直线</button>
+            <button id="toolRect" class="btn sm" type="button" data-tool="rect" title="矩形：拖出填充矩形">矩形</button>
+            <button id="toolFill" class="btn sm" type="button" data-tool="fill" title="油漆桶：填充相连同色区">油漆桶</button>
+            <button id="toolReplace" class="btn sm" type="button" data-tool="replace" title="同色替换：点一种颜色，整幅换成当前色">同色替换</button>
+            <button id="toolSelect" class="btn sm" type="button" data-tool="select" title="框选区域">框选</button><button id="btnZoomIn" class="btn sm" type="button">放大查看</button><button id="btnZoomOut" class="btn sm" type="button">还原全图</button><button id="btnSelScaleUp" class="btn sm" type="button">选区×2</button><button id="btnSelScaleDown" class="btn sm" type="button">选区÷2</button><button id="btnSelClear" class="btn sm" type="button">取消选区</button>
+            <select id="brushSizeSel" style="padding:3px 6px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);font-size:var(--fs-sm);background:#fff">
+              <option value="1" selected>1×1 细笔</option>
+              <option value="2">2×2 粗笔</option>
+            </select>
+            <label style="font-size:var(--fs-sm)">对称
+            <select id="mirrorModeSel" style="padding:3px 6px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);font-size:var(--fs-sm);background:#fff">
+              <option value="none">无对称（自由画）</option>
+              <option value="horiz">左右对称</option>
+              <option value="vert">上下对称</option>
+              <option value="quad" selected>四向对称</option>
+              <option value="eight">八重对称</option>
+            </select></label>
+            <label style="font-size:var(--fs-sm)">色纱板
+            <select id="yarnCountSel" title="整幅颜色总数（含经底），2-8 色" style="padding:3px 6px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);font-size:var(--fs-sm);background:#fff">
+              <option value="2">2 色</option><option value="3">3 色</option><option value="4">4 色</option>
+              <option value="5" selected>5 色</option><option value="6">6 色</option><option value="7">7 色</option><option value="8">8 色</option>
+            </select></label>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button id="btnUndoDraw" class="btn sm" type="button" disabled title="撤销（Ctrl+Z）">撤销</button><button id="btnRedoDraw" class="btn sm" type="button" disabled title="重做（Ctrl+Shift+Z）">重做</button>
+            <button id="btnRandomMotif" class="btn sm" type="button">随机</button><button id="btnImportImg" class="btn sm" type="button">导入图片分色</button><input id="importImgFile" type="file" accept="image/*" hidden>
+            <button id="btnClearMotif" class="btn sm" type="button">清空</button>
+          </div>
+        </div>
+
+        <div class="preset-chips" id="motifChips" style="width:100%">
+          <button class="chip active" type="button" data-motif="octagram">八角花</button>
+          <button class="chip" type="button" data-motif="fret">汉墓回纹</button>
+          <button class="chip" type="button" data-motif="frog">壮族蛙纹</button>
+          <button class="chip" type="button" data-motif="phoenix">双凤太阳</button>
+          <button class="chip" type="button" data-motif="wave">水波菱格</button>
+          <button class="chip" type="button" data-motif="wan">万字纹</button>
+          <button class="chip" type="button" data-motif="ling">菱格纹</button>
+          <button class="chip" type="button" data-motif="hudie">蝴蝶纹</button>
+          <button class="chip" type="button" data-motif="zhizhu">蜘蛛纹</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Symmetry, Physics & Palette -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">3. 对称群、浮长约束与色卡预设</span>
+      </div>
+      <div class="ctrl-grid">
+        <div class="ctrl">
+          <label for="symmetrySel">平铺规则</label>
+          <select id="symmetrySel">
+            <option value="p4m" selected>p4m 四方中心对称</option>
+            <option value="pmm">pmm 双向镜像连续</option>
+            <option value="p2">p2 错排旋转连续</option>
+            <option value="frieze">二方连续边带</option>
+            <option value="free">自由原样平铺（无镜像）</option>
+          </select>
+        </div>
+        <div class="ctrl">
+          <label for="repeatRange">平铺重复度 <span id="repeatVal">2×2</span></label>
+          <input id="repeatRange" type="range" min="1" max="4" step="1" value="2">
+        </div>
+        <div class="ctrl">
+          <label for="densityRange">纬密/经密比 <span id="densityVal">1.0</span></label>
+          <input id="densityRange" type="range" min="0.5" max="3" step="0.1" value="1">
+          <div style="font-size:var(--fs-sm);opacity:.75">预览按真实比例拉伸，织出不变形</div>
+        </div>
+        <div class="ctrl" style="grid-column:1/-1">
+          <label for="floatLimitRange">浮长规则上限 L_max（连续跨经线数） <span id="floatLimitVal">5 根</span></label>
+          <input id="floatLimitRange" type="range" min="3" max="12" step="1" value="5">
+          <div style="margin-top:6px;display:flex;gap:8px;align-items:center">
+            <button class="chip" type="button" id="floatModeDaily">日用 L≤7</button>
+            <button class="chip" type="button" id="floatModeDecor">装饰 L≤11</button>
+            <span style="font-size:var(--fs-sm);opacity:.75">工艺标定说明见底部溯源卡</span>
+          </div>
+          <div id="motifBar" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+      </div>
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </section>
+
+  <!-- Right live loom viewport & telemetry -->
+  <section class="viewport-panel">
+    <div class="panel">
+      <div class="view-bar">
+        <div class="seg-tabs" id="viewTabs">
+          <button class="seg-tab active" type="button" data-view="fabric">织物纹理预览</button>
+          <button class="seg-tab" type="button" data-view="draft">意匠格子图</button>
+          <button class="seg-tab" type="button" data-view="heatmap">浮长规则热力图</button>
+        </div>
+        <label class="toggle-label"><input id="showGridCheck" type="checkbox" checked> 显示经纬刻度</label>
+      </div>
+
+      <div class="stage-box" style="margin-top:10px">
+        <canvas id="loomCanvas" width="760" height="760"></canvas>
+        <div id="hoverTip" class="hover-tip">悬停画布查看经纬坐标、色纬与当前浮长</div>
+      </div>
+
+      <!-- KPI Telemetry -->
+      <div class="kpi-row" style="margin-top:10px">
+        <div class="kpi">
+          <div class="k-label">织造画幅（经×纬）</div>
+          <div id="kpiDim" class="k-val">48×48</div>
+          <div class="k-sub">总交织点 <span id="kpiCells">2304</span></div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">最大纬浮长</div>
+          <div id="kpiMaxFloat" class="k-val">4</div>
+          <div class="k-sub">规则上限 ≤ <span id="kpiLimit">5</span></div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">超标易勾丝段</div>
+          <div id="kpiViolations" class="k-val good">0</div>
+          <div class="k-sub">需插入固结组织点</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">经纬交织率</div>
+          <div id="kpiInterlace" class="k-val">52%</div>
+          <div class="k-sub">衡量织物紧实度</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">最长经向浮长</div>
+          <div id="kpiWarp" class="k-val">-</div>
+          <div class="k-sub">纵向连续同色</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">彩纬覆盖率</div>
+          <div id="kpiCover" class="k-val">-</div>
+          <div class="k-sub">用纱估算依据</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">浮长规则合规分</div>
+          <div id="kpiScore" class="k-val good">100</div>
+          <div class="k-sub">矩阵约束模拟分（非实织鉴定）</div>
+        </div>
+      </div>
+
+      <!-- Physics repair bar -->
+      <div class="physics-bar" style="margin-top:10px">
+        <div id="physicsMsg" class="physics-msg"></div>
+        <div class="physics-btns">
+          <button id="btnAutoBind" class="btn accent sm" type="button">一键规则修复（插固结点）</button>
+          <button id="btnUndoBind" class="btn sm" type="button" disabled>撤销修复</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verified ICH provenance -->
+    <details class="prov-card">
+      <summary>
+        <span>官方非遗溯源与参数化工艺原理（已核验 · 壮族织锦技艺 Ⅷ-20）</span>
+        <span style="font-size:var(--fs-sm);color:var(--muted);font-weight:500">点击展开</span>
+      </summary>
+      <div class="prov-body">
+        <div>
+          <h4>官方名录核验信息</h4>
+          <div><b>项目名称</b>：壮族织锦技艺（国家级非物质文化遗产代表性项目，2006 年第一批，项目编号 Ⅷ-20）</div>
+          <div><b>主要流传与申报地区</b>：广西壮族自治区靖西市（原称靖西县）</div>
+          <div><b>保护单位与传承人</b>：靖西市文化馆；国家级代表性传承人李村灵（第五批，2018 年公布）</div>
+          <div><b>历史脉络</b>：汉代“斑布”为其前身，广西罗泊湾汉墓出土橘红色回纹锦残片证实汉代广西已有织锦技艺；唐宋成型，明代列为贡品，位列中国四大名锦。</div>
+          <div><b>官方来源</b>：<a href="https://www.ihchina.cn/project_details/14288.html" target="_blank" rel="noopener">中国非物质文化遗产网（项目编号 Ⅷ-20）</a></div>
+        </div>
+        <div>
+          <h4>参数化工艺模型说明与边界</h4>
+          <div>1. <b>通经断纬离散结构</b>：壮锦以素色经线为底，彩色纬线逐行压挑显花。支持 16×16 至 64×64 母题分辨率与 2:1/1:2 非正方形画幅与最多 12 种自由取色彩纬。</div>
+          <div>2. <b>浮长规则约束模拟</b>：软件检测全幅连续跨经线长度超过上限的区段，并通过斜纹错位算法自动插入固结组织点。</div>
+          <div>3. <b>原型边界声明</b>：导出 SVG 可用于平面延展或激光雕刻打样，导出 CSV 矩阵可供上机意匠图二次校对；当前为软件规则原型，尚未经实物织机试织验证。</div>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  // === 1. Preset Palettes (user can freely customize any swatch or add up to 12 colors!) ===
+  const PRESET_PALETTES = {
+    jingxi: {
+      name: '靖西经典红蓝金',
+      warp: '#192a3d',
+      warpName: '靛蓝经底',
+      wefts: [
+        { color: '#c4342d', name: '朱砂红' },
+        { color: '#e2b243', name: '明黄丝' },
+        { color: '#f3ede0', name: '月白丝' },
+        { color: '#2b8a6b', name: '翠绿丝' }
+      ]
+    },
+    luobowan: {
+      name: '罗泊湾汉墓橘红',
+      warp: '#1d1917',
+      warpName: '玄黑经底',
+      wefts: [
+        { color: '#d9532f', name: '汉墓橘红' },
+        { color: '#d6a34a', name: '鎏金丝' },
+        { color: '#efe5d1', name: '米白丝' },
+        { color: '#8f472e', name: '赭石丝' }
+      ]
+    },
+    indigo_modern: {
+      name: '当代新中式靛白',
+      warp: '#152538',
+      warpName: '深靛经底',
+      wefts: [
+        { color: '#f2f5f7', name: '霜白丝' },
+        { color: '#6ba4b8', name: '浅青丝' },
+        { color: '#d8b05b', name: '金线彩' },
+        { color: '#c9655b', name: '淡绯丝' }
+      ]
+    },
+    emerald: {
+      name: '壮乡山林翡翠',
+      warp: '#132a24',
+      warpName: '墨绿经底',
+      wefts: [
+        { color: '#e0ad3e', name: '暖金丝' },
+        { color: '#c23a32', name: '朱红丝' },
+        { color: '#f4efe2', name: '象牙白' },
+        { color: '#3b9b96', name: '湖蓝丝' }
+      ]
+    }
+  };
+
+  function clonePalette(key) {
+    const p = PRESET_PALETTES[key] || PRESET_PALETTES.jingxi;
+    return {
+      name: p.name,
+      warp: p.warp,
+      warpName: p.warpName,
+      wefts: p.wefts.map(w => ({ ...w }))
+    };
+  }
+
+  // === 2. Scalable Motif Generators (works cleanly at 16, 24, 32, 48!) ===
+  function makeGrid(n, m) {
+    return Array.from({ length: n }, () => Array(m||n).fill(0));
+  }
+  function cloneGrid(g) {
+    return g.map(row => row.slice());
+  }
+  function symIdx(i, newSize, oldSize) {
+    if (i < newSize / 2) return Math.min(oldSize - 1, Math.floor(((i + 0.5) * oldSize) / newSize));
+    return oldSize - 1 - Math.min(oldSize - 1, Math.floor(((newSize - 1 - i + 0.5) * oldSize) / newSize));
+  }
+  function resampleGrid(oldGrid, newSize) {
+    const oldSize = oldGrid.length;
+    if (oldSize === newSize) return cloneGrid(oldGrid);
+    const out = makeGrid(newSize);
+    for (let r = 0; r < newSize; r++) {
+      const sr = symIdx(r, newSize, oldSize);
+      for (let c = 0; c < newSize; c++) {
+        const sc = symIdx(c, newSize, oldSize);
+        out[r][c] = oldGrid[sr][sc];
+      }
+    }
+    return out;
+  }
+  function setSym4(g, r, c, val) {
+    const R = g.length, C = g[0].length;
+    if (r < 0 || c < 0 || r >= R || c >= C) return;
+    g[r][c] = val;
+    g[r][C - 1 - c] = val;
+    g[R - 1 - r][c] = val;
+    g[R - 1 - r][C - 1 - c] = val;
+  }
+
+  function buildBase16Motif(kind) {
+    const g = makeGrid(16);
+    if (kind === 'octagram') {
+      for (let i = 0; i < 8; i++) {
+        setSym4(g, i, 7 - i, 3);
+        if (i > 0) setSym4(g, i, 8 - i, 1);
+      }
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const d = Math.abs(r - 7.5) + Math.abs(c - 7.5);
+          if (d <= 2.2) setSym4(g, r, c, 2);
+          else if (d <= 4.2 && (r === 7 || c === 7 || r === c)) setSym4(g, r, c, 1);
+          else if (d <= 5.2 && (r + c) % 2 === 0 && d > 2.5) setSym4(g, r, c, 2);
+        }
+      }
+      setSym4(g, 1, 1, 4); setSym4(g, 1, 2, 4); setSym4(g, 2, 1, 4);
+      setSym4(g, 0, 7, 2); setSym4(g, 7, 0, 2);
+      setSym4(g, 2, 5, 1); setSym4(g, 5, 2, 1);
+    } else if (kind === 'fret') {
+      for (let i = 1; i < 8; i++) { setSym4(g, 1, i, 1); setSym4(g, i, 1, 1); }
+      for (let i = 3; i < 7; i++) { setSym4(g, 3, i, 2); setSym4(g, i, 3, 2); }
+      setSym4(g, 5, 5, 3); setSym4(g, 5, 6, 3); setSym4(g, 6, 5, 3);
+      setSym4(g, 7, 7, 1); setSym4(g, 6, 7, 2); setSym4(g, 7, 6, 2);
+      setSym4(g, 0, 0, 3); setSym4(g, 0, 3, 3); setSym4(g, 3, 0, 3);
+    } else if (kind === 'frog') {
+      [[2,6,2],[2,7,2],[3,5,1],[3,6,3],[3,7,1],[4,6,1],[4,7,1],[5,5,1],[5,6,2],[5,7,2],
+       [6,5,1],[6,6,3],[6,7,1],[7,6,1],[7,7,2],[2,3,4],[3,2,4],[4,3,4],[5,4,4],
+       [1,2,3],[1,4,3],[6,3,1],[7,2,1]].forEach(([r, c, v]) => setSym4(g, r, c, v));
+      for (let i = 0; i < 8; i++) if (i % 2 === 0) { setSym4(g, 0, i, 3); setSym4(g, i, 0, 3); }
+    } else if (kind === 'phoenix') {
+      for (let r = 5; r < 8; r++) for (let c = 5; c < 8; c++) setSym4(g, r, c, (r + c) % 2 === 0 ? 2 : 1);
+      [3,4].forEach(k => { setSym4(g, k, 7, 2); setSym4(g, 7, k, 2); setSym4(g, k, k, 3); });
+      [[1,2,1],[1,3,1],[1,4,2],[2,1,1],[2,2,3],[2,3,1],[3,1,1],[3,2,2],[4,1,4],[1,5,4]].forEach(([r,c,v]) => setSym4(g, r, c, v));
+    } else if (kind === 'wan') {
+      for (let i = 2; i < 8; i++) { setSym4(g, 2, i, 1); setSym4(g, i, 2, 2); }
+      for (let i = 4; i < 8; i++) setSym4(g, 4, i, 3);
+      setSym4(g, 7, 7, 4); setSym4(g, 0, 7, 2); setSym4(g, 7, 0, 2);
+    } else if (kind === 'ling') {
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const d = Math.abs(r - 7.5) + Math.abs(c - 7.5); if (d > 5.5 && d < 7.5) setSym4(g, r, c, 1); else if (d > 2.5 && d < 4.5) setSym4(g, r, c, 2); }
+      setSym4(g, 7, 7, 3); setSym4(g, 6, 7, 3); setSym4(g, 7, 6, 3);
+    } else if (kind === 'hudie') {
+      [[2,5,1],[2,6,1],[3,4,2],[3,5,1],[3,6,3],[4,5,2],[4,6,1],[5,4,3],[5,5,2],[6,5,1],[1,7,4],[7,7,2],[6,7,2],[7,6,2]].forEach(([r,c,v]) => setSym4(g, r, c, v));
+    } else if (kind === 'zhizhu') {
+      for (let i = 0; i < 8; i++) { setSym4(g, i, 7, 1); setSym4(g, 7, i, 1); if (i % 2 === 0) setSym4(g, i, i, 2); }
+      [[5,5,3],[5,6,3],[6,5,3],[6,6,4],[3,7,2],[7,3,2]].forEach(([r,c,v]) => setSym4(g, r, c, v));
+    } else {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sum = r + c;
+          if (sum === 7 || sum === 8) setSym4(g, r, c, 1);
+          else if (sum === 6) setSym4(g, r, c, 3);
+          else if (sum === 4) setSym4(g, r, c, 2);
+          else if (r === 2 && c >= 1 && c <= 6) setSym4(g, r, c, 4);
+        }
+      }
+      setSym4(g, 7, 7, 2); setSym4(g, 6, 7, 2); setSym4(g, 7, 6, 2);
+    }
+    return g;
+  }
+
+  function buildMotif(kind, size) {
+    return resampleGrid(buildBase16Motif(kind), size);
+  }
+
+  // === 3. App State ===
+  const state = {
+    unitSize: 24, aspect: 'square',
+    unit: buildMotif('octagram', 24),
+    history: [],
+    motifKey: 'octagram',
+    paletteKey: 'jingxi',
+    palette: clonePalette('jingxi'),
+    symmetry: 'p4m',
+    repeats: 2,
+    floatLimit: 5, densityRatio: 1,
+    activeColor: 1, // 0=warp, 1..N=wefts
+    drawTool: 'pen', // pen | eraser | line | rect | fill | replace | select
+    brushSize: 1,
+    mirrorMode: 'quad', // none | horiz | vert | quad | eight
+    viewMode: 'fabric',
+    showGrid: true,
+    repairedFull: null,
+    lastAnalysis: null,
+    isDrawing: false, selection: null, view: null, selStart: null, resizeReturn: null,
+    redo: [], shapeStart: null, shapeSnapshot: null, lastCell: null
+  };
+
+  function unitRows(){ return state.unit.length; }
+  function unitCols(){ return state.unit[0] ? state.unit[0].length : state.unitSize; }
+  function dimsFor(size, aspect){
+    if(aspect==='wide') return {rows:Math.max(8,Math.round(size/2)), cols:size};
+    if(aspect==='tall') return {rows:size, cols:Math.max(8,Math.round(size/2))};
+    return {rows:size, cols:size};
+  }
+  function resampleRect(oldGrid, rows, cols){
+    const or_=oldGrid.length, oc=oldGrid[0].length;
+    const out=Array.from({length:rows},()=>Array(cols).fill(0));
+    for(let r=0;r<rows;r++){const sr=symIdx(r,rows,or_);
+      for(let c=0;c<cols;c++) out[r][c]=oldGrid[sr][symIdx(c,cols,oc)];}
+    return out;
+  }
+  function syncUndoRedo() {
+    document.getElementById('btnUndoDraw').disabled = state.history.length === 0;
+    document.getElementById('btnRedoDraw').disabled = state.redo.length === 0;
+  }
+  function snapshot() {
+    return { size: state.unitSize, aspect: state.aspect, grid: cloneGrid(state.unit),
+      palette: JSON.parse(JSON.stringify(state.palette)), paletteKey: state.paletteKey };
+  }
+  function restoreSnapshot(snap) {
+    state.unitSize = snap.size; if(snap.aspect)state.aspect=snap.aspect; state.view = null; state.selection = null;
+    state.unit = snap.grid;
+    if (snap.palette) { state.palette = snap.palette; state.paletteKey = snap.paletteKey; }
+    if (state.activeColor > state.palette.wefts.length) state.activeColor = state.palette.wefts.length;
+    state.repairedFull = null;
+    syncUndoRedo(); syncControlsFromState(); renderAll();
+  }
+  function pushUndo() {
+    state.history.push(snapshot());
+    if (state.history.length > 100) state.history.shift();
+    state.redo = [];
+    syncUndoRedo();
+  }
+  function undoDraw() {
+    if (!state.history.length) return;
+    state.redo.push(snapshot());
+    restoreSnapshot(state.history.pop());
+  }
+  function redoDraw() {
+    if (!state.redo.length) return;
+    state.history.push(snapshot());
+    restoreSnapshot(state.redo.pop());
+  }
+
+  function colorForVal(v) {
+    if (v <= 0) return state.palette.warp;
+    const w = state.palette.wefts[v - 1];
+    return w ? w.color : state.palette.wefts[0].color;
+  }
+  function nameForVal(v) {
+    if (v <= 0) return state.palette.warpName;
+    const w = state.palette.wefts[v - 1];
+    return w ? w.name : '彩纬';
+  }
+
+  // === 4. Symmetry Group Tiling Engine ===
+  function tileMatrix(unit, symmetry, repeats) {
+    const ur = unit.length, uc = unit[0].length;
+    if(ur!==uc && symmetry==='p4m') symmetry='pmm'; /* 非正方形无八重对称，降级双向镜像 */
+    const rows = symmetry === 'frieze' ? ur * Math.min(2, repeats) : ur * repeats;
+    const cols = uc * repeats;
+    const full = Array.from({ length: rows }, () => Array(cols).fill(0));
+    const rowTiles = symmetry === 'frieze' ? Math.min(2, repeats) : repeats;
+
+    for (let tr = 0; tr < rowTiles; tr++) {
+      for (let tc = 0; tc < repeats; tc++) {
+        for (let r = 0; r < ur; r++) {
+          for (let c = 0; c < uc; c++) {
+            let sr = r, sc = c;
+            if (symmetry === 'p4m') {
+              const mr = r < ur / 2 ? r : ur - 1 - r;
+              const mc = c < uc / 2 ? c : uc - 1 - c;
+              sr = mr <= mc ? mr : mc;
+              sc = mr <= mc ? mc : mr;
+            } else if (symmetry === 'pmm') {
+              if (tr % 2 === 1) sr = ur - 1 - r;
+              if (tc % 2 === 1) sc = uc - 1 - c;
+            } else if (symmetry === 'p2') {
+              if ((tr + tc) % 2 === 1) { sr = ur - 1 - r; sc = uc - 1 - c; }
+            } else if (symmetry === 'frieze') {
+              if (tr === 1) sr = ur - 1 - r;
+              if (tc % 2 === 1) sc = uc - 1 - c;
+            }
+            // 'free' keeps sr=r, sc=c as-is!
+            full[tr * ur + r][tc * uc + c] = unit[sr][sc];
+          }
+        }
+      }
+    }
+    return full;
+  }
+
+  // === 5. Float-Length Rule Analyzer & Auto-Binding ===
+  function analyzeMatrix(mat, floatLimit) {
+    const H = mat.length, W = mat[0].length;
+    const violationMask = Array.from({ length: H }, () => Array(W).fill(0));
+    const runLenMap = Array.from({ length: H }, () => Array(W).fill(1));
+    let maxWeftFloat = 0, violationRuns = 0, violationCells = 0, transitions = 0;
+    const totalAdj = H * (W - 1) + (H - 1) * W;
+
+    for (let r = 0; r < H; r++) {
+      let c = 0;
+      while (c < W) {
+        const val = mat[r][c];
+        let end = c + 1;
+        while (end < W && mat[r][end] === val) end++;
+        const len = end - c;
+        if (val > 0 && len > maxWeftFloat) maxWeftFloat = len;
+        for (let k = c; k < end; k++) runLenMap[r][k] = len;
+        if (val > 0 && len > floatLimit) {
+          violationRuns++;
+          violationCells += len;
+          for (let k = c; k < end; k++) violationMask[r][k] = len;
+        }
+        c = end;
+      }
+    }
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        if (c + 1 < W && (mat[r][c] === 0) !== (mat[r][c + 1] === 0)) transitions++;
+        if (r + 1 < H && (mat[r][c] === 0) !== (mat[r + 1][c] === 0)) transitions++;
+      }
+    }
+    let wrapViolations=0;
+    for(let r=0;r<H;r++){const a=mat[r][0],b=mat[r][W-1];if(a>0&&a===b){let l=0;while(l<W&&mat[r][l]===a)l++;let rr=0;while(rr<W&&mat[r][W-1-rr]===a)rr++;if(l+rr>floatLimit&&l<W)wrapViolations++;}}
+    let maxWarpFloat=0;
+    for(let c=0;c<W;c++){let r=0;while(r<H){const v=mat[r][c];let e=r+1;while(e<H&&mat[e][c]===v)e++;if(v===0&&e-r>maxWarpFloat)maxWarpFloat=e-r;r=e;}}
+    const yarnByColor={};let colored=0;
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){const v=mat[r][c];if(v>0){yarnByColor[v]=(yarnByColor[v]||0)+1;colored++;}}
+    const interlacePct = totalAdj > 0 ? Math.round((transitions / totalAdj) * 100) : 0;
+    const penalty = Math.min(70, violationRuns * 4 + wrapViolations * 3 + Math.round((violationCells / (H * W)) * 120));
+    const maxPenalty = maxWeftFloat > floatLimit ? Math.min(25, (maxWeftFloat - floatLimit) * 5) : 0;
+    const _cov=colored/(H*W); const score = colored === 0 ? 0 : _cov < 0.02 ? Math.min(40, Math.max(15, 100 - penalty - maxPenalty)) : Math.max(15, 100 - penalty - maxPenalty);
+    return { H, W, maxWeftFloat, maxWarpFloat, wrapViolations, yarnByColor, colored, violationRuns, violationCells, interlacePct, score, violationMask, runLenMap };
+  }
+
+  function autoBindMatrix(mat, floatLimit) {
+    const out = cloneGrid(mat);
+    const H = out.length, W = out[0].length;
+    const step = Math.max(2, floatLimit);
+    let inserted = 0;
+    for (let r = 0; r < H; r++) {
+      let c = 0;
+      while (c < W) {
+        const val = out[r][c];
+        let end = c + 1;
+        while (end < W && out[r][end] === val) end++;
+        const len = end - c;
+        if (val > 0 && len > floatLimit) {
+          const offset = (r * 2) % step;
+          let pos = c + Math.max(2, step - 1 - (offset % Math.max(2, step - 1)));
+          if (pos >= end) pos = c + Math.floor(len / 2);
+          while (pos < end) {
+            if (pos - c >= 1 && end - pos >= 1) { out[r][pos] = 0; inserted++; }
+            pos += step;
+          }
+          let sc = c;
+          while (sc < end) {
+            if (out[r][sc] === val) {
+              let se = sc + 1;
+              while (se < end && out[r][se] === val) se++;
+              if (se - sc > floatLimit) { out[r][sc + Math.floor((se - sc) / 2)] = 0; inserted++; }
+              sc = se;
+            } else sc++;
+          }
+        }
+        c = end;
+      }
+    }
+    return { matrix: out, inserted };
+  }
+
+  function getActiveMatrix() {
+    return state.repairedFull || tileMatrix(state.unit, state.symmetry, state.repeats);
+  }
+
+  // 预设/默认图案先自动固结再展示，首屏不以超标状态示人；撤销修复可看原始超标
+  function autoBindIfNeeded() {
+    const raw = tileMatrix(state.unit, state.symmetry, state.repeats);
+    const a = analyzeMatrix(raw, state.floatLimit);
+    state.repairedFull = (a.violationRuns > 0 || a.wrapViolations > 0)
+      ? autoBindMatrix(raw, state.floatLimit).matrix : null;
+    return a;
+  }
+
+  // === 6. Semantic-to-Loom Rule Compiler (Backend Guard + Local Fallback) ===
+  function applyCompiledParams(params, notice) {
+    pushUndo();
+    if (params.motif) { state.motifKey = params.motif; const d=dimsFor(state.unitSize,state.aspect); state.unit = resampleRect(buildMotif(state.motifKey, state.unitSize),d.rows,d.cols); }
+    if (params.palette && PRESET_PALETTES[params.palette]) {
+      state.paletteKey = params.palette;
+      state.palette = clonePalette(params.palette);
+      if (state.activeColor > state.palette.wefts.length) state.activeColor = 1;
+    }
+    if (params.symmetry) state.symmetry = params.symmetry;
+    if (params.float_limit) state.floatLimit = Math.max(3, Math.min(12, parseInt(params.float_limit, 10) || 5));
+    autoBindIfNeeded();
+    const alertBox = document.getElementById('guardAlert');
+    if (alertBox) alertBox.style.display = 'none';
+    syncControlsFromState();
+    renderAll();
+    showToast(notice || '已将语义指令编译为壮锦离散矩阵与规则参数');
+  }
+
+  async function compilePrompt(text) {
+    const q = (text || '').trim();
+    if (!q) return;
+    const _cb=document.getElementById('btnCompile'); const _ct=_cb.textContent;
+    _cb.disabled=true; _cb.textContent='转译中…';
+    const _done=()=>{_cb.disabled=false;_cb.textContent=_ct;};
+    const alertBox = document.getElementById('guardAlert');
+    if (alertBox) alertBox.style.display = 'none';
+
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      try {
+        const r = await fetch('/api/craft/compile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: q })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.refused) {
+            if (alertBox) {
+              alertBox.style.display = 'block';
+              alertBox.innerHTML = '<b>防幻觉守卫已拦截</b>：' + (d.notice || '检测到库外/虚构广西非遗实体，已阻止虚构纹样生成。');
+            }
+            showToast('防幻觉守卫已拦截：未在官方名录中查到该项目'); _done();
+            return;
+          }
+          if (d.ok && d.dsl && d.matrix) {
+            applyCompiledParams(d.params || {}, '已编译：' + JSON.stringify(d.dsl));
+            state.floatLimit = d.dsl.lmax;
+            state.symmetry = d.dsl.symmetry;
+            state.repeats = d.dsl.repeats;
+            if (PRESET_PALETTES[d.dsl.palette]) {
+              state.paletteKey = d.dsl.palette;
+              state.palette = clonePalette(d.dsl.palette);
+            } else if (d.palette_detail) {
+              state.palette = { name: d.palette_detail.name, warp: d.palette_detail.warp,
+                warpName: '经底', wefts: d.palette_detail.wefts.map((c, i) => ({ color: c, name: '色纬' + (i + 1) })) };
+            }
+            state.repairedFull = d.matrix;
+            if (analyzeMatrix(d.matrix, state.floatLimit).violationRuns > 0) {
+              state.repairedFull = autoBindMatrix(d.matrix, state.floatLimit).matrix;
+            }
+            if (d.dsl.size && d.matrix.length >= d.dsl.size) { state.unitSize = d.dsl.size; state.aspect='square'; state.unit = d.matrix.slice(0, d.dsl.size).map(row => row.slice(0, d.dsl.size)); state.view = null; state.selection = null; }
+            const fr = d.float_report || {};
+            const box = document.getElementById('dslReadout');
+            box.style.display = 'block';
+            box.innerHTML = '';
+            const _mn={taiyang:'太阳纹',wan:'万字纹',hui:'回纹',ling:'菱格纹',shui:'水波纹',wa:'蛙纹',feng:'凤纹',hudie:'蝴蝶纹',zhizhu:'蜘蛛纹'}[d.dsl.motif]||d.dsl.motif;
+            box.textContent = '已转译（' + (d.parser === 'llm' ? 'DeepSeek解析' : '规则解析') + '）：母题「' + _mn + '」· 平铺 ' + d.dsl.symmetry + ' · 配色 ' + d.dsl.palette + ' · 浮长上限 ' + d.dsl.lmax + ' 根' +
+              '\n浮长检测：最大浮长 ' + fr.max_float + ' 根，上限 ' + fr.lmax + '，超标 ' + fr.violation_count + ' 段' +
+              (fr.violations && fr.violations.length
+                ? '\n修补建议：\n' + fr.violations.slice(0, 8).map(v => '· ' + v.suggestion).join('\n')
+                : '\n无超标段');
+            const _det=document.createElement('details'); _det.style.marginTop='4px';
+            _det.innerHTML='<summary style="cursor:pointer">查看编译参数（DSL）</summary><code style="font-size:11px;word-break:break-all"></code>';
+            _det.querySelector('code').textContent=JSON.stringify(d.dsl); box.appendChild(_det);
+            syncControlsFromState(); renderAll(); _done();
+            return;
+          }
+          if (d.ok && d.params) {
+            applyCompiledParams(d.params, '后端守卫核验通过：已编译为可计算壮锦参数'); _done();
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    const params = {};
+    if (/回纹|汉墓|罗泊湾|几何/.test(q)) params.motif = 'fret';
+    else if (/蛙|青蛙|蚂拐/.test(q)) params.motif = 'frog';
+    else if (/凤|鸟|太阳|铜鼓/.test(q)) params.motif = 'phoenix';
+    else if (/水波|波浪|菱/.test(q)) params.motif = 'wave';
+    else if (/八角|花|经典/.test(q)) params.motif = 'octagram';
+
+    if (/汉墓|橘红|玄黑|罗泊湾/.test(q)) params.palette = 'luobowan';
+    else if (/靛白|当代|新中式|蓝白|素雅/.test(q)) params.palette = 'indigo_modern';
+    else if (/翡翠|绿|山林|森林/.test(q)) params.palette = 'emerald';
+    else if (/靖西|红蓝|金|经典|红/.test(q)) params.palette = 'jingxi';
+
+    if (/自由/.test(q)) params.symmetry = 'free';
+    else if (/边带|围巾|二方/.test(q)) params.symmetry = 'frieze';
+    else if (/错排|旋转|p2/.test(q)) params.symmetry = 'p2';
+    else if (/双向|镜像|pmm/.test(q)) params.symmetry = 'pmm';
+    else if (/四方|中心|p4m/.test(q)) params.symmetry = 'p4m';
+
+    const mFloat = q.match(/(?:浮长|L_max|≤|<=|上限)\s*(\d+)/i);
+    if (mFloat) params.float_limit = Math.min(12, Math.max(3, parseInt(mFloat[1], 10)));
+    applyCompiledParams(params); _done();
+  }
+
+  // === 7. Canvas Renderers ===
+  const motifCanvas = document.getElementById('motifCanvas');
+  const mCtx = motifCanvas.getContext('2d');
+  const loomCanvas = document.getElementById('loomCanvas');
+  const lCtx = loomCanvas.getContext('2d');
+
+  function renderMotifEditor() {
+    const R = unitRows(), C = unitCols();
+    const W = motifCanvas.width, Hc = motifCanvas.height;
+    const v = state.view || {r0:0,c0:0,rows:R,cols:C};
+    const cellW = W / v.cols, cellH = Hc / v.rows;
+    mCtx.clearRect(0, 0, W, Hc);
+    for (let r = 0; r < v.rows; r++) {
+      for (let c = 0; c < v.cols; c++) {
+        mCtx.fillStyle = colorForVal(state.unit[v.r0+r][v.c0+c]);
+        mCtx.fillRect(c * cellW, r * cellH, Math.ceil(cellW), Math.ceil(cellH));
+      }
+    }
+    if (state.selection) { const s=state.selection; mCtx.strokeStyle='#e2b243'; mCtx.lineWidth=2;
+      mCtx.strokeRect((s.c0-v.c0)*cellW,(s.r0-v.r0)*cellH,(s.c1-s.c0+1)*cellW,(s.r1-s.r0+1)*cellH); }
+    mCtx.strokeStyle = Math.max(R,C) >= 32 ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.16)';
+    mCtx.lineWidth = 1;
+    for (let i = 0; i <= v.cols; i++) {
+      const p = Math.round(i * cellW) + 0.5;
+      mCtx.beginPath(); mCtx.moveTo(p, 0); mCtx.lineTo(p, Hc); mCtx.stroke();
+    }
+    for (let i = 0; i <= v.rows; i++) {
+      const p = Math.round(i * cellH) + 0.5;
+      mCtx.beginPath(); mCtx.moveTo(0, p); mCtx.lineTo(W, p); mCtx.stroke();
+    }
+    if (state.mirrorMode !== 'none') {
+      mCtx.strokeStyle = 'rgba(226,178,67,.75)';
+      mCtx.lineWidth = 1.4;
+      mCtx.beginPath();
+      if (state.mirrorMode !== 'vert') { mCtx.moveTo(W / 2, 0); mCtx.lineTo(W / 2, Hc); }
+      if (state.mirrorMode !== 'horiz') { mCtx.moveTo(0, Hc / 2); mCtx.lineTo(W, Hc / 2); }
+      if (state.mirrorMode === 'eight' && R === C) { mCtx.moveTo(0, 0); mCtx.lineTo(W, Hc); mCtx.moveTo(W, 0); mCtx.lineTo(0, Hc); }
+      mCtx.stroke();
+    }
+  }
+
+  function hexToRgb(hex) {
+    const h = (hex || '#000000').replace('#', '');
+    return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+  }
+  function shadeHex(hex, delta) {
+    const [r, g, b] = hexToRgb(hex).map(v => Math.max(0, Math.min(255, v + delta)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function renderLoomViewport() {
+    const mat = getActiveMatrix();
+    const analysis = analyzeMatrix(mat, state.floatLimit);
+    state.lastAnalysis = analysis;
+    /* 监控台联动：工坊本地浮长分析结果变化时广播回执 */
+    try{var _k=analysis.violationRuns+"|"+analysis.maxWeftFloat+"|"+state.floatLimit;
+      if(window.__guiyiMonitorBroadcast&&window.__guiyiLastFloatKey!==_k){window.__guiyiLastFloatKey=_k;
+        if(window.__guiyiMonitorBroadcast)window.__guiyiMonitorBroadcast({kind:"float",source:"工坊实时分析",
+          violation_count:analysis.violationRuns,max_float:analysis.maxWeftFloat,ok:analysis.violationRuns===0});}}catch(e){}
+
+    const { H, W, violationMask, runLenMap } = analysis;
+    const pad = state.showGrid ? 24 : 8;
+    const maxCanvas = 760;
+    const ratio=state.densityRatio||1, avail=maxCanvas-pad*2; const cellW=Math.max(4,Math.floor(Math.min(avail/W,(avail*ratio)/H))); const cellH=Math.max(2,Math.round(cellW/ratio)); const cell=cellW;
+    const cw = W * cellW + pad * 2;
+    const ch = H * cellH + pad * 2;
+    loomCanvas.width = cw;
+    loomCanvas.height = ch;
+
+    lCtx.fillStyle = '#111720';
+    lCtx.fillRect(0, 0, cw, ch);
+    lCtx.fillStyle = shadeHex(state.palette.warp, -16);
+    lCtx.fillRect(pad, pad, W * cellW, H * cellH);
+
+    if (state.viewMode === 'fabric') {
+      const warpHi = shadeHex(state.palette.warp, 24);
+      const warpLo = shadeHex(state.palette.warp, -22);
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W; c++) {
+          const x = pad + c * cellW, y = pad + r * cellH, v = mat[r][c];
+          if (v === 0) {
+            if (cell >= 7) {
+              const grad = lCtx.createLinearGradient(x, y, x + cellW, y);
+              grad.addColorStop(0, warpLo); grad.addColorStop(0.45, warpHi); grad.addColorStop(1, warpLo);
+              lCtx.fillStyle = grad;
+              lCtx.fillRect(x + 0.5, y, Math.max(1, cellW - 1), cellH);
+              lCtx.fillStyle = 'rgba(0,0,0,.18)';
+              lCtx.fillRect(x, y, cellW, 1);
+            } else {
+              lCtx.fillStyle = state.palette.warp;
+              lCtx.fillRect(x, y, cellW, cellH);
+            }
+          } else {
+            const base = colorForVal(v);
+            if (cell >= 7) {
+              const hi = shadeHex(base, 34), lo = shadeHex(base, -32);
+              const grad = lCtx.createLinearGradient(x, y, x, y + cellH);
+              grad.addColorStop(0, lo); grad.addColorStop(0.42, hi); grad.addColorStop(0.7, base); grad.addColorStop(1, lo);
+              lCtx.fillStyle = grad;
+              lCtx.fillRect(x, y + 0.5, cellW, Math.max(1, cellH - 1));
+              if (c === 0 || mat[r][c - 1] !== v) {
+                lCtx.fillStyle = 'rgba(0,0,0,.3)';
+                lCtx.fillRect(x, y + 0.5, Math.min(2, cellW * 0.2), cellH - 1);
+              }
+              if (c === W - 1 || mat[r][c + 1] !== v) {
+                lCtx.fillStyle = 'rgba(0,0,0,.3)';
+                lCtx.fillRect(x + cellW - Math.min(2, cellW * 0.2), y + 0.5, Math.min(2, cellW * 0.2), cellH - 1);
+              }
+              // 纤维纹理：纬纱横向细纹
+              lCtx.fillStyle = 'rgba(255,255,255,.13)';
+              lCtx.fillRect(x, y + cellH * 0.3, cellW, 1);
+              lCtx.fillStyle = 'rgba(0,0,0,.16)';
+              lCtx.fillRect(x, y + cellH * 0.62, cellW, 1);
+            } else {
+              lCtx.fillStyle = base;
+              lCtx.fillRect(x, y + 0.3, cellW, Math.max(1, cellH - 0.6));
+            }
+          }
+        }
+      }
+    } else if (state.viewMode === 'draft') {
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W; c++) {
+          lCtx.fillStyle = colorForVal(mat[r][c]);
+          lCtx.fillRect(pad + c * cellW, pad + r * cellH, cellW, cellH);
+        }
+      }
+      const stepMajor = W >= 96 ? 16 : 8;
+      for (let c = 0; c <= W; c++) {
+        if (cell < 6 && c % 4 !== 0) continue;
+        lCtx.strokeStyle = c % stepMajor === 0 ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.12)';
+        lCtx.lineWidth = c % stepMajor === 0 ? 1.2 : 0.6;
+        const x = pad + c * cellW + 0.5;
+        lCtx.beginPath(); lCtx.moveTo(x, pad); lCtx.lineTo(x, pad + H * cellH); lCtx.stroke();
+      }
+      for (let r = 0; r <= H; r++) {
+        if (cell < 6 && r % 4 !== 0) continue;
+        lCtx.strokeStyle = r % stepMajor === 0 ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.12)';
+        lCtx.lineWidth = r % stepMajor === 0 ? 1.2 : 0.6;
+        const y = pad + r * cellH + 0.5;
+        lCtx.beginPath(); lCtx.moveTo(pad, y); lCtx.lineTo(pad + W * cellW, y); lCtx.stroke();
+      }
+    } else {
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W; c++) {
+          const v = mat[r][c], x = pad + c * cellW, y = pad + r * cellH;
+          if (v === 0) lCtx.fillStyle = '#1b2430';
+          else if (violationMask[r][c] > 0) lCtx.fillStyle = '#e53935';
+          else if (runLenMap[r][c] >= state.floatLimit) lCtx.fillStyle = '#e0a938';
+          else lCtx.fillStyle = '#2d8a60';
+          lCtx.fillRect(x + 0.3, y + 0.3, Math.max(1, cellW - 0.6), Math.max(1, cellH - 0.6));
+        }
+      }
+    }
+
+    if (state.showGrid) {
+      lCtx.fillStyle = '#9aa8b8';
+      lCtx.font = '10px ui-monospace, monospace';
+      const tickStep = W >= 96 ? 16 : 8;
+      lCtx.textAlign = 'center';
+      for (let c = 0; c < W; c += tickStep) lCtx.fillText(String(c + 1), pad + c * cellW + cellW / 2, pad - 7);
+      lCtx.textAlign = 'right';
+      for (let r = 0; r < H; r += tickStep) lCtx.fillText(String(r + 1), pad - 6, pad + r * cellH + cellH / 2 + 3);
+    }
+
+    updateTelemetryUI(analysis);
+  }
+
+  function updateTelemetryUI(a) {
+    document.getElementById('kpiDim').textContent = `${a.W}×${a.H}`;
+    document.getElementById('kpiCells').textContent = String(a.W * a.H);
+    const mf = document.getElementById('kpiMaxFloat');
+    mf.textContent = String(a.maxWeftFloat);
+    mf.className = 'k-val ' + (a.maxWeftFloat > state.floatLimit ? 'bad' : 'good');
+    document.getElementById('kpiLimit').textContent = String(state.floatLimit);
+
+    const vio = document.getElementById('kpiViolations');
+    vio.textContent = String(a.violationRuns);
+    vio.className = 'k-val ' + (a.violationRuns > 0 ? 'bad' : 'good');
+
+    document.getElementById('kpiInterlace').textContent = `${a.interlacePct}%`;
+    document.getElementById('kpiWarp').textContent=a.maxWarpFloat+' 根';document.getElementById('kpiCover').textContent=Math.round(a.colored/(a.H*a.W)*100)+'%';const sc=document.getElementById('kpiScore');
+    sc.textContent = String(a.score);
+    sc.className = 'k-val ' + (a.violationRuns === 0 ? 'good' : 'bad');
+
+    const pill = document.getElementById('scorePill');
+    pill.textContent = a.colored === 0 ? '画布为空 · 先选母题或手绘' : a.violationRuns === 0
+      ? `浮长通过 · ${a.score} 分`
+      : `浮长超标 · ${a.violationRuns} 处（${a.score} 分）`;
+    pill.className = 'score-pill ' + (a.violationRuns === 0 ? 'pass' : 'warn');
+
+    const msg = document.getElementById('physicsMsg');
+    if (a.colored === 0) { msg.innerHTML = '<b>画布为空</b>：先选一个母题预设、手绘或导入图片，再导出。'; }
+    else if (a.violationRuns === 0) {
+      msg.innerHTML = `<b>校验通过</b>：最大浮长 ${a.maxWeftFloat} ≤ 上限 ${state.floatLimit}，可导出（上机前按经密/纱支复核）。`;
+    } else {
+      msg.innerHTML = `<b>${a.violationRuns} 段</b>浮长超上限 ${state.floatLimit}（最长 ${a.maxWeftFloat}）${a.wrapViolations?`，另 ${a.wrapViolations} 处跨界超标`:''}。点「自动固结」修复或看热力图红区。`;
+    }
+
+    document.getElementById('btnUndoBind').disabled = !state.repairedFull;
+    document.getElementById('ruleReadout').textContent =
+      `母题 ${unitCols()}×${unitRows()} · ${state.palette.wefts.length + 1} 色 · 平铺 ${state.symmetry} · 全幅 ${a.W}×${a.H} · 浮长上限 ${state.floatLimit} 根 · ${state.repairedFull ? '已自动固结修复' : '未修复'}`;
+  }
+
+  // === 8. Free Custom Color Bar & Preset Palettes ===
+  function renderColorBar() {
+    const bar = document.getElementById('colorBar');
+    const items = [{ id: 0, color: state.palette.warp, name: state.palette.warpName + '(底)', canDel: false }]
+      .concat(state.palette.wefts.map((w, i) => ({ id: i + 1, color: w.color, name: w.name, canDel: state.palette.wefts.length > 1 })));
+
+    let html = items.map(it =>
+      `<span class="swatch-item ${state.activeColor === it.id ? 'active' : ''}">` +
+      `<button type="button" class="swatch" data-cid="${it.id}" title="选择 ${it.name}" style="background:${it.color}"></button>` +
+      `<input type="color" class="swatch-pick" data-pick="${it.id}" value="${it.color}" title="自由修改 ${it.name} 颜色">` +
+      (it.canDel ? `<button type="button" class="swatch-del" data-del="${it.id}" title="删除该色纬">×</button>` : '') +
+      `</span>`
+    ).join('');
+    if (state.palette.wefts.length < 7) { /* 色纱板上限 8 色（含经底） */
+      html += `<button type="button" class="add-color-btn" id="btnAddColor">+ 自定义色</button>`;
+    }
+    bar.innerHTML = html;
+  }
+
+  function renderPaletteList() {
+    const box = document.getElementById('paletteList');
+    box.innerHTML = Object.entries(PRESET_PALETTES).map(([key, p]) => {
+      const dots = [p.warp, ...p.wefts.map(w => w.color)].map(c => `<i style="background:${c}"></i>`).join('');
+      return `<button type="button" class="pal-btn ${state.paletteKey === key ? 'active' : ''}" data-pal="${key}">
+        <div class="pal-name">${p.name}</div><div class="pal-dots">${dots}</div></button>`;
+    }).join('');
+  }
+
+  function syncControlsFromState() {
+    document.getElementById('unitTitle').textContent = `${unitCols()}×${unitRows()}`; var _as=document.getElementById('aspectSel'); if(_as)_as.value=state.aspect;
+    document.querySelectorAll('#sizePills .chip').forEach(b => b.classList.toggle('active', parseInt(b.dataset.size, 10) === state.unitSize));
+    document.getElementById('symmetrySel').value = state.symmetry;
+    document.getElementById('repeatRange').value = String(state.repeats);
+    document.getElementById('repeatVal').textContent = state.symmetry === 'frieze' ? `${state.repeats}×${Math.min(2, state.repeats)}` : `${state.repeats}×${state.repeats}`;
+    document.getElementById('floatLimitRange').value = String(state.floatLimit);
+    document.getElementById('floatLimitVal').textContent = `${state.floatLimit} 根`;
+    document.querySelectorAll('#motifChips .chip').forEach(b => b.classList.toggle('active', b.dataset.motif === state.motifKey));
+    document.getElementById('mirrorModeSel').value = state.mirrorMode;
+    document.getElementById('yarnCountSel').value = String(state.palette.wefts.length + 1);
+    syncUndoRedo();
+    renderColorBar();
+    renderPaletteList();
+  }
+
+  function renderAll() {
+    renderMotifEditor();
+    renderLoomViewport();
+  }
+
+  // === 9. Interactive Motif Painting (Pen / Brush Size / Flood Fill / Mirror Modes) ===
+
+  function setP4m(g,r,c,val){const N=g.length;const pts=[[r,c],[c,r],[r,N-1-c],[N-1-c,r],[N-1-r,c],[c,N-1-r],[N-1-r,N-1-c],[N-1-c,N-1-r]];[...new Set(pts.map(p=>p.join(',')))].forEach(k=>{const[a,b]=k.split(',').map(Number);if(a>=0&&b>=0&&a<N&&b<N)g[a][b]=val;});}
+  /* v8.2.0 绘图对称独立于平铺规则：无/左右/上下/四向/八重 */
+  function applySymmetry(g, r, c, val) {
+    const R = g.length, C = g[0].length;
+    if (r < 0 || c < 0 || r >= R || c >= C) return;
+    if (state.mirrorMode === 'eight' && R === C) { setP4m(g, r, c, val); return; }
+    if (state.mirrorMode === 'eight' || state.mirrorMode === 'quad') { setSym4(g, r, c, val); return; }
+    g[r][c] = val;
+    if (state.mirrorMode === 'horiz') g[r][C - 1 - c] = val;
+    else if (state.mirrorMode === 'vert') g[R - 1 - r][c] = val;
+  }
+  function applyPixel(r, c, val) {
+    const R = unitRows(), C = unitCols();
+    for (let dr = 0; dr < state.brushSize; dr++) {
+      for (let dc = 0; dc < state.brushSize; dc++) {
+        const rr = r + dr, cc = c + dc;
+        if (rr < 0 || cc < 0 || rr >= R || cc >= C) continue;
+        applySymmetry(state.unit, rr, cc, val);
+      }
+    }
+  }
+  function lineCells(r0, c0, r1, c1) {
+    const cells = [];
+    let dr = Math.abs(r1 - r0), dc = Math.abs(c1 - c0);
+    const sr = r0 < r1 ? 1 : -1, sc = c0 < c1 ? 1 : -1;
+    let err = dc - dr, r = r0, c = c0;
+    for (;;) {
+      cells.push([r, c]);
+      if (r === r1 && c === c1) break;
+      const e2 = 2 * err;
+      if (e2 > -dr) { err -= dr; c += sc; }
+      if (e2 < dc) { err += dc; r += sr; }
+    }
+    return cells;
+  }
+  function floodFill(sr, sc, fillVal) {
+    const R = unitRows(), C = unitCols();
+    const target = state.unit[sr][sc];
+    if (target === fillVal) return;
+    /* 先收集相连同色区再统一上色，避免对称镜像提前改色截断填充 */
+    const region = [], stack = [[sr, sc]];
+    const visited = Array.from({ length: R }, () => Array(C).fill(false));
+    while (stack.length) {
+      const [r, c] = stack.pop();
+      if (r < 0 || c < 0 || r >= R || c >= C || visited[r][c] || state.unit[r][c] !== target) continue;
+      visited[r][c] = true;
+      region.push([r, c]);
+      stack.push([r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]);
+    }
+    region.forEach(([r, c]) => applySymmetry(state.unit, r, c, fillVal));
+  }
+  function replaceColor(sr, sc, fillVal) {
+    const target = state.unit[sr][sc];
+    if (target === fillVal) return 0;
+    let n = 0;
+    for (let r = 0; r < unitRows(); r++)
+      for (let c = 0; c < unitCols(); c++)
+        if (state.unit[r][c] === target) { state.unit[r][c] = fillVal; n++; }
+    return n;
+  }
+  function cellAtClient(clientX, clientY) {
+    const rect = motifCanvas.getBoundingClientRect();
+    const v = state.view || { r0: 0, c0: 0, rows: unitRows(), cols: unitCols() };
+    const c = v.c0 + Math.floor(((clientX - rect.left) / rect.width) * v.cols);
+    const r = v.r0 + Math.floor(((clientY - rect.top) / rect.height) * v.rows);
+    return { r: Math.max(0, Math.min(unitRows() - 1, r)),
+             c: Math.max(0, Math.min(unitCols() - 1, c)) };
+  }
+  function paintAtClient(clientX, clientY, forceErase, isFirstTap) {
+    const { r, c } = cellAtClient(clientX, clientY);
+    if (state.drawTool === 'select') {
+      if (isFirstTap) { state.selStart = { r, c }; state.selection = { r0: r, c0: c, r1: r, c1: c }; }
+      else if (state.selStart) { state.selection = { r0: Math.min(state.selStart.r, r), c0: Math.min(state.selStart.c, c), r1: Math.max(state.selStart.r, r), c1: Math.max(state.selStart.c, c) }; }
+      renderMotifEditor(); return;
+    }
+    const val = (forceErase || state.drawTool === 'eraser') ? 0 : state.activeColor;
+    if (state.drawTool === 'fill') {
+      if (isFirstTap) floodFill(r, c, val);
+    } else if (state.drawTool === 'replace') {
+      if (isFirstTap) {
+        const n = replaceColor(r, c, val);
+        if (n) showToast(`同色替换完成：${n} 格已换成当前色`);
+      }
+    } else if (state.drawTool === 'line' || state.drawTool === 'rect') {
+      if (isFirstTap) {
+        state.shapeStart = { r, c };
+        state.shapeSnapshot = cloneGrid(state.unit);
+      }
+      if (state.shapeSnapshot) state.unit = cloneGrid(state.shapeSnapshot);
+      const a = state.shapeStart || { r, c };
+      if (state.drawTool === 'line') {
+        lineCells(a.r, a.c, r, c).forEach(([rr, cc]) => applyPixel(rr, cc, val));
+      } else {
+        for (let rr = Math.min(a.r, r); rr <= Math.max(a.r, r); rr++)
+          for (let cc = Math.min(a.c, c); cc <= Math.max(a.c, c); cc++)
+            applySymmetry(state.unit, rr, cc, val);
+      }
+    } else {
+      /* 画笔/橡皮：与上一格连线插值，快速拖动不断线 */
+      const from = (!isFirstTap && state.lastCell) ? state.lastCell : { r, c };
+      lineCells(from.r, from.c, r, c).forEach(([rr, cc]) => applyPixel(rr, cc, val));
+    }
+    state.lastCell = { r, c };
+    state.repairedFull = null;
+    renderAll();
+  }
+
+  motifCanvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (state.drawTool !== 'select') pushUndo();
+    state.isDrawing = true;
+    motifCanvas.setPointerCapture(e.pointerId);
+    paintAtClient(e.clientX, e.clientY, e.button === 2, true);
+  });
+  motifCanvas.addEventListener('pointermove', e => {
+    if (!state.isDrawing || state.drawTool === 'fill' || state.drawTool === 'replace') return;
+    paintAtClient(e.clientX, e.clientY, e.buttons === 2, false);
+  });
+  function endStroke() {
+    state.isDrawing = false;
+    state.shapeStart = null; state.shapeSnapshot = null; state.lastCell = null;
+  }
+  motifCanvas.addEventListener('pointerup', endStroke);
+  motifCanvas.addEventListener('pointercancel', endStroke);
+  motifCanvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  // Loom canvas hover inspection
+  loomCanvas.addEventListener('mousemove', e => {
+    const a = state.lastAnalysis;
+    if (!a) return;
+    const rect = loomCanvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (loomCanvas.width / rect.width);
+    const my = (e.clientY - rect.top) * (loomCanvas.height / rect.height);
+    const pad = state.showGrid ? 24 : 8;
+    const cellW2 = (loomCanvas.width - pad * 2) / a.W, cellH2 = (loomCanvas.height - pad * 2) / a.H;
+    const c = Math.floor((mx - pad) / cellW2);
+    const r = Math.floor((my - pad) / cellH2);
+    if (r < 0 || c < 0 || r >= a.H || c >= a.W) return;
+    const mat = getActiveMatrix();
+    const v = mat[r][c];
+    const fl = a.runLenMap[r][c];
+    const warn = a.violationMask[r][c] > 0 ? ' [超标]' : '';
+    document.getElementById('hoverTip').textContent =
+      `经 ${c + 1} · 纬 ${r + 1} | ${nameForVal(v)} (${colorForVal(v)}) | 连续浮长 ${fl} 根${warn}`;
+  });
+
+  // === 10. Exports ===
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportSvg() {
+    const mat = getActiveMatrix();
+    const H = mat.length, W = mat[0].length, cell = 10;
+    const rects = [`<rect width="${W * cell}" height="${H * cell}" fill="${state.palette.warp}"/>`];
+    for (let r = 0; r < H; r++) {
+      let c = 0;
+      while (c < W) {
+        const v = mat[r][c];
+        let end = c + 1;
+        while (end < W && mat[r][end] === v) end++;
+        if (v > 0) rects.push(`<rect x="${c * cell}" y="${r * cell + 1}" width="${(end - c) * cell}" height="${cell - 2}" rx="2" fill="${colorForVal(v)}"/>`);
+        c = end;
+      }
+    }
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W * cell} ${H * cell}" width="${W * cell}" height="${H * cell}">\n<title>桂遗智传·壮锦提花矢量图(${unitCols()}x${unitRows()}/${state.symmetry})</title>\n${rects.join('\n')}\n</svg>`;
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `壮锦提花_${W}x${H}.svg`);
+    showToast('已导出 SVG 矢量图');
+  }
+
+  function exportCsv() {
+    const mat = getActiveMatrix();
+    const a = state.lastAnalysis;
+    const header = [
+      `# 桂遗智传 · 壮族织锦技艺（国家级非遗 Ⅷ-20 · 靖西）意匠点阵矩阵`,
+      `# 母题: ${unitCols()}x${unitRows()} | 平铺: ${state.symmetry} | 画幅: ${a.W}x${a.H} | 最大浮长: ${a.maxWeftFloat} (上限 ${state.floatLimit}) | 浮长规则合规分: ${a.score}`,
+      `# 色号定义: 0=${state.palette.warpName}(${state.palette.warp}), ` + state.palette.wefts.map((w, i) => `${i + 1}=${w.name}(${w.color})`).join(', ')
+    ];
+    const csv = '\uFEFF' + header.join('\n') + '\n' + mat.map(r => r.join(',')).join('\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `壮锦意匠图_${a.W}x${a.H}.csv`);
+    showToast('已导出 CSV 意匠矩阵');
+  }
+
+  async function exportDst() {
+    const mat = getActiveMatrix();
+    try {
+      const resp = await fetch('/api/craft/export-dst', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({matrix: mat, palette: state.palette.wefts.map(w=>w.color)})});
+      if (!resp.ok) throw new Error('后端导出失败');
+      const blob = await resp.blob();
+      downloadBlob(blob, '壮锦纹样.dst');
+      showToast('已导出 DST 绣花文件（针数 ' + (resp.headers.get('X-Stitch-Count')||'?') + '）');
+    } catch (e) { showToast('DST 导出需后端运行：' + e.message); }
+  }
+  async function loadMotifs() {
+    try {
+      const data = await (await fetch('/api/craft/motifs')).json();
+      const bar = document.getElementById('motifBar');
+      bar.innerHTML = '<span style="font-size:var(--fs-sm);opacity:.75">母题库：</span>';
+      data.motifs.forEach(m => {
+        const b = document.createElement('button');
+        b.className = 'chip'; b.type = 'button'; b.textContent = m.name; b.title = m.meaning;
+        b.addEventListener('click', () => {
+          state.unitSize = m.size; state.aspect='square';
+          state.unit = m.matrix.map(r => r.split('').map(Number));
+          state.repairedFull = null; syncControlsFromState(); renderAll();
+          showToast('已载入母题：' + m.name + '（' + m.meaning + '）');
+        });
+        bar.appendChild(b);
+      });
+    } catch (e) { /* 离线时母题栏为空，不报错 */ }
+  }
+  function setFloatLimit(v) {
+    state.floatLimit = v; state.repairedFull = null;
+    document.getElementById('floatLimitRange').value = String(v);
+    document.getElementById('floatLimitVal').textContent = v + ' 根';
+    renderAll();
+  }
+  function exportSpecPng() {
+    const a = state.lastAnalysis;
+    const out = document.createElement('canvas');
+    out.width = 960; out.height = 1160;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#f7f3ea'; ctx.fillRect(0, 0, out.width, out.height);
+    ctx.fillStyle = '#1b3246'; ctx.fillRect(0, 0, out.width, 110);
+    ctx.fillStyle = '#fbf8f2'; ctx.font = 'bold 30px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('桂遗智传 · 壮锦可计算提花工艺规格卡', 44, 56);
+    ctx.fillStyle = '#e2b243'; ctx.font = '16px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('国家级非遗：壮族织锦技艺（2006 第一批 · 编号 Ⅷ-20 · 广西靖西）', 44, 88);
+
+    const size = 680;
+    const sc2=Math.min(680/loomCanvas.width,640/loomCanvas.height),dw=loomCanvas.width*sc2,dh=loomCanvas.height*sc2;ctx.drawImage(loomCanvas,(out.width-dw)/2,134+(640-dh)/2,dw,dh);
+    ctx.fillStyle = '#1a242f'; ctx.font = 'bold 19px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(`结构参数：${unitCols()}×${unitRows()} 母题 · ${state.symmetry} · ${a.W}×${a.H} 画幅 · 浮长上限 ${state.floatLimit} · 规则合规 ${a.score} 分`, 44, 864);
+
+    const colors = [{ color: state.palette.warp, name: state.palette.warpName }, ...state.palette.wefts].slice(0, 10);
+    colors.forEach((c, idx) => {
+      const col = idx % 5, row = Math.floor(idx / 5);
+      const bx = 44 + col * 176, by = 894 + row * 56;
+      ctx.fillStyle = c.color; ctx.fillRect(bx, by, 30, 30);
+      ctx.strokeStyle = '#c9bca6'; ctx.strokeRect(bx, by, 30, 30);
+      ctx.fillStyle = '#1a242f'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(c.name, bx + 38, by + 13);
+      ctx.fillStyle = '#6d7682'; ctx.font = '11px monospace'; ctx.fillText(c.color, bx + 38, by + 28);
+    });
+
+    ctx.fillStyle = '#6d7682'; ctx.font = '13.5px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('官方溯源：https://www.ihchina.cn/project_details/14288.html ｜ 保护单位：靖西市文化馆', 44, 1054);
+    ctx.fillText('注：本图由软件参数化矩阵与浮长约束原型生成，实际织机上机前需结合具体经密与纱支复核。', 44, 1084);
+    out.toBlob(blob => {
+      if (blob) downloadBlob(blob, `壮锦工艺规格卡_${a.W}x${a.H}.png`);
+      showToast('已导出高清《壮锦工艺规格卡》PNG');
+    }, 'image/png');
+  }
+
+  async function saveToCreatorWorkspace() {
+    const a = state.lastAnalysis;
+    const title = `壮锦提花方案 · ${unitCols()}×${unitRows()} (${a.W}×${a.H})`;
+    const content = [
+      `【可计算非遗工坊 · 壮锦提花规格】`,
+      `- 母题尺寸：${unitCols()}×${unitRows()} ｜ 平铺规则：${state.symmetry} ｜ 画幅：${a.W}×${a.H}（经×纬）`,
+      `- 经底与彩纬：${state.palette.warpName}(${state.palette.warp}) + ${state.palette.wefts.map(w => w.color).join(' / ')}`,
+      `- 浮长规则矩阵校验（模拟）：最大浮长 ${a.maxWeftFloat}（上限 ${state.floatLimit}）· 超标段 ${a.violationRuns} · 交织率 ${a.interlacePct}% · 规则合规分 ${a.score}/100`,
+      `- 官方非遗溯源：壮族织锦技艺（国家级 2006 第一批 · 编号 Ⅷ-20 · 广西靖西）`,
+      `- 资料来源：https://www.ihchina.cn/project_details/14288.html`
+    ].join('\n');
+
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      try {
+        const r = await fetch('/api/memory/items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            persona: 'creator',
+            type: 'draft',
+            title,
+            content,
+            source_verified: a.violationRuns === 0,
+            sources: ['https://www.ihchina.cn/project_details/14288.html'],
+            tags: ['智造工坊', '壮锦提花', a.violationRuns === 0 ? '浮长规则达标' : '待固结修复']
+          })
+        });
+        if (r.ok) {
+          showToast('已保存到「创作者与宣传助理」工作空间');
+          try { window.parent && window.parent.postMessage({ type: 'guiyi_workspace_updated' }, '*'); } catch (e) {}
+          return;
+        }
+      } catch (e) {}
+    }
+    showToast('当前为离线预览模式；连接本地后端后可同步存入工作空间');
+  }
+
+  let toastTimer = null;
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // === 11. Event Wiring ===
+  document.getElementById('btnCompile').addEventListener('click', () => compilePrompt(document.getElementById('semanticInput').value));
+  /* 功能体验卡直达：?demo=compile 自动跑一遍语义编译+浮长校验 */
+  if(new URLSearchParams(location.search).get('demo')==='compile'){
+    setTimeout(()=>compilePrompt(document.getElementById('semanticInput').value),300);
+  }
+  document.getElementById('semanticInput').addEventListener('keydown', e => { if (e.key === 'Enter') compilePrompt(e.target.value); });
+  document.getElementById('presetChips').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-prompt]');
+    if (!btn) return;
+    document.querySelectorAll('#presetChips .chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('semanticInput').value = btn.dataset.prompt;
+    compilePrompt(btn.dataset.prompt);
+  });
+
+  // Resolution switcher (16 / 24 / 32 / 48) with live resampling
+  document.getElementById('sizePills').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-size]');
+    if (!btn) return;
+    const ns = parseInt(btn.dataset.size, 10);
+    if (ns === state.unitSize) return;
+    pushUndo();
+    const d = dimsFor(ns, state.aspect);
+    state.unit = resampleRect(state.unit, d.rows, d.cols);
+    state.unitSize = ns; state.view=null; state.selection=null;
+    if (ns >= 32 && state.repeats > 2) state.repeats = 2;
+    state.repairedFull = null;
+    syncControlsFromState();
+    renderAll();
+    showToast(`母题画布已切换至 ${d.cols}×${d.rows}`);
+  });
+  document.getElementById('aspectSel').addEventListener('change', e => {
+    pushUndo();
+    state.aspect = e.target.value;
+    const d = dimsFor(state.unitSize, state.aspect);
+    state.unit = resampleRect(state.unit, d.rows, d.cols);
+    state.view=null; state.selection=null; state.repairedFull=null;
+    if(state.aspect!=='square' && state.symmetry==='p4m'){state.symmetry='pmm';}
+    syncControlsFromState(); renderAll();
+    showToast(`画幅已切换为 ${d.cols}×${d.rows}${state.aspect!=='square'?'（非正方形平铺自动用 pmm 双向镜像）':''}`);
+  });
+
+  // Free color bar: select / edit any color / delete / add custom color
+  document.getElementById('colorBar').addEventListener('click', e => {
+    const addBtn = e.target.closest('#btnAddColor');
+    if (addBtn) {
+      const defaults = ['#9b59b6', '#e67e22', '#1abc9c', '#e84393', '#3498db', '#f1c40f', '#95a5a6', '#d35400'];
+      const nextColor = defaults[state.palette.wefts.length % defaults.length];
+      state.palette.wefts.push({ color: nextColor, name: `自定义色${state.palette.wefts.length + 1}` });
+      state.activeColor = state.palette.wefts.length;
+      state.paletteKey = 'custom';
+      document.getElementById('yarnCountSel').value = String(state.palette.wefts.length + 1);
+      renderColorBar();
+      renderPaletteList();
+      showToast('已添加自定义色纬，点击色块旁取色器可任意调色');
+      return;
+    }
+    const delBtn = e.target.closest('button[data-del]');
+    if (delBtn) {
+      const idx = parseInt(delBtn.dataset.del, 10);
+      if (state.palette.wefts.length <= 1) return;
+      state.palette.wefts.splice(idx - 1, 1);
+      for (let r = 0; r < unitRows(); r++) {
+        for (let c = 0; c < unitCols(); c++) {
+          if (state.unit[r][c] === idx) state.unit[r][c] = 0;
+          else if (state.unit[r][c] > idx) state.unit[r][c]--;
+        }
+      }
+      if (state.activeColor > state.palette.wefts.length) state.activeColor = state.palette.wefts.length;
+      state.repairedFull = null;
+      document.getElementById('yarnCountSel').value = String(state.palette.wefts.length + 1);
+      renderColorBar();
+      renderAll();
+      return;
+    }
+    const sw = e.target.closest('button[data-cid]');
+    if (sw) {
+      state.activeColor = parseInt(sw.dataset.cid, 10);
+      renderColorBar();
+    }
+  });
+  document.getElementById('colorBar').addEventListener('input', e => {
+    const pk = e.target.closest('input[data-pick]');
+    if (!pk) return;
+    const cid = parseInt(pk.dataset.pick, 10);
+    if (cid === 0) state.palette.warp = pk.value;
+    else if (state.palette.wefts[cid - 1]) state.palette.wefts[cid - 1].color = pk.value;
+    state.paletteKey = 'custom';
+    const sw = pk.parentElement.querySelector('.swatch');
+    if (sw) sw.style.background = pk.value;
+    renderPaletteList();
+    renderAll();
+  });
+
+  // Tools: 像素工具箱（画笔/橡皮/直线/矩形/油漆桶/同色替换/框选）
+  function setTool(tool) {
+    state.drawTool = tool;
+    document.querySelectorAll('[data-tool]').forEach(b =>
+      b.classList.toggle('active-tool', b.dataset.tool === tool));
+    if (tool === 'select') showToast('拖拽框选要编辑的区域');
+    if (tool === 'replace') showToast('点一种颜色，整幅同色格换成当前色纱');
+  }
+  document.querySelectorAll('[data-tool]').forEach(b =>
+    b.addEventListener('click', () => setTool(b.dataset.tool)));
+  document.getElementById('brushSizeSel').addEventListener('change', e => { state.brushSize = parseInt(e.target.value, 10); });
+
+  document.getElementById('btnZoomIn').addEventListener('click',()=>{const s=state.selection;if(!s){showToast('先框选区域再放大');return;}const rows=Math.min(unitRows(),s.r1-s.r0+1),cols=Math.min(unitCols(),s.c1-s.c0+1);state.view={r0:Math.min(s.r0,unitRows()-rows),c0:Math.min(s.c0,unitCols()-cols),rows,cols};renderMotifEditor();showToast('已放大选区，可在放大视图里精细绘制');});
+  document.getElementById('btnZoomOut').addEventListener('click',()=>{state.view=null;renderMotifEditor();showToast('已回到全图');});
+  function scaleSelection(factor){const s=state.selection;if(!s){showToast('先框选区域');return;}pushUndo();const h=s.r1-s.r0+1,w=s.c1-s.c0+1;const src=[];for(let r=0;r<h;r++){src.push(state.unit[s.r0+r].slice(s.c0,s.c1+1));}
+    for(let r=s.r0;r<=s.r1;r++)for(let c=s.c0;c<=s.c1;c++)state.unit[r][c]=0;
+    const nh=Math.max(1,Math.round(h*factor)),nw=Math.max(1,Math.round(w*factor));
+    for(let r=0;r<nh;r++)for(let c=0;c<nw;c++){const rr=s.r0+r,cc=s.c0+c;if(rr<unitRows()&&cc<unitCols())state.unit[rr][cc]=src[Math.min(h-1,Math.floor(r/factor))][Math.min(w-1,Math.floor(c/factor))];}
+    state.selection={r0:s.r0,c0:s.c0,r1:Math.min(unitRows()-1,s.r0+nh-1),c1:Math.min(unitCols()-1,s.c0+nw-1)};state.repairedFull=null;renderAll();}
+  document.getElementById('btnSelScaleUp').addEventListener('click',()=>scaleSelection(2));
+  document.getElementById('btnSelClear').addEventListener('click',()=>{state.selection=null;renderMotifEditor();});
+  document.getElementById('btnSelScaleDown').addEventListener('click',()=>scaleSelection(0.5));
+  document.getElementById('mirrorModeSel').addEventListener('change', e => { state.mirrorMode = e.target.value; renderMotifEditor(); });
+  document.getElementById('yarnCountSel').addEventListener('change', e => {
+    const total = Math.max(2, Math.min(8, parseInt(e.target.value, 10) || 5));
+    const wantWefts = total - 1;
+    const defaults = ['#9b59b6', '#e67e22', '#1abc9c', '#e84393', '#3498db', '#f1c40f', '#95a5a6'];
+    if (state.palette.wefts.length > wantWefts) {
+      pushUndo();
+      state.palette.wefts = state.palette.wefts.slice(0, wantWefts);
+      for (let r = 0; r < unitRows(); r++)
+        for (let c = 0; c < unitCols(); c++)
+          if (state.unit[r][c] > wantWefts) state.unit[r][c] = 0;
+      showToast(`色纱板已收至 ${total} 色，超出颜色的格已回经底（可撤销）`);
+    } else {
+      while (state.palette.wefts.length < wantWefts)
+        state.palette.wefts.push({ color: defaults[state.palette.wefts.length % defaults.length],
+          name: `自定义色${state.palette.wefts.length + 1}` });
+      showToast(`色纱板已扩至 ${total} 色，点色块旁取色器任意调色`);
+    }
+    if (state.activeColor > wantWefts) state.activeColor = wantWefts;
+    state.paletteKey = 'custom'; state.repairedFull = null;
+    syncControlsFromState(); renderAll();
+  });
+  document.getElementById('btnUndoDraw').addEventListener('click', undoDraw);
+  document.getElementById('btnRedoDraw').addEventListener('click', redoDraw);
+  window.addEventListener('keydown', e => { if(e.key==='Escape'){state.selection=null;renderMotifEditor();}
+    if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) redoDraw(); else undoDraw();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault(); redoDraw();
+    }
+  });
+
+  document.getElementById('motifChips').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-motif]');
+    if (!btn) return;
+    pushUndo();
+    state.motifKey = btn.dataset.motif;
+    {const d=dimsFor(state.unitSize,state.aspect);state.unit=resampleRect(buildMotif(state.motifKey, state.unitSize),d.rows,d.cols);}
+    state.repairedFull = null;
+    syncControlsFromState();
+    renderAll();
+  });
+  document.getElementById('paletteList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-pal]');
+    if (!btn) return;
+    state.paletteKey = btn.dataset.pal;
+    state.palette = clonePalette(state.paletteKey);
+    if (state.activeColor > state.palette.wefts.length) state.activeColor = 1;
+    syncControlsFromState();
+    renderAll();
+  });
+  document.getElementById('btnClearMotif').addEventListener('click', () => {
+    pushUndo();
+    state.unit = makeGrid(unitRows(), unitCols());
+    state.repairedFull = null;
+    renderAll();
+    showToast(`已清空 ${unitCols()}×${unitRows()} 母题画布`);
+  });
+  document.getElementById('btnRandomMotif').addEventListener('click', () => {
+    pushUndo();
+    const g = makeGrid(unitRows(), unitCols());
+    const halfR = Math.ceil(unitRows() / 2), halfC = Math.ceil(unitCols() / 2);
+    const nCol = state.palette.wefts.length;
+    for (let r = 0; r < halfR; r++) {
+      for (let c = 0; c < halfC; c++) {
+        if (Math.random() < 0.42) setSym4(g, r, c, 1 + Math.floor(Math.random() * nCol));
+      }
+    }
+    state.motifKey = 'custom';
+    state.unit = g;
+    state.repairedFull = null;
+    syncControlsFromState();
+    renderAll();
+    showToast('已随机生成对称壮锦母题');
+  });
+  document.getElementById('symmetrySel').addEventListener('change', e => {
+    state.symmetry = e.target.value;
+    state.repairedFull = null;
+    syncControlsFromState();
+    renderAll();
+  });
+  document.getElementById('repeatRange').addEventListener('input', e => {
+    state.repeats = parseInt(e.target.value, 10);
+    state.repairedFull = null;
+    syncControlsFromState();
+    renderAll();
+  });
+  document.getElementById('densityRange').addEventListener('input', e=>{state.densityRatio=parseFloat(e.target.value);document.getElementById('densityVal').textContent=state.densityRatio.toFixed(1);renderAll();});
+  document.getElementById('floatLimitRange').addEventListener('input', e => {
+    state.floatLimit = parseInt(e.target.value, 10);
+    state.repairedFull = null;
+    syncControlsFromState();
+    renderAll();
+  });
+  document.getElementById('viewTabs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-view]');
+    if (!btn) return;
+    state.viewMode = btn.dataset.view;
+    document.querySelectorAll('#viewTabs .seg-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderLoomViewport();
+  });
+  document.getElementById('showGridCheck').addEventListener('change', e => {
+    state.showGrid = e.target.checked;
+    renderLoomViewport();
+  });
+  document.getElementById('btnAutoBind').addEventListener('click', () => {
+    const raw = tileMatrix(state.unit, state.symmetry, state.repeats);
+    const { matrix, inserted } = autoBindMatrix(raw, state.floatLimit);
+    state.repairedFull = matrix;
+    renderLoomViewport();
+    if (inserted > 0) showToast(`已自动插入 ${inserted} 个斜纹固结组织点，浮长全部达标`);
+    else showToast('当前矩阵浮长已全部满足规则上限，无需修复');
+  });
+  document.getElementById('btnUndoBind').addEventListener('click', () => {
+    state.repairedFull = null;
+    renderLoomViewport();
+    showToast('已撤销自动固结修复');
+  });
+
+
+  document.getElementById('btnImportImg').addEventListener('click',()=>document.getElementById('importImgFile').click());
+  document.getElementById('importImgFile').addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f)return;
+    const img=new Image(); img.onload=()=>{
+      const R=unitRows(),C=unitCols(), cv=document.createElement('canvas'); cv.width=C; cv.height=R;
+      const cx=cv.getContext('2d'); cx.drawImage(img,0,0,C,R);
+      const d=cx.getImageData(0,0,C,R).data;
+      const pal=[state.palette.warp,...state.palette.wefts.map(w=>w.color)].map(hexToRgb);
+      const g=makeGrid(R,C);
+      for(let r=0;r<R;r++)for(let c=0;c<C;c++){const i=(r*C+c)*4;let best=0,bd=1e18;
+        pal.forEach((pc,pi)=>{const dd=(d[i]-pc[0])**2+(d[i+1]-pc[1])**2+(d[i+2]-pc[2])**2;if(dd<bd){bd=dd;best=pi;}});
+        g[r][c]=best;}
+      // 去孤立噪点：与四邻全不同则改邻居众数
+      for(let r=1;r<R-1;r++)for(let c=1;c<C-1;c++){const v=g[r][c];const nb=[g[r-1][c],g[r+1][c],g[r][c-1],g[r][c+1]];
+        if(nb.every(x=>x!==v))g[r][c]=nb[0];}
+      pushUndo(); state.unit=g; state.motifKey='custom'; state.repairedFull=null; renderAll();
+      showToast(`已导入并按当前 ${state.palette.wefts.length + 1} 色色纱板分色（锁色吸附+去孤立噪点）`);URL.revokeObjectURL(img.src);e.target.value='';state.view=null;state.selection=null;
+    }; img.src=URL.createObjectURL(f);
+  });
+  document.getElementById('btnExportSvg').addEventListener('click', exportSvg);
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnExportBmp').addEventListener('click', async () => {
+    try {
+      const resp = await fetch('/api/craft/export-bmp', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({matrix: getActiveMatrix()})});
+      if (!resp.ok) throw new Error('后端导出失败');
+      downloadBlob(await resp.blob(), '壮锦纹板.bmp');
+      showToast('已导出 BMP 提花纹板（提花机/CAD可读）');
+    } catch (e) { showToast('BMP 导出需后端运行：' + e.message); }
+  });
+  document.getElementById('btnExportWif').addEventListener('click', async () => {
+    try {
+      const resp = await fetch('/api/craft/export-wif', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({matrix: getActiveMatrix()})});
+      if (!resp.ok) throw new Error('后端导出失败');
+      downloadBlob(await resp.blob(), 'zhuangjin_draft.wif');
+      showToast('已导出 WIF 穿综草案（未上机验证）');
+    } catch (e) { showToast('WIF 导出需后端运行：' + e.message); }
+  });
+  document.getElementById('btnExportDst').addEventListener('click', exportDst);
+  document.getElementById('floatModeDaily').addEventListener('click', () => setFloatLimit(7));
+  document.getElementById('floatModeDecor').addEventListener('click', () => setFloatLimit(11));
+  document.getElementById('btnExportPng').addEventListener('click', exportSpecPng);
+  document.getElementById('btnSaveWorkspace').addEventListener('click', saveToCreatorWorkspace);
+
+  window.GuiyiCraftModule={id:'2d',edit:'语义编译+像素工具箱',exportFormats:['BMP','DST','WIF','SVG'],
+    validate:function(){const a=state.lastAnalysis||analyzeMatrix(getActiveMatrix(),state.floatLimit);
+      return{ok:a.violationRuns===0&&a.colored>0,items:[
+        {name:'浮长校验',pass:a.violationRuns===0,detail:'最大浮长 '+a.maxWeftFloat+'（上限 '+state.floatLimit+'），超标段 '+a.violationRuns+'，合规分 '+a.score},
+        {name:'母题尺寸',pass:true,detail:unitCols()+'×'+unitRows()+'，平铺 '+state.symmetry+'，全幅 '+a.W+'×'+a.H},
+        {name:'色纱',pass:true,detail:(state.palette.wefts.length+1)+' 色（含经底）'}]};},
+    exportFile:function(fmt){if(fmt==='SVG')exportSvg();else if(fmt==='DST')exportDst();
+      else document.getElementById(fmt==='WIF'?'btnExportWif':'btnExportBmp').click();},
+    getState:function(){return{unitSize:state.unitSize,aspect:state.aspect,unit:state.unit,motifKey:state.motifKey,
+      palette:state.palette,paletteKey:state.paletteKey,symmetry:state.symmetry,repeats:state.repeats,
+      floatLimit:state.floatLimit,mirrorMode:state.mirrorMode,activeColor:state.activeColor};},
+    setState:function(s){if(!s||!Array.isArray(s.unit)||!s.unit.length)return;
+      state.unitSize=s.unitSize||Math.max(s.unit.length,s.unit[0].length);state.aspect=s.aspect||'square';
+      state.unit=s.unit;state.motifKey=s.motifKey||'custom';
+      if(s.palette)state.palette=s.palette;state.paletteKey=s.paletteKey||'custom';
+      if(s.symmetry)state.symmetry=s.symmetry;if(s.repeats)state.repeats=s.repeats;
+      if(s.floatLimit)state.floatLimit=s.floatLimit;if(s.mirrorMode)state.mirrorMode=s.mirrorMode;
+      if(s.activeColor)state.activeColor=s.activeColor;
+      state.view=null;state.selection=null;state.repairedFull=null;
+      syncControlsFromState();renderAll();}};
+  // Init
+  autoBindIfNeeded();
+  syncControlsFromState();
+  renderAll();
+  loadMotifs();
+})();
+</script>
+<script src="craft-common.js"></script></body>
+</html>
