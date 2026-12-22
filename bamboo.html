@@ -7,7 +7,7 @@ button{padding:7px 12px;border:1px solid #d8cfc0;border-radius:7px;background:#F
 button.primary{background:var(--c-cinnabar,#B8352F);color:#fff;border-color:transparent}
 canvas{background:#FFFDF8;border:1px solid #d8cfc0;border-radius:8px;max-width:100%}
 .note{font-size:13px;padding:10px 12px;border-left:3px solid var(--c-indigo,#1E3A4C);background:#FFFDF8;border-radius:6px;margin:10px 0;line-height:1.7}
-.warn{border-left-color:var(--c-cinnabar,#B8352F)}label{font-size:13px}</style></head><body><div class="wrap">
+.warn{border-left-color:var(--c-cinnabar,#B8352F)}label{font-size:13px}@media(max-width:480px){.wrap{padding:10px}h1{font-size:20px}.bar{gap:6px}button,select{padding:7px 9px;font-size:13px;max-width:100%}label{flex:1 1 140px;min-width:0}input[type=range]{width:100%;max-width:100%}canvas{width:100%;height:auto}.note{padding:9px 10px}}@media(max-width:360px){.wrap{padding:8px}label{flex-basis:118px}button,select{padding:6px 8px}}</style></head><body><div class="wrap">
 <h1>竹编花竹帽工坊</h1><div class="sub">毛南族花竹帽 · 锥面展开图 · 经纬篾条排布（锥面近似，真实曲面与压挑顺序未复刻）</div>
 <div class="bar">
 <label>帽檐半径 <input type="range" id="rBrim" min="120" max="220" value="170"> <b id="rBrimV">170</b> mm</label>
@@ -59,7 +59,7 @@ function draw(){const p=params(),g=geometry(p);ctx.clearRect(0,0,760,560);
  ctx.fillText('展开扇环：外半径 '+g.rOut.toFixed(0)+'mm · 内半径 '+g.rIn.toFixed(0)+'mm · 扇角 '+(g.angle*180/Math.PI).toFixed(0)+'°（图为缩放预览，导出为毫米原尺寸）',30,28);
  const v=validate(),el=document.getElementById('check');el.className='note'+(v.ok?'':' warn');
  el.innerHTML='展开/篾距校验：'+v.items.map(i=>(i.pass?'✓ ':'⚠ ')+i.name+' '+i.detail).join(' · ');}
-function exportSvg(){const p=params(),g=geometry(p);
+function exportSvg(){if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('SVG'))return;const p=params(),g=geometry(p);
  const W=Math.ceil(2*g.rOut*Math.sin(Math.min(g.angle,Math.PI)/2))+20,H=Math.ceil(g.rOut)+20,cx=W/2,cy=H-10;
  const a0=-Math.PI/2-g.angle/2,pt=(r,a)=>(cx+Math.cos(a)*r).toFixed(1)+' '+(cy+Math.sin(a)*r).toFixed(1);
  let s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'">'
@@ -76,5 +76,11 @@ ids.forEach(id=>{document.getElementById(id).oninput=e=>{document.getElementById
 document.getElementById('exportSvg').onclick=exportSvg;draw();
 window.GuiyiCraftModule={id:'bamboo',edit:'帽型/篾条数参数',validate:validate,exportFormats:['SVG'],exportFile:exportSvg,
  getState:function(){return{params:params()};},
- setState:function(s){if(!s||!s.params)return;ids.forEach(function(id){if(s.params[id]!=null){document.getElementById(id).value=s.params[id];document.getElementById(id+'V').textContent=s.params[id];}});draw();}};
+ setState:function(s){if(!s||!s.params||!ids.every(id=>isFinite(s.params[id])))return false;
+  var p=Object.assign({},s.params);
+  if(ids.some(id=>p[id]<=0))return false; /* 负参数拒绝，不假报恢复成功 */
+  var R={rBrim:[120,220],rTop:[40,110],hHat:[40,140],nWarp:[24,96],nWeft:[6,28],stripW:[2,8]};
+  ids.forEach(function(id){p[id]=Math.min(R[id][1],Math.max(R[id][0],p[id]));});
+  if(p.rTop>=p.rBrim)p.rTop=Math.max(40,p.rBrim-10); /* 帽顶须小于帽檐，否则展开几何无意义 */
+  ids.forEach(function(id){document.getElementById(id).value=p[id];document.getElementById(id+'V').textContent=p[id];});draw();return true;}};
 </script><script src="craft-common.js"></script></body></html>

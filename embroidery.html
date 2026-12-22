@@ -8,8 +8,8 @@ button.on{background:var(--c-indigo,#1E3A4C);color:#fff}button.primary{backgroun
 canvas{background:#FFFDF8;border:1px solid #d8cfc0;border-radius:8px;touch-action:none;max-width:100%}
 .note{font-size:13px;padding:10px 12px;border-left:3px solid var(--c-indigo,#1E3A4C);background:#FFFDF8;border-radius:6px;margin:10px 0}
 .warn{border-left-color:var(--c-cinnabar,#B8352F)}.sw{width:26px;height:26px;border-radius:6px;border:2px solid transparent;padding:0}
-.sw.on{border-color:#232A2E}</style></head><body><div class="wrap">
-<h1>刺绣工坊</h1><div class="sub">纹样转针迹 · 复用壮锦工坊 DST 绣花导出引擎 · 针迹预览与针数估算</div>
+.sw.on{border-color:#232A2E}@media(max-width:480px){.wrap{padding:10px}h1{font-size:20px}.bar{gap:6px}button,select{padding:7px 9px;font-size:13px;max-width:100%}label{flex:1 1 140px;min-width:0}input[type=range]{width:100%;max-width:100%}canvas{width:100%;height:auto}.note{padding:9px 10px}}@media(max-width:360px){.wrap{padding:8px}label{flex-basis:118px}button,select{padding:6px 8px}}</style></head><body><div class="wrap">
+<h1>刺绣工坊</h1><div class="sub">纹样转针迹 · DST 绣花文件导出 · 针迹预览与针数估算（针迹为填充估算，未上机验证）</div>
 <div class="bar"><span>纹样</span>
 <button data-preset="flower" class="preset on">八角花</button><button data-preset="frog" class="preset">蛙纹</button><button data-preset="blank" class="preset">空白自绘</button>
 <span>绣线</span><span id="palette"></span>
@@ -19,11 +19,11 @@ canvas{background:#FFFDF8;border:1px solid #d8cfc0;border-radius:8px;touch-actio
 <button id="exportDst" class="primary">导出 DST 绣花文件</button></div>
 <canvas id="cv" width="576" height="576"></canvas>
 <div class="note" id="stats">针迹估算：—</div>
-<div class="note">说明：每格约 2mm，DST 为绣花机通用格式（非织机纹板）。导出走后端 /api/craft/export-dst，与壮锦工坊同一引擎；后端未启动时无法导出。蜡染、银饰、榫卯、竹编工坊已在智造空间上线。</div>
+<div class="note">说明：每格约 2mm，DST 为绣花机通用格式（非织机纹板）。导出需连接后端服务（与壮锦工坊同一绣花引擎），未连接时无法导出。针迹为往返填充估算，未经绣花机上机验证，上机前先小样试绣。蜡染、银饰、榫卯、竹编工坊已在智造空间上线。</div>
 </div><script>
 const N=24,S=24,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const COLORS=['#B8352F','#1E3A4C','#A8843C','#2E7D5B','#7A4E8C'];
-let cur=1,grid=Array.from({length:N},()=>Array(N).fill(0)),hist=[],symMode='quad',stitchType='satin';
+let cur=1,curPreset='flower',grid=Array.from({length:N},()=>Array(N).fill(0)),hist=[],symMode='quad',stitchType='satin';
 const STITCH={satin:{name:'缎面针',perCell:6},running:{name:'平针',perCell:2},cross:{name:'十字针',perCell:4}};
 const pal=document.getElementById('palette');
 COLORS.forEach((col,i)=>{const b=document.createElement('button');b.className='sw'+(i===0?' on':'');
@@ -46,8 +46,7 @@ function validate(){let cells=0,segs=0,maxSeg=0;const used=new Set();
   while(c<N&&grid[r][c]===v){cells++;used.add(v);c++;len++;}maxSeg=Math.max(maxSeg,len);}}
  const per=STITCH[stitchType].perCell;
  const items=[
-  {name:'绣面',pass:cells>0,detail:cells+' 格 · '+segs+' 个色段 · '+used.size+' 色绣线'},
-  {name:'针法',pass:true,detail:STITCH[stitchType].name+'，约 '+(cells*per)+' 针（估算，以 DST 实际针数为准）'},
+  {name:'绣面',pass:cells>0,detail:cells+' 格 · '+segs+' 个色段 · '+used.size+' 色绣线 · '+STITCH[stitchType].name+'约 '+(cells*per)+' 针（估算，以 DST 实际针数为准）'},
   {name:'最长同色段',pass:maxSeg<=16,detail:maxSeg+' 格'+(maxSeg>16?'（过长易勾线，建议分段）':'')}];
  return{ok:items.every(i=>i.pass),items,cells:cells,segments:segs,estStitches:cells*per};}
 function stats(){let cells=0,segs=0;const used=new Set();
@@ -73,27 +72,31 @@ function preset(name){hist.push(JSON.stringify(grid));grid=Array.from({length:N}
    if(Math.hypot(dx,dy)<3)grid[r][c]=4;else if(Math.abs(Math.hypot(dx,dy)-7)<1.2)grid[r][c]=1;
    else if(Math.abs(dx)<1&&Math.abs(dy)>4&&Math.abs(dy)<10)grid[r][c]=2;}}
  draw();}
-document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{curPreset=b.dataset.preset;
  document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('on',x===b));preset(b.dataset.preset);});
 document.getElementById('erase').onclick=()=>{cur=0;document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));};
 document.getElementById('clear').onclick=()=>preset('blank');
 document.getElementById('undo').onclick=()=>{if(hist.length){grid=JSON.parse(hist.pop());draw();}};
 document.getElementById('exportDst').onclick=async()=>{
+ if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('DST'))return;
  try{const res=await fetch('/api/craft/export-dst',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({matrix:grid,palette:COLORS})});
   if(!res.ok)throw new Error('HTTP '+res.status);
   const blob=await res.blob();const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='guangxi-embroidery.dst';a.click();
   document.getElementById('stats').textContent='DST 已导出，实际针数 '+(res.headers.get('X-Stitch-Count')||'见文件')+'。';
- }catch(err){document.getElementById('stats').textContent='DST 导出失败：后端未启动或未连接（'+err.message+'）。请用启动器打开后端后再导出。';}};
+ }catch(err){document.getElementById('stats').textContent='DST 导出失败：未连接后端服务（'+err.message+'）。请从后端启动页打开后再导出。';}};
 document.getElementById('symMode').onchange=e=>{symMode=e.target.value;};
 document.getElementById('stitchType').onchange=e=>{stitchType=e.target.value;draw();};
 preset('flower');hist=[];
 window.GuiyiCraftModule={id:'embroidery',edit:'纹样自绘落针',validate:validate,exportFormats:['DST'],
  exportFile:function(){document.getElementById('exportDst').click();},
- getState:function(){return{grid:grid,symMode:symMode,stitchType:stitchType,cur:cur};},
- setState:function(s){if(!s)return;if(Array.isArray(s.grid)&&s.grid.length===N)grid=s.grid;
+ getState:function(){return{grid:grid,symMode:symMode,stitchType:stitchType,cur:cur,preset:curPreset};},
+ setState:function(s){if(!s||!Array.isArray(s.grid)||s.grid.length!==N||!s.grid.every(r=>Array.isArray(r)&&r.length===N))return false;
+  grid=s.grid.map(r=>r.map(v=>Math.min(9,Math.max(0,Math.round(+v)||0))));
   if(s.symMode){symMode=s.symMode;document.getElementById('symMode').value=symMode;}
   if(s.stitchType){stitchType=s.stitchType;document.getElementById('stitchType').value=stitchType;}
-  if(s.cur!=null)cur=s.cur;draw();}};
+  if(s.cur!=null){cur=s.cur;document.querySelectorAll('.sw').forEach((x,i)=>x.classList.toggle('on',i===cur-1));}
+  if(s.preset){curPreset=s.preset;document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('on',x.dataset.preset===curPreset));}
+  draw();return true;}};
 </script><script src="craft-common.js"></script></body></html>

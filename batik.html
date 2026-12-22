@@ -7,7 +7,7 @@ button,select{padding:7px 12px;border:1px solid #d8cfc0;border-radius:7px;backgr
 button.on{background:var(--c-indigo,#1E3A4C);color:#fff}button.primary{background:var(--c-cinnabar,#B8352F);color:#fff;border-color:transparent}
 canvas{background:#FFFDF8;border:1px solid #d8cfc0;border-radius:8px;touch-action:none;max-width:100%}
 .note{font-size:13px;padding:10px 12px;border-left:3px solid var(--c-indigo,#1E3A4C);background:#FFFDF8;border-radius:6px;margin:10px 0;line-height:1.7}
-.warn{border-left-color:var(--c-cinnabar,#B8352F)}label{font-size:13px}input[type=range]{vertical-align:middle}</style></head><body><div class="wrap">
+.warn{border-left-color:var(--c-cinnabar,#B8352F)}label{font-size:13px}input[type=range]{vertical-align:middle}@media(max-width:480px){.wrap{padding:10px}h1{font-size:20px}.bar{gap:6px}button,select{padding:7px 9px;font-size:13px;max-width:100%}label{flex:1 1 140px;min-width:0}input[type=range]{width:100%;max-width:100%}canvas{width:100%;height:auto}.note{padding:9px 10px}}@media(max-width:360px){.wrap{padding:8px}label{flex-basis:118px}button,select{padding:6px 8px}}</style></head><body><div class="wrap">
 <h1>蜡染工坊</h1><div class="sub">瑶族/苗族蜡染 · Voronoi 冰裂模拟 · 蜡封留白 · 分色 SVG 导出（冰裂为算法模拟，未真实蜡染打样）</div>
 <div class="bar"><span>工具</span>
 <button id="tSeed" class="on">冰裂种子点（点击添加/拖动）</button><button id="tWax">蜡封留白（涂抹）</button><button id="tErase">擦除留白</button>
@@ -64,7 +64,7 @@ function draw(){ctx.clearRect(0,0,W,H);render(ctx,false);
  const v=validate(),el=document.getElementById('check');
  el.className='note'+(v.ok?'':' warn');
  el.innerHTML='冰裂/留白校验：'+v.items.map(i=>(i.pass?'✓ ':'⚠ ')+i.name+' '+i.detail).join(' · ')+(v.ok?' —— 可导出分色描样':' —— 调整种子/留白后更接近真实蜡染观感');}
-function exportSvg(){
+function exportSvg(){if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('SVG'))return;
  const depth=+document.getElementById('depth').value;let paths='';
  seeds.forEach((s,i)=>{const p=cellPoly(s);if(p.length<3)return;
   paths+='<path d="M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')+' Z" fill="'+shadeOf(i,depth)+'" stroke="#FFFDF8" stroke-width="1.6"/>';});
@@ -73,7 +73,7 @@ function exportSvg(){
  for(let y=8;y<H;y+=16)for(let x=8;x<W;x+=16){if(img[(y*W+x)*4+3]>10)dots+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#FFFDF8"/>';}
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520" viewBox="0 0 720 520"><title>桂遗智传蜡染分色描样（Voronoi冰裂模拟，未真实打样）</title>'+paths+dots+'</svg>';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download='guangxi-batik.svg';a.click();}
-let drag=null,painting=false;
+let drag=null,painting=false,waxVersion=0; /* 留白版本号：异步恢复时若用户已涂抹，不许覆盖 */
 function pos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
 cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e);cv.setPointerCapture(e.pointerId);
  if(tool==='seed'){let bi=-1,bd=400;seeds.forEach((s,i)=>{const d=(s[0]-x)**2+(s[1]-y)**2;if(d<bd){bd=d;bi=i;}});
@@ -82,7 +82,7 @@ cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e);cv.setPointerCapture(e.p
 cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);
  if(drag!==null){seeds[drag]=[x,y];draw();}else if(painting)paint(x,y);});
 cv.addEventListener('pointerup',()=>{drag=null;painting=false;draw();});
-function paint(x,y){const b=+document.getElementById('brush').value;
+function paint(x,y){waxVersion++;const b=+document.getElementById('brush').value;
  wctx.globalCompositeOperation=tool==='erase'?'destination-out':'source-over';
  wctx.fillStyle='rgba(255,253,248,.96)';wctx.beginPath();wctx.arc(x,y,b/2,0,7);wctx.fill();draw();}
 function setTool(t,btn){tool=t;document.querySelectorAll('.bar button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');draw();}
@@ -90,9 +90,9 @@ document.getElementById('tSeed').onclick=e=>setTool('seed',e.target);
 document.getElementById('tWax').onclick=e=>setTool('wax',e.target);
 document.getElementById('tErase').onclick=e=>setTool('erase',e.target);
 document.getElementById('reseed').onclick=()=>reseed(+document.getElementById('nSeed').value);
-document.getElementById('clearWax').onclick=()=>{wctx.clearRect(0,0,W,H);draw();};
+document.getElementById('clearWax').onclick=()=>{waxVersion++;wctx.clearRect(0,0,W,H);draw();};
 document.getElementById('exportSvg').onclick=exportSvg;
-document.getElementById('preset').onclick=()=>{wctx.clearRect(0,0,W,H);wctx.fillStyle='rgba(255,253,248,.96)';
+document.getElementById('preset').onclick=()=>{waxVersion++;wctx.clearRect(0,0,W,H);wctx.fillStyle='rgba(255,253,248,.96)';
  for(let k=0;k<8;k++){const a=k*Math.PI/4;wctx.beginPath();wctx.ellipse(W/2+Math.cos(a)*130,H/2+Math.sin(a)*110,52,26,a,0,7);wctx.fill();}
  wctx.beginPath();wctx.arc(W/2,H/2,46,0,7);wctx.fill();draw();};
 [['nSeed','nSeedV'],['depth','depthV'],['brush','brushV']].forEach(([a,b])=>{
@@ -100,8 +100,24 @@ document.getElementById('preset').onclick=()=>{wctx.clearRect(0,0,W,H);wctx.fill
   if(a==='nSeed')reseed(+e.target.value);else draw();};});
 reseed(48);document.getElementById('preset').click();
 window.GuiyiCraftModule={id:'batik',edit:'冰裂种子点+蜡封留白涂抹',validate:validate,exportFormats:['SVG'],exportFile:exportSvg,
- getState:function(){return{seeds:seeds,tool:tool,nSeed:document.getElementById('nSeed').value,depth:document.getElementById('depth').value,brush:document.getElementById('brush').value,wax:wax.toDataURL()};},
- setState:function(s){if(!s)return;if(Array.isArray(s.seeds)&&s.seeds.length)seeds=s.seeds;
+ getState:function(){return{seeds:seeds,tool:tool,rng:rng,nSeed:document.getElementById('nSeed').value,depth:document.getElementById('depth').value,brush:document.getElementById('brush').value,waxMask:encodeWaxMask()};},
+ setState:function(s){if(!s||!Array.isArray(s.seeds)||!s.seeds.length||!s.seeds.every(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])))return false;
+  seeds=s.seeds;if(s.rng!=null)rng=s.rng;
   ['nSeed','depth','brush'].forEach(function(id){if(s[id]!=null){document.getElementById(id).value=s[id];document.getElementById(id+'V').textContent=s[id];}});
-  if(s.wax){var img=new Image();img.onload=function(){wctx.clearRect(0,0,W,H);wctx.drawImage(img,0,0);draw();};img.src=s.wax;}else draw();}};
+  if(s.tool){tool=s.tool;var tb={seed:'tSeed',wax:'tWax',erase:'tErase'}[tool];
+   document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.id===tb));}
+  if(s.waxMask){decodeWaxMask(s.waxMask);draw();}
+  else if(s.wax){var ver=waxVersion,img=new Image();
+   img.onload=function(){if(ver!==waxVersion)return; /* 用户已涂抹新留白，不覆盖 */
+    wctx.clearRect(0,0,W,H);wctx.drawImage(img,0,0);draw();};img.src=s.wax;draw();}
+  else draw();
+  return true;}};
+/* 留白位图打包：720×520 透明度阈值位图约 47KB，远小于 PNG dataURL，避免草稿超限静默丢失 */
+function encodeWaxMask(){const img=wctx.getImageData(0,0,W,H).data,bytes=new Uint8Array(Math.ceil(W*H/8));
+ for(let i=0;i<W*H;i++)if(img[i*4+3]>10)bytes[i>>3]|=1<<(i&7);
+ let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ return btoa(bin);}
+function decodeWaxMask(b64){try{const bin=atob(b64),out=wctx.createImageData(W,H);
+ for(let i=0;i<W*H;i++){if(bin.charCodeAt(i>>3)>>(i&7)&1){out.data[i*4]=255;out.data[i*4+1]=253;out.data[i*4+2]=248;out.data[i*4+3]=245;}}
+ wctx.clearRect(0,0,W,H);wctx.putImageData(out,0,0);}catch(e){}}
 </script><script src="craft-common.js"></script></body></html>

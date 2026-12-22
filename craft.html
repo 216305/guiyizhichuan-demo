@@ -218,6 +218,20 @@ details.prov-card>summary::-webkit-details-marker{display:none}
   transition:opacity .2s ease,transform .2s ease;box-shadow:0 8px 24px rgba(0,0,0,.22);
 }
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:480px){
+  .topbar{padding:8px 10px}.brand-txt h1{font-size:15px}.top-actions{gap:5px}
+  .workspace{padding:8px}.panel{padding:10px}
+  .ctrl-grid{grid-template-columns:1fr}.palette-list{grid-template-columns:1fr}
+  .prompt-row{flex-wrap:wrap}.prompt-row input{flex:1 1 160px}
+  .stage-box{min-height:280px;padding:8px}.hover-tip{max-width:calc(100% - 24px)}
+  .physics-msg{min-width:0;flex:1 1 100%}.seg-tabs{flex-wrap:wrap}
+  .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #presetChips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+  .workspace{padding:6px}.panel{padding:8px}.btn{padding:6px 8px}
+  .kpi .k-val{font-size:16px}.brand-seal{width:32px;height:32px}
+}
 </style>
 <script src="monitor-receipt.js"></script>
 <script src="run-badge.js"></script>
@@ -237,7 +251,7 @@ details.prov-card>summary::-webkit-details-marker{display:none}
     <div id="scorePill" class="score-pill pass">规则合规 100 分</div>
     <button id="btnExportSvg" class="btn sm" type="button">导出 SVG</button>
     <button id="btnExportCsv" class="btn sm" type="button">导出 CSV</button>
-    <button id="btnExportDst" class="btn sm" type="button">导出 DST 绣花</button>
+    <button id="btnExportDst" class="btn sm" type="button" title="DST 绣花文件未经绣花机上机验证，上机前先小样试绣">导出 DST 绣花（未上机）</button>
     <button id="btnExportBmp" class="btn sm" type="button">导出 BMP 纹板</button>
     <button id="btnExportWif" class="btn sm" type="button" title="穿综草案，未上机验证，不可称可上机提花文件">导出 WIF 草案（未上机）</button>
     <button id="btnSaveWorkspace" class="btn accent sm" type="button">存入创作者空间</button>
@@ -891,9 +905,9 @@ details.prov-card>summary::-webkit-details-marker{display:none}
           if (d.refused) {
             if (alertBox) {
               alertBox.style.display = 'block';
-              alertBox.innerHTML = '<b>防幻觉守卫已拦截</b>：' + (d.notice || '检测到库外/虚构广西非遗实体，已阻止虚构纹样生成。');
+              alertBox.innerHTML = '<b>已拦截</b>：' + (d.notice || '未在官方名录中查到该项目，已阻止按虚构项目生成纹样。');
             }
-            showToast('防幻觉守卫已拦截：未在官方名录中查到该项目'); _done();
+            showToast('已拦截：未在官方名录中查到该项目'); _done();
             return;
           }
           if (d.ok && d.dsl && d.matrix) {
@@ -1371,6 +1385,7 @@ details.prov-card>summary::-webkit-details-marker{display:none}
   }
 
   function exportSvg() {
+    if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('SVG'))return;
     const mat = getActiveMatrix();
     const H = mat.length, W = mat[0].length, cell = 10;
     const rects = [`<rect width="${W * cell}" height="${H * cell}" fill="${state.palette.warp}"/>`];
@@ -1390,6 +1405,7 @@ details.prov-card>summary::-webkit-details-marker{display:none}
   }
 
   function exportCsv() {
+    if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('CSV'))return;
     const mat = getActiveMatrix();
     const a = state.lastAnalysis;
     const header = [
@@ -1403,6 +1419,7 @@ details.prov-card>summary::-webkit-details-marker{display:none}
   }
 
   async function exportDst() {
+    if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('DST'))return;
     const mat = getActiveMatrix();
     try {
       const resp = await fetch('/api/craft/export-dst', {method:'POST', headers:{'Content-Type':'application/json'},
@@ -1410,7 +1427,7 @@ details.prov-card>summary::-webkit-details-marker{display:none}
       if (!resp.ok) throw new Error('后端导出失败');
       const blob = await resp.blob();
       downloadBlob(blob, '壮锦纹样.dst');
-      showToast('已导出 DST 绣花文件（针数 ' + (resp.headers.get('X-Stitch-Count')||'?') + '）');
+      showToast('已导出 DST 绣花文件（针数 ' + (resp.headers.get('X-Stitch-Count')||'?') + '，未上机验证，先小样试绣）');
     } catch (e) { showToast('DST 导出需后端运行：' + e.message); }
   }
   async function loadMotifs() {
@@ -1438,6 +1455,7 @@ details.prov-card>summary::-webkit-details-marker{display:none}
     renderAll();
   }
   function exportSpecPng() {
+    if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('PNG'))return;
     const a = state.lastAnalysis;
     const out = document.createElement('canvas');
     out.width = 960; out.height = 1160;
@@ -1485,6 +1503,24 @@ details.prov-card>summary::-webkit-details-marker{display:none}
       `- 资料来源：https://www.ihchina.cn/project_details/14288.html`
     ].join('\n');
 
+    /* 先写本机创作者空间（离线/后端成功都可见），再尝试同步后端。
+       浮长达标只是工艺校验，不等于来源已核实：source_verified 恒 false。 */
+    let localOk=false;
+    try{
+      const w=JSON.parse(localStorage.getItem('guiyi_ws_creator')||'{}');
+      const items=Array.isArray(w.items)?w.items:[];
+      items.unshift({id:'craft_2d_'+Date.now(),type:'智造作品 · 壮锦纹样工坊',craft_id:'2d',
+        title,text:content,params:window.GuiyiCraftModule.getState(),
+        validate:window.GuiyiCraftModule.validate(),
+        exports:['BMP','DST','WIF','SVG','CSV','PNG'],
+        honesty:'DST / BMP / WIF 均未上机验证（WIF 为穿综草案），上机前先小样试织/试绣',
+        done:false,source_verified:false,created_at:new Date().toISOString(),
+        measurement:{method:'',design_size:'',actual_size:'',error:'',material:'',conclusion:'',date:'',tester:''}});
+      w.items=items;
+      localStorage.setItem('guiyi_ws_creator',JSON.stringify(w));
+      localOk=true;
+      try{window.parent&&window.parent.postMessage({type:'guiyi_workspace_updated',craft_id:'2d'},'*');}catch(e){}
+    }catch(e){}
     if (location.protocol === 'http:' || location.protocol === 'https:') {
       try {
         const r = await fetch('/api/memory/items', {
@@ -1495,19 +1531,19 @@ details.prov-card>summary::-webkit-details-marker{display:none}
             type: 'draft',
             title,
             content,
-            source_verified: a.violationRuns === 0,
+            source_verified: false,
             sources: ['https://www.ihchina.cn/project_details/14288.html'],
             tags: ['智造工坊', '壮锦提花', a.violationRuns === 0 ? '浮长规则达标' : '待固结修复']
           })
         });
         if (r.ok) {
-          showToast('已保存到「创作者与宣传助理」工作空间');
+          showToast(localOk?'已保存到创作者空间（本机+后端同步）':'已保存到后端工作空间');
           try { window.parent && window.parent.postMessage({ type: 'guiyi_workspace_updated' }, '*'); } catch (e) {}
           return;
         }
       } catch (e) {}
     }
-    showToast('当前为离线预览模式；连接本地后端后可同步存入工作空间');
+    showToast(localOk?'已保存到本机创作者空间（后端未连接，未同步）':'保存失败：本机存储空间不足');
   }
 
   let toastTimer = null;
@@ -1781,15 +1817,17 @@ details.prov-card>summary::-webkit-details-marker{display:none}
   document.getElementById('btnExportSvg').addEventListener('click', exportSvg);
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
   document.getElementById('btnExportBmp').addEventListener('click', async () => {
+    if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('BMP'))return;
     try {
       const resp = await fetch('/api/craft/export-bmp', {method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({matrix: getActiveMatrix()})});
       if (!resp.ok) throw new Error('后端导出失败');
       downloadBlob(await resp.blob(), '壮锦纹板.bmp');
-      showToast('已导出 BMP 提花纹板（提花机/CAD可读）');
+      showToast('已导出 BMP 提花纹板（草案，未上机验证）');
     } catch (e) { showToast('BMP 导出需后端运行：' + e.message); }
   });
   document.getElementById('btnExportWif').addEventListener('click', async () => {
+    if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('WIF'))return;
     try {
       const resp = await fetch('/api/craft/export-wif', {method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({matrix: getActiveMatrix()})});
@@ -1804,26 +1842,39 @@ details.prov-card>summary::-webkit-details-marker{display:none}
   document.getElementById('btnExportPng').addEventListener('click', exportSpecPng);
   document.getElementById('btnSaveWorkspace').addEventListener('click', saveToCreatorWorkspace);
 
-  window.GuiyiCraftModule={id:'2d',edit:'语义编译+像素工具箱',exportFormats:['BMP','DST','WIF','SVG'],
+  window.GuiyiCraftModule={id:'2d',edit:'语义编译+像素工具箱',exportFormats:['BMP','DST','WIF','SVG','CSV','PNG'],
     validate:function(){const a=state.lastAnalysis||analyzeMatrix(getActiveMatrix(),state.floatLimit);
       return{ok:a.violationRuns===0&&a.colored>0,items:[
-        {name:'浮长校验',pass:a.violationRuns===0,detail:'最大浮长 '+a.maxWeftFloat+'（上限 '+state.floatLimit+'），超标段 '+a.violationRuns+'，合规分 '+a.score},
-        {name:'母题尺寸',pass:true,detail:unitCols()+'×'+unitRows()+'，平铺 '+state.symmetry+'，全幅 '+a.W+'×'+a.H},
-        {name:'色纱',pass:true,detail:(state.palette.wefts.length+1)+' 色（含经底）'}]};},
+        {name:'浮长校验',pass:a.violationRuns===0,detail:'最大浮长 '+a.maxWeftFloat+'（上限 '+state.floatLimit+'），超标段 '+a.violationRuns+'，合规分 '+a.score+'；母题 '+unitCols()+'×'+unitRows()+'，平铺 '+state.symmetry+'，全幅 '+a.W+'×'+a.H},
+        {name:'纹样内容',pass:a.colored>0,detail:a.colored>0?('已绘 '+a.colored+' 格，'+(state.palette.wefts.length+1)+' 色（含经底）'):'画布为空，先绘制或选母题'}]};},
     exportFile:function(fmt){if(fmt==='SVG')exportSvg();else if(fmt==='DST')exportDst();
+      else if(fmt==='CSV')exportCsv();else if(fmt==='PNG')exportSpecPng();
       else document.getElementById(fmt==='WIF'?'btnExportWif':'btnExportBmp').click();},
     getState:function(){return{unitSize:state.unitSize,aspect:state.aspect,unit:state.unit,motifKey:state.motifKey,
       palette:state.palette,paletteKey:state.paletteKey,symmetry:state.symmetry,repeats:state.repeats,
-      floatLimit:state.floatLimit,mirrorMode:state.mirrorMode,activeColor:state.activeColor};},
-    setState:function(s){if(!s||!Array.isArray(s.unit)||!s.unit.length)return;
+      floatLimit:state.floatLimit,mirrorMode:state.mirrorMode,activeColor:state.activeColor,
+      densityRatio:state.densityRatio,drawTool:state.drawTool,brushSize:state.brushSize,
+      viewMode:state.viewMode,showGrid:state.showGrid,
+      prompt:(document.getElementById('semanticInput')||{}).value||''};},
+    setState:function(s){if(!s||!Array.isArray(s.unit)||!s.unit.length||!s.unit.every(r=>Array.isArray(r)&&r.length))return false;
       state.unitSize=s.unitSize||Math.max(s.unit.length,s.unit[0].length);state.aspect=s.aspect||'square';
       state.unit=s.unit;state.motifKey=s.motifKey||'custom';
       if(s.palette)state.palette=s.palette;state.paletteKey=s.paletteKey||'custom';
       if(s.symmetry)state.symmetry=s.symmetry;if(s.repeats)state.repeats=s.repeats;
       if(s.floatLimit)state.floatLimit=s.floatLimit;if(s.mirrorMode)state.mirrorMode=s.mirrorMode;
       if(s.activeColor)state.activeColor=s.activeColor;
+      if(s.densityRatio){state.densityRatio=s.densityRatio;
+        document.getElementById('densityRange').value=s.densityRatio;
+        document.getElementById('densityVal').textContent=(+s.densityRatio).toFixed(1);}
+      if(s.brushSize){state.brushSize=s.brushSize;document.getElementById('brushSizeSel').value=String(s.brushSize);}
+      if(s.showGrid!=null){state.showGrid=!!s.showGrid;document.getElementById('showGridCheck').checked=state.showGrid;}
+      if(s.prompt!=null)document.getElementById('semanticInput').value=s.prompt;
       state.view=null;state.selection=null;state.repairedFull=null;
-      syncControlsFromState();renderAll();}};
+      syncControlsFromState();
+      if(s.drawTool)setTool(s.drawTool);
+      if(s.viewMode){state.viewMode=s.viewMode;
+        document.querySelectorAll('#viewTabs .seg-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===s.viewMode));}
+      renderAll();return true;}};
   // Init
   autoBindIfNeeded();
   syncControlsFromState();

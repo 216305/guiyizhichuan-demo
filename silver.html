@@ -7,12 +7,12 @@ button{padding:7px 12px;border:1px solid #d8cfc0;border-radius:7px;background:#F
 button.primary{background:var(--c-cinnabar,#B8352F);color:#fff;border-color:transparent}
 canvas{background:#FFFDF8;border:1px solid #d8cfc0;border-radius:8px;max-width:100%}
 .note{font-size:13px;padding:10px 12px;border-left:3px solid var(--c-indigo,#1E3A4C);background:#FFFDF8;border-radius:6px;margin:10px 0;line-height:1.7}
-.warn{border-left-color:var(--c-cinnabar,#B8352F)}label{font-size:13px}</style></head><body><div class="wrap">
+.warn{border-left-color:var(--c-cinnabar,#B8352F)}label{font-size:13px}@media(max-width:480px){.wrap{padding:10px}h1{font-size:20px}.bar{gap:6px}button,select{padding:7px 9px;font-size:13px;max-width:100%}label{flex:1 1 140px;min-width:0}input[type=range]{width:100%;max-width:100%}canvas{width:100%;height:auto}.note{padding:9px 10px}}@media(max-width:360px){.wrap{padding:8px}label{flex-basis:118px}button,select{padding:6px 8px}}</style></head><body><div class="wrap">
 <h1>银饰工坊</h1><div class="sub">苗族/瑶族银饰花丝 · 旋轮曲线参数化 · 毫米级 SVG 描样（原型，未经银匠工艺验证）</div>
 <div class="bar">
 <label>花瓣数 <input type="range" id="petals" min="3" max="24" value="9"> <b id="petalsV">9</b></label>
 <label>内圆比 <input type="range" id="ratio" min="15" max="80" value="42"> <b id="ratioV">42</b>%</label>
-<label>笔尖距 <input type="range" id="pen" min="10" max="95" value="68"> <b id="penV">68</b>%</label>
+<label>笔尖距 <input type="range" id="pen" min="10" max="95" value="75"> <b id="penV">75</b>%</label>
 <label>层数 <input type="range" id="layers" min="1" max="4" value="2"> <b id="layersV">2</b></label>
 <label>银丝线宽 <input type="range" id="wire" min="2" max="15" value="6"> <b id="wireV">0.6</b> mm</label>
 <label>成品直径 <input type="range" id="size" min="30" max="90" value="60"> <b id="sizeV">60</b> mm</label>
@@ -46,8 +46,7 @@ function validate(){
  const gap=minGap-p.wire;
  const items=[
   {name:'银丝线宽',pass:p.wire>=0.4&&p.wire<=1.2,detail:p.wire.toFixed(1)+' mm（花丝常用 0.4–1.2）'},
-  {name:'最小线距',pass:gap>=0.3,detail:'净距约 '+gap.toFixed(2)+' mm（焊接防糊连 ≥0.3）'},
-  {name:'单层银丝长',pass:true,detail:'约 '+(len/10).toFixed(1)+' cm × '+p.layers+' 层'}];
+  {name:'最小线距',pass:gap>=0.3,detail:'净距约 '+gap.toFixed(2)+' mm（焊接防糊连 ≥0.3）；单层银丝约 '+(len/10).toFixed(1)+' cm × '+p.layers+' 层'}];
  return{ok:items.every(i=>i.pass),items,wireLengthMm:len,minGapMm:gap};}
 function draw(){const p=params();ctx.clearRect(0,0,640,640);
  ctx.strokeStyle='#d8cfc0';ctx.beginPath();ctx.arc(320,320,300,0,7);ctx.stroke();
@@ -57,7 +56,7 @@ function draw(){const p=params();ctx.clearRect(0,0,640,640);
   ctx.strokeStyle=l?'#A8843C':'#8a8f98';ctx.lineWidth=Math.max(1,p.wire*pxPerMm);ctx.stroke();}
  const v=validate(),el=document.getElementById('check');el.className='note'+(v.ok?'':' warn');
  el.innerHTML='线宽/线距校验：'+v.items.map(i=>(i.pass?'✓ ':'⚠ ')+i.name+' '+i.detail).join(' · ');}
-function exportSvg(){const p=params(),c=p.size/2;let paths='';
+function exportSvg(){if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('SVG'))return;const p=params(),c=p.size/2;let paths='';
  for(let l=0;l<p.layers;l++){const pts=curve(p,l);
   paths+='<path d="M'+pts.filter((_,i)=>i%4===0).map(q=>((q[0]*c)+c).toFixed(2)+' '+((q[1]*c)+c).toFixed(2)).join(' L')+'" fill="none" stroke="#333" stroke-width="'+p.wire+'"/>';}
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+p.size+'mm" height="'+p.size+'mm" viewBox="0 0 '+p.size+' '+p.size+'"><title>桂遗智传银饰花丝描样 '+p.size+'mm（原型，未银匠验证）</title><circle cx="'+c+'" cy="'+c+'" r="'+c+'" fill="none" stroke="#999" stroke-width="0.2"/>'+paths+'</svg>';
@@ -68,8 +67,12 @@ function exportSvg(){const p=params(),c=p.size/2;let paths='';
 document.getElementById('exportSvg').onclick=exportSvg;draw();
 window.GuiyiCraftModule={id:'silver',edit:'旋轮参数化花丝',validate:validate,exportFormats:['SVG'],exportFile:exportSvg,
  getState:function(){return{params:params()};},
- setState:function(s){if(!s||!s.params)return;var p=s.params;
+ setState:function(s){if(!s||!s.params||!['petals','ratio','pen','layers','wire','size'].every(k=>isFinite(s.params[k])))return false;var p=Object.assign({},s.params);
+  if(['petals','ratio','pen','layers','wire','size'].some(k=>p[k]<=0))return false; /* 负参数拒绝 */
+  var cl=function(v,lo,hi){return Math.min(hi,Math.max(lo,v));};
+  p.petals=Math.round(cl(p.petals,3,24));p.ratio=cl(p.ratio,0.15,0.8);p.pen=cl(p.pen,0.1,0.95);
+  p.layers=Math.round(cl(p.layers,1,4));p.wire=cl(p.wire,0.2,1.5);p.size=cl(p.size,30,90);
   petalsEl.value=p.petals;ratioEl.value=p.ratio*100;penEl.value=p.pen*100;layersEl.value=p.layers;wireEl.value=p.wire*10;sizeEl.value=p.size;
   [['petals','petalsV'],['ratio','ratioV'],['pen','penV'],['layers','layersV'],['size','sizeV']].forEach(function(x){document.getElementById(x[1]).textContent=document.getElementById(x[0]).value;});
-  document.getElementById('wireV').textContent=(+wireEl.value/10).toFixed(1);draw();}};
+  document.getElementById('wireV').textContent=(+wireEl.value/10).toFixed(1);draw();return true;}};
 </script><script src="craft-common.js"></script></body></html>

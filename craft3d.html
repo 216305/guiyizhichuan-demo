@@ -42,6 +42,15 @@ body{font-variant-numeric:tabular-nums}
 .sculta-dl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sculta-dl a{border:1px solid var(--line);border-radius:var(--radius-pill);padding:6px 14px;min-height:36px;display:inline-flex;align-items:center;color:var(--indigo);text-decoration:none;font-size:var(--fs-base)}
 button.primary:disabled{opacity:.55;cursor:wait}
+@media(max-width:480px){
+  .topbar{padding:8px 10px}.wrap{padding:8px;gap:8px}.card{padding:10px}
+  #view{height:320px}#profile{height:300px}
+  button.chip{padding:6px 10px}.sculta-dl a{padding:6px 10px}
+}
+@media(max-width:360px){
+  .wrap{padding:6px}.card{padding:8px}#view{height:280px}#profile{height:260px}
+  .topbar h1{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -55,7 +64,7 @@ button.primary:disabled{opacity:.55;cursor:wait}
     <div class="btnrow" id="presets"></div>
     <h3 style="margin-top:14px" id="profileTitle">2 · 拉坯（拖拽剖面控制点）</h3>
     <canvas id="profile" width="270" height="340"></canvas>
-    <div class="btnrow" style="margin:6px 0"><button class="chip" id="addPt">+ 加节点</button><button class="chip" id="delPt">− 删节点</button><button class="chip" id="expPt">导出剖面</button><button class="chip" id="impPt">导入剖面</button><span class="note" id="ptCount"></span></div><div class="note">双击剖面曲线任意处加节点；选中节点按删除键或点删节点。节点越多塑形越细。</div><div class="note" id="profileNote">拖动圆点改变腹径/口径/高度。壁厚锁定3.5mm，半径与间距有护栏，拉不出无法打印的废坯。</div>
+    <div class="btnrow" style="margin:6px 0"><button class="chip" id="addPt">+ 加节点</button><button class="chip" id="delPt">− 删节点</button><button class="chip" id="expPt">导出剖面</button><button class="chip" id="impPt">导入剖面</button><span class="note" id="ptCount"></span></div><div class="note">双击剖面曲线任意处加节点；选中节点按删除键或点删节点。节点越多塑形越细。</div><div class="note" id="profileNote">拖动圆点改变腹径/口径/高度。壁厚锁定3.5mm，半径与间距有限制，避免拉出无法打印的废坯。</div>
     <label id="wallLabel">壁厚 <span id="wallVal">3.5</span> mm</label>
     <input type="range" id="wall" min="3" max="4" step="0.1" value="3.5">
   </div>
@@ -87,12 +96,12 @@ button.primary:disabled{opacity:.55;cursor:wait}
     <div class="stat" id="stats"></div>
     <div class="warn" id="warn"></div>
     <button class="primary" id="exportBtn" style="margin-top:8px">导出 STL（3D打印）</button><button class="chip" id="exportOBJ" style="width:100%;margin-top:6px">导出 OBJ（3D预览/分享）</button>
-    <div class="note" style="margin-top:6px">二进制STL，单位mm，闭合壁厚水密网格，可直接发创客空间/淘宝3D打印。纹样为真实几何位移烘焙，非贴图。</div>
-    <h3 style="margin-top:14px">6 · 生成可打印模型（Sculta引擎）</h3>
+    <div class="note" style="margin-top:6px">二进制 STL，单位 mm。陶器为闭合壁厚网格；铜鼓立蛙/环耳与鼓体相交，需切片软件并集。未真打印验证，首次打印请先切片预览、小样试打。纹样为几何位移烘焙，非贴图。</div>
+    <h3 style="margin-top:14px">6 · 生成模型文件（未真打印验证）</h3>
     <div class="btnrow"><button class="chip on" id="scultaKindDrum" type="button">广西铜鼓</button><button class="chip" id="scultaKindPot" type="button">坭兴陶罐</button></div>
     <div id="scultaParams"></div>
-    <button class="primary" id="scultaGen" type="button" style="margin-top:8px">生成可打印模型</button>
-    <div class="note" id="scultaStatus" style="margin-top:6px">后端 Sculta 引擎参数化生成，严格水密校验后交付 STL/GLB。需用后端启动页打开（py backend/app.py），离线单文件版无此功能。</div>
+    <button class="primary" id="scultaGen" type="button" style="margin-top:8px">生成模型文件（未真打印）</button>
+    <div class="note" id="scultaStatus" style="margin-top:6px">参数化生成模型文件（STL/GLB，未真打印验证），生成后做网格闭合检查。此功能需连接后端服务；离线打开时请用上方「导出 STL」。</div>
     <img id="scultaPreview" alt="Sculta生成模型四视图预览">
     <div class="stat" id="scultaCheck"></div>
     <div class="sculta-dl" id="scultaDownloads"></div>
@@ -152,7 +161,7 @@ function setKind(kind){
     $('seal').textContent='鼓'; $('pageTitle').textContent='广西铜鼓 3D 工坊';
     $('pageSub').textContent='壮族铜鼓习俗 · 鼓面太阳纹/同心弦纹浮雕 → 立蛙环耳 → 青铜材质 → 导出STL打印';
     $('presetTitle').textContent='1 · 铜鼓原型'; $('profileTitle').textContent='2 · 鼓身塑形（拖拽剖面控制点）';
-    $('profileNote').textContent='拖动圆点改变鼓面、收腰与鼓足比例。半径30–75mm护栏，鼓面浮雕为CPU几何烘焙。';
+    $('profileNote').textContent='拖动圆点改变鼓面、收腰与鼓足比例。半径限制 30–75mm，鼓面浮雕为几何烘焙。';
     $('wallLabel').style.display='none'; $('wall').style.display='none';
     $('patternTitle').textContent='3 · 鼓面纹样浮雕'; $('motifLabel').textContent='太阳纹（固定母题）';
     $('motif').disabled=true; $('modeLabel').textContent='浮雕方式';
@@ -164,7 +173,7 @@ function setKind(kind){
     $('seal').textContent='陶'; $('pageTitle').textContent='坭兴陶 3D 拉坯工坊';
     $('pageSub').textContent='钦州坭兴陶（国家级非遗）· 选器型 → 拉坯塑形 → 壮锦纹样刻绘 → 窑变 → 导出STL打印';
     $('presetTitle').textContent='1 · 选器型'; $('profileTitle').textContent='2 · 拉坯（拖拽剖面控制点）';
-    $('profileNote').textContent='拖动圆点改变腹径/口径/高度。壁厚锁定3.5mm，半径与间距有护栏，拉不出无法打印的废坯。';
+    $('profileNote').textContent='拖动圆点改变腹径/口径/高度。壁厚锁定3.5mm，半径与间距有限制，避免拉出无法打印的废坯。';
     $('wallLabel').style.display='block'; $('wall').style.display='block';
     $('patternTitle').textContent='3 · 纹样刻绘'; $('motifLabel').textContent='壮锦母题'; $('motif').disabled=false;
     $('modeLabel').textContent='刻法'; $('modeYin').textContent='阴刻（凹）'; $('modeYang').textContent='阳刻（凸）'; $('modeNone').textContent='不刻';
@@ -188,12 +197,13 @@ $('depth').oninput=function(){ state.depth=+this.value; $('depthVal').textConten
 $('repeat').oninput=function(){ state.repeat=+this.value; $('repVal').textContent=this.value; rebuild(); };
 $('band').oninput=function(){ state.bandC=+this.value/100; rebuild(); };
 $('wall').oninput=function(){ state.wall=+this.value; $('wallVal').textContent=this.value; rebuild(); };
-$('exportOBJ').onclick=function(){var pos=state.mesh.positions,idx=state.mesh.indices,obj='';
+$('exportOBJ').onclick=function(){if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('OBJ'))return;var pos=state.mesh.positions,idx=state.mesh.indices,obj='';
 for(var i=0;i<pos.length;i+=3)obj+='v '+pos[i].toFixed(2)+' '+pos[i+1].toFixed(2)+' '+pos[i+2].toFixed(2)+'\n';
 for(var j=0;j<idx.length;j+=3)obj+='f '+(idx[j]+1)+' '+(idx[j+1]+1)+' '+(idx[j+2]+1)+'\n';
 var b=new Blob([obj],{type:'model/obj'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=state.preset+'.obj';a.click();};
 $('resetView').onclick=function(){rotY=0.6;rotX=0.25;dist=300;render();};
 $('exportBtn').onclick=function(){
+  if(window.GuiyiCraftCommon&&!GuiyiCraftCommon.guardExport('STL'))return;
   var stl=Craft3D.toSTL(state.mesh, state.preset);
   var blob=new Blob([stl.buffer],{type:'model/stl'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
@@ -319,7 +329,7 @@ function rebuild(){
   $('stats').innerHTML='模型 <b>'+modelName+'</b> · 高 <b>'+state.mesh.height.toFixed(0)+'mm</b><br>'+
     '三角面 <b>'+state.mesh.stats.triangles+'</b> · 浮雕位移顶点 <b>'+state.mesh.stats.displacedVertices+'</b><br>'+
     (state.kind==='drum'?'立蛙 <b>4</b> · 环耳 <b>2</b> · 同心弦纹 <b>'+state.mesh.stats.rings+'圈</b><br>':'')+
-    '水密检查 <b>'+(chk.watertight?'通过（非流形边0）':'未通过 '+chk.nonManifoldEdges)+'</b>';
+    (state.kind==='drum'?'部件闭合 <b>立蛙/环耳与鼓体相交，切片时并集</b>':'网格闭合检查 <b>'+(chk.watertight?'通过':'未通过（'+chk.nonManifoldEdges+' 条边不闭合）')+'</b>');
   $('warn').textContent=state.kind==='drum'?'立蛙/环耳为闭合预制件并与鼓体相交，切片软件会做并集；首次打印建议先切片预览。':
     (warns.length?'悬垂提醒：'+warns.length+'处剖面斜率偏大，打印可能需支撑（最高点y≈'+warns[0].y+'mm）':'');
 }
@@ -374,8 +384,8 @@ function playDrum(zone){try{var C=new(window.AudioContext||window.webkitAudioCon
   el('scultaGen').onclick=function(){
     var btn=el('scultaGen'), status=el('scultaStatus');
     var params={}; CONF[kind].forEach(function(c){ params[c[0]]=vals[c[0]]; });
-    btn.disabled=true; btn.textContent='生成中…（严格水密校验）';
-    status.textContent='正在调用后端 Sculta 引擎，首次运行可能要下载引擎，请稍等。';
+    btn.disabled=true; btn.textContent='生成中…（网格闭合检查）';
+    status.textContent='正在生成模型，首次运行可能较慢，请稍等。';
     el('scultaDownloads').innerHTML=''; el('scultaCheck').innerHTML='';
     fetch('/api/craft/sculta-generate',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({kind:kind,params:params})})
@@ -390,31 +400,55 @@ function playDrum(zone){try{var C=new(window.AudioContext||window.webkitAudioCon
       img.src='data:image/png;base64,'+d.files.preview_png_base64; img.style.display='block';
       var c=d.check;
       el('scultaCheck').innerHTML='模型 <b>'+d.name+'</b> · 尺寸 <b>'+c.size_mm.join('×')+'mm</b><br>'+
-        '水密检查 <b>'+(c.watertight?'通过（非流形边0）':'未通过')+'</b> · 三角面 <b>'+c.faces+'</b>';
+        '网格闭合检查 <b>'+(c.watertight?'通过':'未通过')+'</b> · 三角面 <b>'+c.faces+'</b>';
       var base=kind==='drum'?'tonggu_sculta':'nixingtao_sculta';
       addDownload('下载 STL（3D打印）',d.files.stl_base64,'model/stl',base+'.stl');
       addDownload('下载 GLB（3D预览/分享）',d.files.glb_base64,'model/gltf-binary',base+'.glb');
-      status.textContent='生成完成，严格校验通过。STL 可直接发创客空间/淘宝3D打印。';
+      status.textContent='生成完成，网格闭合检查通过。未真打印验证，首次打印请先切片预览、小样试打。';
     })
     .catch(function(){
-      status.textContent='连不上后端：此功能需用 py backend/app.py 启动后从后端地址打开；离线单文件版请用上方「导出 STL」。';
+      status.textContent='连不上后端服务：此功能需从后端启动页打开；离线时请用上方「导出 STL」。';
     })
-    .finally(function(){ btn.disabled=false; btn.textContent='生成可打印模型'; });
+    .finally(function(){ btn.disabled=false; btn.textContent='生成模型文件（未真打印）'; });
   };
+  window.GuiyiSculta={get:function(){return{kind:kind,vals:JSON.parse(JSON.stringify(vals))};},
+    set:function(s){if(!s)return;if(s.vals)vals=Object.assign({},vals,s.vals);
+      if(s.kind&&s.kind!==kind)setKind(s.kind);else renderParams();}};
   renderParams();
 })();
 </script><script>
 window.GuiyiCraftModule={id:'3d',edit:'拉坯节点+参数化建模',exportFormats:['STL','OBJ'],
- validate:function(){var warn=document.getElementById('warn'),stats=document.getElementById('stats');
-  var items=[{name:'壁厚',pass:state.kind==='drum'||state.wall>=3,detail:state.kind==='drum'?'铜鼓实心浮雕':'壁厚 '+state.wall+'mm（≥3 防打印破壁）'},
-   {name:'器型节点',pass:state.pts.length>=3,detail:state.pts.length+' 个剖面控制点'},
-   {name:'网格',pass:!!state.mesh,detail:state.mesh?'已生成水密网格，可导出 STL':'网格未生成'}];
-  if(warn&&warn.textContent.trim())items.push({name:'页面警告',pass:false,detail:warn.textContent.trim()});
+ validate:function(){
+  /* 铜鼓立蛙/环耳为闭合预制件并与鼓体相交，整网格边检查必然报不闭合，
+     不能拿它判铜鼓恒失败；铜鼓改查鼓身尺寸与部件完整性，相交并集在详情里如实说明。 */
+  var items=[];
+  if(state.kind==='drum'){
+   var R=state.mesh?state.mesh.radius:0,H=state.mesh?state.mesh.drumHeight:0;
+   items.push({name:'鼓身尺寸',pass:R>=30&&R<=75&&H>=40,
+     detail:'鼓面半径 '+R.toFixed(0)+'mm（30–75），鼓高 '+H.toFixed(0)+'mm（≥40）'});
+   items.push({name:'部件完整',pass:!!state.mesh&&state.mesh.stats.frogs===4&&state.mesh.stats.ears===2,
+     detail:state.mesh?('立蛙 '+state.mesh.stats.frogs+' · 环耳 '+state.mesh.stats.ears+'，与鼓体相交，切片软件并集后打印'):'网格未生成'});
+  }else{
+   var chk=state.mesh?Craft3D.checkManifold(state.mesh):null;
+   var warns=Craft3D.overhangWarnings(state.pts);
+   items.push({name:'壁厚',pass:state.wall>=3,detail:'壁厚 '+state.wall+'mm（≥3 防打印破壁）'});
+   items.push({name:'刻深',pass:state.mode==='none'||state.depth<state.wall,
+     detail:state.mode==='none'?'不刻纹样':('刻深 '+state.depth+'mm，须小于壁厚 '+state.wall+'mm 防刻穿')});
+   items.push({name:'网格闭合',pass:!!chk&&chk.watertight,
+     detail:chk?(chk.watertight?'网格闭合，可导出 STL':'有 '+chk.nonManifoldEdges+' 条边不闭合，调整剖面后重试'):'网格未生成'});
+   items.push({name:'悬垂',pass:warns.length===0,
+     detail:warns.length?('有 '+warns.length+' 处剖面斜率偏大，打印可能需支撑（最高点 y≈'+warns[0].y+'mm）'):'无明显悬垂'});
+  }
   return{ok:items.every(function(i){return i.pass;}),items:items};},
  exportFile:function(fmt){document.getElementById(fmt==='OBJ'?'exportOBJ':'exportBtn').click();},
  getState:function(){return{kind:state.kind,preset:state.preset,pts:state.pts,motif:state.motif,mode:state.mode,
-   depth:state.depth,repeat:state.repeat,bandC:state.bandC,wall:state.wall,glaze:state.glaze};},
- setState:function(s){if(!s||!Array.isArray(s.pts))return;
+   depth:state.depth,repeat:state.repeat,bandC:state.bandC,wall:state.wall,glaze:state.glaze,
+   sculta:window.GuiyiSculta?GuiyiSculta.get():null};},
+ setState:function(s){if(!s||!Array.isArray(s.pts)||s.pts.length<3||s.pts.length>200||!s.pts.every(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])))return false;
+   s=Object.assign({},s,{pts:s.pts.map(p=>[Math.min(200,Math.max(0,p[0])),Math.min(300,Math.max(0,p[1]))])});
+   if(s.depth!=null)s.depth=Math.min(10,Math.max(0,+s.depth||0));
+   if(s.wall!=null)s.wall=Math.min(10,Math.max(1,+s.wall||3.5));
+   if(s.repeat!=null)s.repeat=Math.min(48,Math.max(1,Math.round(+s.repeat)||12));
    if(s.kind&&s.kind!==state.kind)setKind(s.kind);
    state.preset=s.preset||state.preset;state.pts=s.pts;
    if(s.motif!=null){state.motif=s.motif;document.getElementById('motif').value=s.motif;}
@@ -423,8 +457,10 @@ window.GuiyiCraftModule={id:'3d',edit:'拉坯节点+参数化建模',exportForma
    if(s.bandC!=null){state.bandC=s.bandC;document.getElementById('band').value=s.bandC*100;}
    if(s.wall!=null){state.wall=s.wall;document.getElementById('wall').value=s.wall;document.getElementById('wallVal').textContent=s.wall;}
    if(s.glaze)state.glaze=s.glaze;
+   if(s.sculta&&window.GuiyiSculta)GuiyiSculta.set(s.sculta);
    renderPresets();renderGlazes();
-   if(s.mode)setMode(s.mode);else rebuild();}};
+   if(s.mode)setMode(s.mode);else rebuild();
+   return true;}};
 </script>
 <script src="craft-common.js"></script></body>
 </html>
