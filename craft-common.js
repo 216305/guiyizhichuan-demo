@@ -162,10 +162,29 @@ return item;
 }
 var statusEl=null;
 function setStatus(t){if(statusEl)statusEl.textContent=t;}
+function isEmbedded(){
+try{
+if(/[?&]embed=1/.test(location.search))return true;
+return window.self!==window.top;
+}catch(e){return true;}
+}
+/* 嵌入主站时隐藏品类页自带的重复导出/存入按钮与后端徽章：
+   统一入口只保留本文件注入的导出/存入条，后端状态只看主站顶栏。
+   仅当统一条确有导出按钮（品类实现了 exportFile）时才隐藏，避免无入口。 */
+function hideEmbeddedDuplicates(hasUnifiedExport){
+if(!isEmbedded())return;
+document.querySelectorAll('[data-run-badge]').forEach(function(el){el.style.display='none';});
+if(!hasUnifiedExport)return;
+document.querySelectorAll('button').forEach(function(b){
+if(b.closest&&b.closest('#guiyiCraftBar'))return;
+var t=(b.textContent||'').trim();
+if(/^导出/.test(t)||/^存入创作者空间/.test(t))b.style.display='none';
+});
+}
 function injectBar(){
 if(document.getElementById('guiyiCraftBar'))return;
 var bar=document.createElement('div');bar.id='guiyiCraftBar';
-bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:9px 12px;'
+bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 12px;padding:9px 12px;'
 +'background:#FFFDF8;border:1px solid #d8cfc0;border-left:3px solid #A8843C;border-radius:7px;font-size:13px;box-sizing:border-box;max-width:100%';
 var btn=document.createElement('button');btn.type='button';btn.textContent='存入创作者空间（含工艺单）';
 btn.style.cssText='padding:7px 14px;border:0;border-radius:7px;background:#1E3A4C;color:#fff;cursor:pointer;font-size:14px';
@@ -184,11 +203,22 @@ eb.onclick=function(){try{m.exportFile(fmt);}catch(e){setStatus('导出 '+fmt+' 
 bar.appendChild(eb);
 });
 }
-statusEl=document.createElement('span');statusEl.style.cssText='color:#6b7280;flex:1 1 160px;min-width:0';
+statusEl=document.createElement('span');statusEl.style.cssText='color:#46525a;flex:1 1 160px;min-width:0';
 statusEl.textContent='草稿自动保存中，切标签/刷新不丢';
 bar.appendChild(statusEl);
+/* 导出/存入条放在品类标题之后（原先插到 body 首位，压在引擎标题之前结构倒置） */
+var anchor=document.querySelector('header.topbar')||document.querySelector('.topbar');
+if(anchor&&anchor.parentNode){
+anchor.parentNode.insertBefore(bar,anchor.nextSibling);
+}else{
 var wrap=document.querySelector('.wrap')||document.body;
-wrap.insertBefore(bar,wrap.firstChild);
+var sub=wrap.querySelector('.sub');
+var h1=wrap.querySelector('h1');
+var after=sub||h1;
+if(after&&after.parentNode===wrap)wrap.insertBefore(bar,after.nextSibling);
+else wrap.insertBefore(bar,wrap.firstChild);
+}
+hideEmbeddedDuplicates(!!(m&&typeof m.exportFile==='function'&&Array.isArray(m.exportFormats)&&m.exportFormats.length));
 }
 function init(){
 injectBar();

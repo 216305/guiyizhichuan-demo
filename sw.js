@@ -1,8 +1,8 @@
 // 桂遗智传离线缓存：页面网络优先（保证更新），断网时用缓存兜底；接口不缓存。
 // v9.7.0：缓存名 v970；离线深链（带 query 的导航）回退到缓存页/首页；
 // 运行时缓存独立存放并设上限清理；只缓存同源 GET 的成功响应。
-const CACHE = 'guiyizhichuan-v980-bg4';
-const RUNTIME = 'guiyizhichuan-runtime-v980-bg4';
+const CACHE = 'guiyizhichuan-v980-bg5';
+const RUNTIME = 'guiyizhichuan-runtime-v980-bg5';
 const RUNTIME_MAX = 60;
 const ASSETS = ['./', './index.html', './craft.html', './craft3d.html', './papercut.html', './embroidery.html', './batik.html', './silver.html', './mortise.html', './bamboo.html', './craft-registry.js', './craft-common.js', './design-tokens.css', './run-badge.js', './byok-panel.js', './monitor.html', './monitor-receipt.js', './manifest.json', './data/guangxi_14cities.json', './icon-192.png', './icon-512.png', './three.min.js', './craft3d-core.js', './vendor/echarts.min.js', './provenance.html', './hero-bg.webp', './hero-bg-sm.webp', './logo.png'];
 self.addEventListener('install', e => {

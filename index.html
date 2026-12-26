@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>桂遗智传 · 广西非遗智能科普</title>
 <meta name="theme-color" content="#1f3a52">
 <meta name="description" content="75篇知识库 · 可信问答查真伪 · 壮锦工坊主推，另有6个扩展品类。">
@@ -682,7 +682,7 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
 /* === 背景图+Logo 试版（2026-12-26）：Hero 满幅图+左深遮罩保标题可读 === */
 .hero{
   background:
-    linear-gradient(90deg, rgba(16,38,36,.78) 0%, rgba(16,38,36,.66) 46%, rgba(16,38,36,.26) 78%, rgba(16,38,36,.04) 100%),
+    linear-gradient(90deg, rgba(12,32,30,.86) 0%, rgba(12,32,30,.76) 46%, rgba(12,32,30,.42) 78%, rgba(12,32,30,.14) 100%),
     url("hero-bg.webp") center 42%/cover no-repeat, #24443d;
   border-color:rgba(23,63,58,.35);
   min-height:212px;display:flex;flex-direction:column;justify-content:center;
@@ -690,22 +690,112 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
 }
 .hero::after{display:none}
 .hero>*{position:relative;z-index:1}
-.hero .greeting{color:#e8c987;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.hero .greeting{color:#f2d79c;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .hero h1{color:#fffdf8;font-size:clamp(24px,3vw,32px);text-shadow:0 2px 14px rgba(0,0,0,.5)}
-.hero p{color:rgba(255,253,248,.92);text-shadow:0 1px 10px rgba(0,0,0,.55);max-width:600px}
+.hero p{color:#fffdf8;text-shadow:0 1px 10px rgba(0,0,0,.55);max-width:600px}
 .brand .mark,.mobilebar .mark{width:54px;height:40px;background:transparent;overflow:visible;box-shadow:none;border-radius:0}
 .brand .mark img,.mobilebar .mark img{width:100%;height:100%;object-fit:contain;display:block}
 .brand .mark img{filter:drop-shadow(0 0 1px rgba(253,238,218,.85))}
 @media(max-width:900px){
   .hero{
     background:
-      linear-gradient(180deg, rgba(16,38,36,.72) 0%, rgba(16,38,36,.62) 58%, rgba(16,38,36,.38) 100%),
+      linear-gradient(180deg, rgba(12,32,30,.82) 0%, rgba(12,32,30,.74) 58%, rgba(12,32,30,.55) 100%),
       url("hero-bg-sm.webp") center 40%/cover no-repeat, #24443d;
     min-height:190px;padding:20px 18px 18px;
   }
   .hero p{max-width:none}
 }
 
+/* === 手机适配修复（2026-12-26，用户微信390截图）：输入区两行整齐/芯片横滑/顶栏不挤/底栏安全区 === */
+@media(max-width:900px){
+  .tabbar{bottom:calc(10px + env(safe-area-inset-bottom))}
+  main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .chips,.example-prompts,.followups,.mobilenav{
+    flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+  .chips::-webkit-scrollbar,.example-prompts::-webkit-scrollbar,
+  .followups::-webkit-scrollbar,.mobilenav::-webkit-scrollbar{display:none}
+  .chips .chip,.example-prompts .ep-btn,.example-prompts .ep-label,
+  .followups button,.mobilenav button{flex:0 0 auto;white-space:nowrap}
+}
+@media(max-width:640px){
+  topbar{flex-wrap:nowrap;padding:8px 10px;gap:6px;justify-content:flex-start}
+  topbar .run-badge{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:5px 9px}
+  topbar .spacer{display:none}
+  .iconbtn{padding:0 7px;font-size:13px;gap:4px;flex-shrink:0}
+  .mobilebar{padding:10px 12px 2px;gap:8px}
+  .mobilebar .mark{width:46px;height:34px;flex-shrink:0}
+  .mobilebar b{font-size:17px}
+  /* 输入区：第1行 图标x4 + 发送靠右；第2行 模式/受众等宽并排 */
+  .inputbox{padding:10px 12px 10px;border-radius:14px}
+  .inputbox textarea{font-size:16px;line-height:1.5;padding:2px 2px 6px}
+  .inputrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+  .inputrow .toolbtn{order:1;width:38px;height:38px;flex:0 0 38px}
+  .inputrow #send{order:2;margin-left:auto;width:40px;height:40px;flex:0 0 40px;border-radius:10px}
+  .inputrow select{order:3;flex:1 1 calc(50% - 3px);min-width:0;max-width:none;height:40px;min-height:40px!important;
+    padding:0 26px 0 10px;font-size:16px;border-radius:9px;text-overflow:ellipsis}
+  .inputrow .mode-note{order:4;flex:1 1 100%}
+  .inputrow .mode-note:empty{display:none}
+  .inputrow .spacer{display:none}
+  footer{padding:6px 10px calc(82px + env(safe-area-inset-bottom))}
+  .hint{font-size:11px;line-height:1.5;padding:0 6px}
+  .bubble{max-width:88%}
+  .answer{padding:13px 14px}
+  .msg{gap:8px;margin:14px 0}
+}
+@media(max-width:360px){
+  .inputrow .toolbtn{width:34px;height:34px;flex-basis:34px}
+  .iconbtn svg{display:none}
+  .mobilebar span{font-size:10px}
+}
+
+/* === 深查修复（2026-12-26）：P0对话操作行/P1工坊·探索·对比·横滑提示/键盘安全区 === */
+/* P0：操作行横排可换行，按钮不被挤成竖排单字；核验范围独立紧凑条 */
+.actrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.actbtn{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:8px 10px;
+  border:1px solid var(--line-strong);background:var(--paper);color:var(--indigo);font-weight:600}
+.actbtn:hover{background:var(--paper-warm)}
+.meta.scope-note{margin-top:7px;padding:6px 10px;font-size:12px;line-height:1.55;color:#46525a}
+/* 追问 chip：换行完整显示，不横滑截断 */
+.followups{flex-wrap:wrap;overflow:visible}
+.followups button{flex:0 1 auto;max-width:100%;white-space:normal;text-align:left;
+  min-height:44px;line-height:1.45;padding:8px 13px}
+/* P1 背景压小字：pagehead/副题/工坊说明加半透明实底并加深 */
+.pagehead{background:rgba(255,253,248,.90);border:1px solid rgba(207,194,164,.75);
+  border-radius:var(--radius);padding:12px 15px;box-shadow:var(--shadow-sm)}
+.pagehead p{color:#3d4a52}
+.file-sub{color:#3d4a52;background:rgba(255,253,248,.88);padding:2px 9px;border-radius:6px}
+.craft-frame-bar{background:rgba(255,253,248,.90);border:1px solid rgba(207,194,164,.75);
+  border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow-sm)}
+.craft-frame-bar .craft-honesty{color:#9c2b26;font-weight:600}
+.hint{color:#3d4a52;background:rgba(255,253,248,.85);border-radius:6px;padding:3px 8px}
+/* P1 工坊虚线淡字：实底+实线+深色 */
+.roadmap-card{border:1px solid #b3a284;background:rgba(255,253,248,.94);
+  color:#33424c;font-weight:650}
+.roadmap-card small{color:#5a5342;font-weight:500}
+.craft-ext summary{color:#33424c;font-weight:650;background:rgba(255,253,248,.88);
+  border:1px solid rgba(207,194,164,.8);border-radius:7px;padding:7px 11px;display:inline-block}
+/* P1 探索筛选：类别/城市各一行横滑（桌面同理，避免占首屏） */
+.filterrow-scroll{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;position:relative;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 40px 6px 2px;margin:8px 0}
+.filterrow-scroll::-webkit-scrollbar{display:none}
+.filterrow-scroll button{flex:0 0 auto;white-space:nowrap;min-height:44px}
+/* 横滑提示：所有横滑 chip 行右侧渐隐（末尾留 padding 可滑出渐隐区看全） */
+@media(max-width:900px){
+  .chips,.example-prompts,.mobilenav,.filterrow-scroll{
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
+    padding-right:42px}
+  .followups{-webkit-mask-image:none;mask-image:none;padding-right:0}
+  /* 输入字号≥16 防 iOS 聚焦缩放（含下拉） */
+  input,textarea,select{font-size:16px!important}
+  /* 键盘弹起：隐藏底栏、输入区贴键盘上方不被遮 */
+  body.kb-open .tabbar{display:none}
+  body.kb-open main{padding-bottom:0}
+  body.kb-open footer{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .mobilebar{padding-top:calc(10px + env(safe-area-inset-top))}
+  .tabbar{left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
+}
 </style>
 <script src="monitor-receipt.js"></script>
 </head>
@@ -4415,8 +4505,8 @@ function appendSmart(el,q,intent,hits,serverMeta,genMode){
   html+='<div class="actrow"><button class="actbtn" onclick="speakAnswer(this)">朗读</button>'
       +'<button class="actbtn" onclick="copyAnswer(this)">复制回答</button>'
       +'<button class="actbtn" onclick="sendFeedback(this,\'useful\')">有用</button>'
-      +'<div class="meta">核验范围：仅核对本库收录资料，不代替官方鉴定；未收录不等于虚假。</div>'
-      +'<button class="actbtn" onclick="sendFeedback(this,\'correct\')">需纠正</button></div>';
+      +'<button class="actbtn" onclick="sendFeedback(this,\'correct\')">需纠正</button></div>'
+      +'<div class="meta scope-note">核验范围：仅核对本库收录资料，不代替官方鉴定；未收录不等于虚假。</div>';
   if(fol.length) html+='<div class="followups">'+fol.map(f=>'<button onclick="ask(\''+oc(f)+'\')">'+esc(f)+'</button>').join('')+'</div>';
   const d=document.createElement('div'); d.innerHTML=html; el.appendChild(d);
   scrollBox.scrollTop=scrollBox.scrollHeight;
@@ -5491,7 +5581,7 @@ function renderCraft(){
     <div class="craft-cat-tabs" role="tablist" aria-label="智造空间工坊，壮锦与刺绣主推，其余为扩展品类">${tabs}</div>
     <div class="craft-roadmap" aria-label="品类分组">${roadmap}</div>
   </div>
-  <iframe class="craft-frame" src="${info.src}${cat==='2d'&&window._craftDemo?'?demo=compile':''}" title="桂遗智传 · ${info.label}"></iframe>`;
+  <iframe class="craft-frame" src="${info.src}?embed=1${cat==='2d'&&window._craftDemo?'&demo=compile':''}" title="桂遗智传 · ${info.label}"></iframe>`;
 }
 window.addEventListener('message', function(ev){
   if(ev && ev.data && ev.data.type==='guiyi_workspace_updated'){
@@ -5543,8 +5633,8 @@ function renderExplore(){
     `<div class="pagehead"><h2>探索非遗</h2><p>${projects.length} 个非遗项目（知识库共 ${kbCounts().total} 篇文档），搜索、按类别和城市筛选，点开看详情，点右上角心形收藏。</p></div>
      <input class="searchbar" type="search" placeholder="搜项目或地区，比如：侗族、桂林" value="${esc(exploreState.q)}"
        oninput="exploreState.q=this.value;exploreState.eth='全部';renderExploreList()">
-     <div class="filterrow">${cats.map(c=>`<button class="${exploreState.cat===c?'on':''}" onclick="exploreState.cat='${oc(c)}';exploreState.eth='全部';renderExplore()">${esc(c)}</button>`).join('')}</div>
-     <div class="filterrow">${['全部',...CITIES].map(c=>`<button class="${exploreState.city===c?'on':''}" onclick="exploreState.city='${oc(c)}';renderExplore()">${esc(c)}</button>`).join('')}</div>
+     <div class="filterrow filterrow-scroll" aria-label="按类别筛选（可左右滑动）">${cats.map(c=>`<button class="${exploreState.cat===c?'on':''}" onclick="exploreState.cat='${oc(c)}';exploreState.eth='全部';renderExplore()">${esc(c)}</button>`).join('')}</div>
+     <div class="filterrow filterrow-scroll" aria-label="按城市筛选（可左右滑动）">${['全部',...CITIES].map(c=>`<button class="${exploreState.city===c?'on':''}" onclick="exploreState.city='${oc(c)}';renderExplore()">${esc(c)}</button>`).join('')}</div>
      ${exploreState.eth&&exploreState.eth!=='全部'?`<div class="filterrow"><span class="chip">民族筛选：${esc(exploreState.eth)}</span><button onclick="exploreState.eth='全部';renderExplore()">清除民族筛选</button></div>`:''}
      <div id="exploreList"></div>
      <div class="panel"><h3>更多看法</h3>
@@ -5559,6 +5649,7 @@ function renderExplore(){
          <button onclick="document.getElementById('visionFile').click()">看图识非遗</button>
        </div></div>`;
   renderExploreList();
+  document.querySelectorAll('.filterrow-scroll .on').forEach(function(b){var r=b.parentElement;if(r)r.scrollLeft=Math.max(0,b.offsetLeft-8);});
 }
 function renderExploreList(){
   const projects=projectChunks().filter(c=>{
@@ -5569,7 +5660,7 @@ function renderExploreList(){
       &&(exploreState.city==='全部'||citiesOfProject(c).includes(exploreState.city));
   });
   document.getElementById('exploreList').innerHTML=projects.length
-    ? `<p style="color:#5a5342">共 ${projects.length} 个项目</p><div class="projgrid">${projects.map(projCard).join('')}</div>`
+    ? `<p style="color:#33424c;background:rgba(255,253,248,.88);display:inline-block;padding:3px 11px;border-radius:6px;font-weight:650;margin:6px 0 10px">共 ${projects.length} 个项目</p><div class="projgrid">${projects.map(projCard).join('')}</div>`
     : '<div class="panel">没有符合条件的项目，换个关键词或清除筛选试试。</div>';
 }
 let dailyInlineState={answer:'',name:'',done:false};
@@ -6756,6 +6847,26 @@ if(!localStorage.getItem('guiyi_onboarded')){
     document.getElementById('byokBubbleNo').onclick=function(){close(false);if(window.GuiyiBYOK)GuiyiBYOK.open();};
     document.getElementById('byokBubbleLater').onclick=function(){close(false);};
   }
+})();
+</script>
+
+<script>
+/* 键盘弹起检测：visualViewport 变矮即键盘打开，隐藏底栏避免遮输入区（iOS/微信） */
+(function(){
+  var vv=window.visualViewport; if(!vv) return;
+  function onResize(){
+    var kb = vv.height < window.innerHeight*0.78;
+    document.body.classList.toggle('kb-open', kb);
+    if(kb){var sc=document.getElementById('scroll'); if(sc) sc.scrollTop=sc.scrollHeight;}
+  }
+  vv.addEventListener('resize', onResize);
+  document.addEventListener('focusin', function(e){
+    if(e.target && (e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')){
+      setTimeout(onResize, 60);
+      setTimeout(function(){try{e.target.scrollIntoView({block:'nearest'});}catch(_){}}, 320);
+    }
+  });
+  document.addEventListener('focusout', function(){setTimeout(onResize, 80);});
 })();
 </script>
 </body>

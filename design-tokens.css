@@ -103,7 +103,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--indigo)}
 /* ---------- 触控热区 ≥44px + 输入 16px 防 iOS 缩放 ---------- */
 @media(pointer:coarse),(max-width:900px){
   button,a,summary,select{min-height:var(--touch)!important}
-  input:not([type="checkbox"]):not([type="radio"]),textarea{font-size:16px!important}
+  input:not([type="checkbox"]):not([type="radio"]),textarea,select{font-size:16px!important}
   input[type="range"]{min-height:var(--touch)!important}
   .swatch{min-width:40px;min-height:40px!important}
 }
