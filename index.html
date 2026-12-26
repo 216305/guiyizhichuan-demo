@@ -693,8 +693,9 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
 .hero .greeting{color:#e8c987;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .hero h1{color:#fffdf8;font-size:clamp(24px,3vw,32px);text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .hero p{color:rgba(255,253,248,.92);text-shadow:0 1px 10px rgba(0,0,0,.55);max-width:600px}
-.brand .mark,.mobilebar .mark{width:54px;height:40px;background:#fdeeda;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(199,154,69,.75)}
+.brand .mark,.mobilebar .mark{width:54px;height:40px;background:transparent;overflow:visible;box-shadow:none;border-radius:0}
 .brand .mark img,.mobilebar .mark img{width:100%;height:100%;object-fit:contain;display:block}
+.brand .mark img{filter:drop-shadow(0 0 1px rgba(253,238,218,.85))}
 @media(max-width:900px){
   .hero{
     background:
