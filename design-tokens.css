@@ -112,3 +112,26 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--indigo)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ===== 全站固定背景试版（2026-12-26）：同一张 hero 图 fixed 常驻 =====
+   背景层 body::before（图）+ body::after（宣纸罩降噪保可读），内容 z-index:1。
+   卡片半透明透出背景；画布/表格/输入/弹窗保持实底，不干扰工坊与数据阅读。 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:url("hero-bg.webp") center 42%/cover no-repeat,#24443d;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(247,244,237,.52),rgba(247,244,237,.62));
+}
+body>*{position:relative;z-index:1}
+main{background:transparent!important}
+aside{background:rgba(30,58,76,.93)!important}
+topbar,.topbar,.mobilebar,.tabbar{background:rgba(255,253,248,.90)!important}
+.card,.panel,.demo-card,.projcard,.mod{background:rgba(255,253,248,.88)!important}
+/* 实底区：工坊画布、数据表、表单、弹窗、代码不透背景 */
+canvas,table,iframe,input,textarea,select,pre,.dlg{background-color:#fffdf8}
+@media(max-width:900px){
+  body::before{background-image:url("hero-bg-sm.webp")}
+  body::after{background:linear-gradient(180deg,rgba(247,244,237,.60),rgba(247,244,237,.70))}
+}

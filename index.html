@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>桂遗智传 · 广西非遗智能科普</title>
 <meta name="theme-color" content="#1f3a52">
-<meta name="description" content="75篇知识库 · 八品类智造工坊 · 可信问答查真伪。壮锦、泥陶铜鼓、剪纸、刺绣、蜡染、银饰、榫卯、竹编。">
+<meta name="description" content="75篇知识库 · 可信问答查真伪 · 壮锦工坊主推，另有6个扩展品类。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="桂遗智传">
 <meta property="og:title" content="桂遗智传 · 广西非遗智能科普">
-<meta property="og:description" content="75篇知识库 · 八品类智造工坊 · 可信问答查真伪。壮锦、泥陶铜鼓、剪纸、刺绣、蜡染、银饰、榫卯、竹编。">
+<meta property="og:description" content="75篇知识库 · 可信问答查真伪 · 壮锦工坊主推，另有6个扩展品类。">
 <meta property="og:url" content="https://216305.github.io/guiyizhichuan-demo/">
 <meta property="og:image" content="https://216305.github.io/guiyizhichuan-demo/og.png">
 <meta property="og:image:type" content="image/png">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="桂遗智传 · 广西非遗智能科普">
-<meta name="twitter:description" content="75篇知识库 · 八品类智造工坊 · 可信问答查真伪。壮锦、泥陶铜鼓、剪纸、刺绣、蜡染、银饰、榫卯、竹编。">
+<meta name="twitter:description" content="75篇知识库 · 可信问答查真伪 · 壮锦工坊主推，另有6个扩展品类。">
 <meta name="twitter:image" content="https://216305.github.io/guiyizhichuan-demo/og.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -613,7 +613,7 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
 .craft-banner .cb-btn:hover{background:#ecc25a;transform:translateY(-1px)}
 .craft-frame-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .wrap.craft-wide{max-width:1480px;padding:14px 18px 20px}
-.craft-roadmap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.roadmap-card{display:inline-flex;flex-direction:column;gap:1px;padding:7px 12px;border:1px dashed #c9bda6;border-radius:7px;color:var(--muted);font-size:13px;background:transparent}.roadmap-card small{font-size:11px}.craft-cat-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.craft-roadmap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.roadmap-card{display:inline-flex;flex-direction:column;gap:1px;padding:7px 12px;border:1px dashed #c9bda6;border-radius:7px;color:var(--muted);font-size:13px;background:transparent}.roadmap-card small{font-size:11px}.craft-cat-tabs{display:flex;gap:8px;flex-wrap:wrap}.craft-ext{flex-basis:100%}.craft-ext summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm);padding:6px 2px}
 .craft-cat-tabs button{border:1.5px solid var(--line-strong,#c9bfa8);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 16px;font-size:var(--fs-base);font-weight:700;cursor:pointer}
 .craft-cat-tabs button small{display:block;font-weight:500;color:var(--muted);font-size:var(--fs-xs);margin-top:1px}
 .craft-cat-tabs button.on{background:var(--indigo);border-color:var(--indigo);color:#faf8f3}
@@ -679,12 +679,38 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
   .tabbar{left:6px;right:6px}.tabbar button{padding:7px 4px}
   .ask-submit-btn{padding:0 14px}.ask-media-btn{padding:0 8px}
 }
+/* === 背景图+Logo 试版（2026-12-26）：Hero 满幅图+左深遮罩保标题可读 === */
+.hero{
+  background:
+    linear-gradient(90deg, rgba(16,38,36,.78) 0%, rgba(16,38,36,.66) 46%, rgba(16,38,36,.26) 78%, rgba(16,38,36,.04) 100%),
+    url("hero-bg.webp") center 42%/cover no-repeat, #24443d;
+  border-color:rgba(23,63,58,.35);
+  min-height:212px;display:flex;flex-direction:column;justify-content:center;
+  padding:26px 28px 24px;
+}
+.hero::after{display:none}
+.hero>*{position:relative;z-index:1}
+.hero .greeting{color:#e8c987;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.hero h1{color:#fffdf8;font-size:clamp(24px,3vw,32px);text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.hero p{color:rgba(255,253,248,.92);text-shadow:0 1px 10px rgba(0,0,0,.55);max-width:600px}
+.brand .mark,.mobilebar .mark{width:54px;height:40px;background:#fdeeda;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(199,154,69,.75)}
+.brand .mark img,.mobilebar .mark img{width:100%;height:100%;object-fit:contain;display:block}
+@media(max-width:900px){
+  .hero{
+    background:
+      linear-gradient(180deg, rgba(16,38,36,.72) 0%, rgba(16,38,36,.62) 58%, rgba(16,38,36,.38) 100%),
+      url("hero-bg-sm.webp") center 40%/cover no-repeat, #24443d;
+    min-height:190px;padding:20px 18px 18px;
+  }
+  .hero p{max-width:none}
+}
+
 </style>
 <script src="monitor-receipt.js"></script>
 </head>
 <body>
 <aside>
-  <div class="brand"><div class="mark">桂</div><div><b>桂遗智传</b><span>广西非遗智能科普</span></div></div>
+  <div class="brand"><div class="mark"><img src="logo.png" alt="桂遗智传标志：喀斯特山峰与壮锦纹"></div><div><b>桂遗智传</b><span>广西非遗智能科普</span></div></div>
   <div class="slogan">回答可核查，查不到不编造。</div>
   <div class="side-mainnav" aria-label="主导航">
     <button class="snav on" data-page="home" onclick="showPage('home')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>首页</button>
@@ -708,11 +734,11 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
   <button class="nav" aria-label="新对话" onclick="newChat()"><svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>新对话</button>
   <div class="side-bottom">
     <button class="nav" aria-label="设置" onclick="openSettings()"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>设置</button>
-    <div class="userrow"><div class="ava">桂</div><span>桂遗智传 · v9.7.0</span></div>
+    <div class="userrow"><div class="ava">桂</div><span>桂遗智传 · v9.8.0</span></div>
   </div>
 </aside>
 <main>
-  <div class="mobilebar"><div class="mark">桂</div><div><b>桂遗智传</b><span>广西非遗智能科普 · 回答可核查</span></div></div>
+  <div class="mobilebar"><div class="mark"><img src="logo.png" alt="桂遗智传标志：喀斯特山峰与壮锦纹"></div><div><b>桂遗智传</b><span>广西非遗智能科普 · 回答可核查</span></div></div>
   <topbar>
     <span class="title">广西非遗 · 智能科普</span>
     <span data-run-badge data-run-badge-manual id="runBadge">离线检索 · 本地知识库</span>
@@ -725,7 +751,7 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
       <div class="hero">
         <div class="greeting" id="greeting">广西非遗智能科普 · 官方来源核验</div>
         <h1>问一个广西非遗问题</h1>
-        <p>事实回答附官方来源，虚构项目直接盖章拒答；创作内容与事实依据分开标注。</p>
+        <p>双主线：可信问答（事实附官方来源，虚构项目直接拒答）+ 壮锦工坊（纹样编译、浮长校验、导出）。其余品类为扩展实验。</p>
       </div>
       <section class="ask-primary" id="askPrimary" aria-label="核心提问入口">
         <div class="ask-primary-row">
@@ -768,8 +794,8 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
         </div>
         <div class="craft-banner">
         <div>
-          <h3>智造空间 <span class="cb-tag">八品类工坊</span></h3>
-          <p>壮锦 · 泥陶铜鼓 · 剪纸 · 刺绣 · 蜡染 · 银饰 · 榫卯 · 竹编花竹帽——每品类独立模块，统一编辑/工艺校验/文件导出（均未上机/未真打印验证）</p>
+          <h3>智造空间 <span class="cb-tag">壮锦主推 · 6扩展品类</span></h3>
+          <p>主推壮锦纹样与刺绣（工艺校验/文件导出，未上机验证）；泥陶铜鼓、剪纸、蜡染、银饰、榫卯、竹编花竹帽为扩展品类，折叠在工坊页内。</p>
         </div>
         <span id="craftBannerBtns" style="display:flex;gap:8px;flex-wrap:wrap"></span>
       </div>
@@ -885,7 +911,7 @@ const KB = `# 三月三（壮族三月三）
 三月三;壮族;武鸣;民俗
 
 ## 资料来源
-国务院关于公布第四批国家级非物质文化遗产代表性项目名录的通知（国发〔2014〕59号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11662.html（核对日期：2026-12-22） ; https://www.ihchina.cn/search_result/p/1320/order/1.html ; https://www.ihchina.cn/project_details/14951.html（核对日期：2026-12-10） ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/14951.html（核对日期：2026-12-17）
+国务院关于公布第四批国家级非物质文化遗产代表性项目名录的通知（国发〔2014〕59号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11662.html [核对日期：2026-12-22] ; https://www.ihchina.cn/search_result/p/1320/order/1.html ; https://www.ihchina.cn/project_details/14951.html [核对日期：2026-12-10] ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/14951.html [核对日期：2026-12-17]
 
 # 侗族刺绣
 
@@ -926,7 +952,7 @@ const KB = `# 三月三（壮族三月三）
 侗族刺绣;侗绣;三江;亮布
 
 ## 资料来源
-http://www.gxzf.gov.cn/file/old/P020110414498537676474.pdf ; https://www.ihchina.cn/news_1_details/26896.html ; https://www.sanjiangtourism.cn/h-nd-14.html（核对日期：2026-12-10） ; 中国非物质文化遗产网 2025 年评估合格保护单位名单：https://www.ihchina.cn/Uploads/File/2025/04/21/u68059b760b6f5.xlsx（核对日期：2026-12-17）
+http://www.gxzf.gov.cn/file/old/P020110414498537676474.pdf ; https://www.ihchina.cn/news_1_details/26896.html ; https://www.sanjiangtourism.cn/h-nd-14.html [核对日期：2026-12-10] ; 中国非物质文化遗产网 2025 年评估合格保护单位名单：https://www.ihchina.cn/Uploads/File/2025/04/21/u68059b760b6f5.xlsx [核对日期：2026-12-17]
 
 # 侗族大歌
 
@@ -967,7 +993,7 @@ http://www.gxzf.gov.cn/file/old/P020110414498537676474.pdf ; https://www.ihchina
 侗族大歌;多声部合唱;三江;传统音乐
 
 ## 资料来源
-https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/news_1_details/10339.html ; https://www.ihchina.cn/project_details/12464.html ; https://www.mct.gov.cn/whzx/bnsj/fwzwhycs/201111/t20111128_765135.html（核对日期：2026-12-10） ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12465/ ; https://www.ihchina.cn/news_1_details/10938（核对日期：2026-12-17）
+https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/news_1_details/10339.html ; https://www.ihchina.cn/project_details/12464.html ; https://www.mct.gov.cn/whzx/bnsj/fwzwhycs/201111/t20111128_765135.html [核对日期：2026-12-10] ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12465/ ; https://www.ihchina.cn/news_1_details/10938 [核对日期：2026-12-17]
 
 # 侗族木构建筑营造技艺
 
@@ -1008,7 +1034,7 @@ https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/news_
 侗族;木构建筑;风雨桥;鼓楼;三江
 
 ## 资料来源
-https://www.ihchina.cn/project_details/14313.html ; https://www.ihchina.cn/zhengce_details/11546.html（核对日期：2026-12-10）
+https://www.ihchina.cn/project_details/14313.html ; https://www.ihchina.cn/zhengce_details/11546.html [核对日期：2026-12-10]
 # 刘三姐歌谣
 
 ## 类别
@@ -1048,7 +1074,7 @@ https://www.ihchina.cn/project_details/14313.html ; https://www.ihchina.cn/zheng
 刘三姐;歌谣;壮族;宜州;民间文学
 
 ## 资料来源
-https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/search_result/order/1/p/1048.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/36.html ; https://www.neac.gov.cn/seac/ztzl/zhz/fsxg.shtml（核对日期：2026-12-10）
+https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/search_result/order/1/p/1048.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/36.html ; https://www.neac.gov.cn/seac/ztzl/zhz/fsxg.shtml [核对日期：2026-12-10]
 # 壮族服饰制作技艺
 
 ## 类别
@@ -1088,7 +1114,7 @@ https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/searc
 壮族服饰;制作技艺;武鸣;南宁
 
 ## 资料来源
-https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（链接待更新：2026-12-22验活超时，暂保留原链待复核） ; 广西第一批至第八批自治区级非物质文化遗产代表性项目名录表：http://guangxi.china.com.cn/2022-06/30/content_42018053.html（核对日期：2026-12-17）
+https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（链接待更新：2026-12-22验活超时，暂保留原链待复核） ; 广西第一批至第八批自治区级非物质文化遗产代表性项目名录表：http://guangxi.china.com.cn/2022-06/30/content_42018053.html [核对日期：2026-12-17]
 
 # 壮族织锦技艺
 
@@ -1129,7 +1155,7 @@ https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（链接待更新：
 壮锦;织锦;靖西;传统技艺
 
 ## 资料来源
-https://www.ihchina.cn/project_details/14288.html ; https://www.ihchina.cn/zhengce_details/11546.html ; https://zhuanti.mct.gov.cn/xcss2024_nlhwzzxc/guangxi/detail/8194.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html（核对日期：2026-12-22）
+https://www.ihchina.cn/project_details/14288.html ; https://www.ihchina.cn/zhengce_details/11546.html ; https://zhuanti.mct.gov.cn/xcss2024_nlhwzzxc/guangxi/detail/8194.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html [核对日期：2026-12-22]
 # 壮族铜鼓习俗
 
 ## 类别
@@ -1169,7 +1195,7 @@ https://www.ihchina.cn/project_details/14288.html ; https://www.ihchina.cn/zheng
 铜鼓;壮族;河池;民俗
 
 ## 资料来源
-https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/art/detail/id/28543.html ; https://www.amgx.org.cn/Research/ResNews/0672ee69-5d9c-11ee-90b6-0250f2000002 ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html（核对日期：2026-12-22）
+https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/art/detail/id/28543.html ; https://www.amgx.org.cn/Research/ResNews/0672ee69-5d9c-11ee-90b6-0250f2000002 ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html [核对日期：2026-12-22]
 # 宾阳炮龙节
 
 ## 类别
@@ -1209,7 +1235,7 @@ https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/art/d
 炮龙节;宾阳;民俗;舞炮龙
 
 ## 资料来源
-https://www.ihchina.cn/details/29668.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/30.html ; https://www.ihchina.cn/project_details/15095.html（核对日期：2026-12-10） ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15095/（核对日期：2026-12-17）
+https://www.ihchina.cn/details/29668.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/30.html ; https://www.ihchina.cn/project_details/15095.html [核对日期：2026-12-10] ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15095/ [核对日期：2026-12-17]
 
 # 宾阳酸粉制作技艺
 
@@ -1250,7 +1276,7 @@ https://www.ihchina.cn/details/29668.html ; https://www.ihchina.cn/search_result
 宾阳酸粉;宾阳;米粉
 
 ## 资料来源
-http://www.gxzf.gov.cn/file/old/P020110414499098775232.pdf ; https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（链接待更新：2026-12-22验活超时，暂保留原链待复核） ; 广西第一批至第八批自治区级非物质文化遗产代表性项目名录表：http://guangxi.china.com.cn/2022-06/30/content_42018053.html（核对日期：2026-12-17）
+http://www.gxzf.gov.cn/file/old/P020110414499098775232.pdf ; https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（链接待更新：2026-12-22验活超时，暂保留原链待复核） ; 广西第一批至第八批自治区级非物质文化遗产代表性项目名录表：http://guangxi.china.com.cn/2022-06/30/content_42018053.html [核对日期：2026-12-17]
 
 # 广西文场
 
@@ -1291,7 +1317,7 @@ http://www.gxzf.gov.cn/file/old/P020110414499098775232.pdf ; https://www.nanning
 广西文场;曲艺;桂林;扬琴
 
 ## 资料来源
-https://www.ihchina.cn/project_details/13730.html ; https://www.ihchina.cn/zhengce_details/11664.html ; https://www.ihchina.cn/project_details/9891.html（核对日期：2026-12-10）
+https://www.ihchina.cn/project_details/13730.html ; https://www.ihchina.cn/zhengce_details/11664.html ; https://www.ihchina.cn/project_details/9891.html [核对日期：2026-12-10]
 # 彩调
 
 ## 类别
@@ -1331,7 +1357,7 @@ https://www.ihchina.cn/project_details/13730.html ; https://www.ihchina.cn/zheng
 彩调;传统戏剧;广西地方剧种
 
 ## 资料来源
-https://www.mct.gov.cn/whzx/bnsj/fwzwhycs/201111/t20111128_765124.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/33.html ; https://www.ihchina.cn/project_details/13335.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html（核对日期：2026-12-22）
+https://www.mct.gov.cn/whzx/bnsj/fwzwhycs/201111/t20111128_765124.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/33.html ; https://www.ihchina.cn/project_details/13335.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html [核对日期：2026-12-22]
 # 桂剧
 
 ## 类别
@@ -1371,7 +1397,7 @@ https://www.mct.gov.cn/whzx/bnsj/fwzwhycs/201111/t20111128_765124.html ; https:/
 桂剧;传统戏剧;桂林;广西地方剧种
 
 ## 资料来源
-http://www.npc.gov.cn/zgrdw/huiyi/lfzt/fwzwhycbhf/2008-11/30/content_1460207.htm ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/33.html ; https://www.ihchina.cn/project_details/13228.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html（核对日期：2026-12-22） ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13228.html（核对日期：2026-12-17）
+http://www.npc.gov.cn/zgrdw/huiyi/lfzt/fwzwhycbhf/2008-11/30/content_1460207.htm ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/33.html ; https://www.ihchina.cn/project_details/13228.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html [核对日期：2026-12-22] ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13228.html [核对日期：2026-12-17]
 # 桂林渔鼓
 
 ## 类别
@@ -1411,7 +1437,7 @@ http://www.npc.gov.cn/zgrdw/huiyi/lfzt/fwzwhycbhf/2008-11/30/content_1460207.htm
 桂林渔鼓;曲艺;桂林;说唱
 
 ## 资料来源
-国务院关于公布第四批国家级非物质文化遗产代表性项目名录的通知（国发〔2014〕59号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11662.html（核对日期：2026-12-22） ; https://www.ihchina.cn/search_result/startdate/order/p/1450.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/32.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/36.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html（核对日期：2026-12-22）
+国务院关于公布第四批国家级非物质文化遗产代表性项目名录的通知（国发〔2014〕59号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11662.html [核对日期：2026-12-22] ; https://www.ihchina.cn/search_result/startdate/order/p/1450.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/32.html ; https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/36.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html [核对日期：2026-12-22]
 # 横县茉莉花茶制作技艺
 
 ## 类别
@@ -1451,7 +1477,7 @@ http://www.npc.gov.cn/zgrdw/huiyi/lfzt/fwzwhycbhf/2008-11/30/content_1460207.htm
 茉莉花茶;横州;传统技艺
 
 ## 资料来源
-http://www.gxzf.gov.cn/file/old/P020120705593174649221.pdf ; https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（链接待更新：2026-12-22验活超时，暂保留原链待复核） ; https://lyxy.nnnu.edu.cn/info/1097/4310.htm ; https://ipr.mofcom.gov.cn/article/gnxw/zfbm/zfbmdf/gx/202407/1986846.html（核对日期：2026-12-10）
+http://www.gxzf.gov.cn/file/old/P020120705593174649221.pdf ; https://www.nanning.gov.cn/zt/rdzt/nwlts/cxfw/t6765872.html（链接待更新：2026-12-22验活超时，暂保留原链待复核） ; https://lyxy.nnnu.edu.cn/info/1097/4310.htm ; https://ipr.mofcom.gov.cn/article/gnxw/zfbm/zfbmdf/gx/202407/1986846.html [核对日期：2026-12-10]
 # 瑶族服饰
 
 ## 类别
@@ -1491,7 +1517,7 @@ http://www.gxzf.gov.cn/file/old/P020120705593174649221.pdf ; https://www.nanning
 瑶族服饰;白裤瑶;红瑶;南丹;龙胜
 
 ## 资料来源
-https://www.ihchina.cn/luntan_details/27194.html ; http://www.ihchina.cn/rejuvenation.html ; https://www.ihchina.cn/project_details/15056.html ; https://www.ihchina.cn/project_details/15058.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html（核对日期：2026-12-22）
+https://www.ihchina.cn/luntan_details/27194.html ; http://www.ihchina.cn/rejuvenation.html ; https://www.ihchina.cn/project_details/15056.html ; https://www.ihchina.cn/project_details/15058.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html [核对日期：2026-12-22]
 # 瑶族长鼓舞
 
 ## 类别
@@ -1531,7 +1557,7 @@ https://www.ihchina.cn/luntan_details/27194.html ; http://www.ihchina.cn/rejuven
 长鼓舞;瑶族;富川;金秀;传统舞蹈
 
 ## 资料来源
-https://www.ihchina.cn/zhengce_details/11664.html ; https://www.ihchina.cn/zhengce_details/11663.html ; https://www.ihchina.cn/project_details/13043.html（核对日期：2026-12-10） ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13043.html（核对日期：2026-12-17）
+https://www.ihchina.cn/zhengce_details/11664.html ; https://www.ihchina.cn/zhengce_details/11663.html ; https://www.ihchina.cn/project_details/13043.html [核对日期：2026-12-10] ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13043.html [核对日期：2026-12-17]
 
 # 竹编（毛南族花竹帽编织技艺）
 
@@ -1572,7 +1598,7 @@ https://www.ihchina.cn/zhengce_details/11664.html ; https://www.ihchina.cn/zheng
 花竹帽;竹编;毛南族;环江
 
 ## 资料来源
-https://www.ihchina.cn/project_details/14082.html ; https://www.ihchina.cn/zhengce_details/11663.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html（核对日期：2026-12-22）
+https://www.ihchina.cn/project_details/14082.html ; https://www.ihchina.cn/zhengce_details/11663.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html [核对日期：2026-12-22]
 # 米粉制作技艺（柳州螺蛳粉制作技艺）
 
 ## 类别
@@ -1612,7 +1638,7 @@ https://www.ihchina.cn/project_details/14082.html ; https://www.ihchina.cn/zheng
 螺蛳粉;米粉制作;柳州;传统技艺
 
 ## 资料来源
-http://lzrd.liuzhou.gov.cn/gzdt/ywdt/202508/t20250806_3654048.html ; https://www.thepaper.cn/newsDetail_forward_14678108 ; https://www.gov.cn/xinwen/2021zccfh/24/index.htm（核对日期：2026-12-10）
+http://lzrd.liuzhou.gov.cn/gzdt/ywdt/202508/t20250806_3654048.html ; https://www.thepaper.cn/newsDetail_forward_14678108 ; https://www.gov.cn/xinwen/2021zccfh/24/index.htm [核对日期：2026-12-10]
 # 米粉制作技艺（桂林米粉制作技艺）
 
 ## 类别
@@ -1652,7 +1678,7 @@ http://lzrd.liuzhou.gov.cn/gzdt/ywdt/202508/t20250806_3654048.html ; https://www
 桂林米粉;米粉制作;桂林;传统技艺
 
 ## 资料来源
-http://www.gxzf.gov.cn/file/old/P020110414499098775232.pdf ; https://www.thepaper.cn/newsDetail_forward_14678108 ; https://www.gxgsxy.edu.cn/info/1706/47891.htm ; https://www.gov.cn/xinwen/2021zccfh/24/index.htm（核对日期：2026-12-10） ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23596.html（核对日期：2026-12-17）
+http://www.gxzf.gov.cn/file/old/P020110414499098775232.pdf ; https://www.thepaper.cn/newsDetail_forward_14678108 ; https://www.gxgsxy.edu.cn/info/1706/47891.htm ; https://www.gov.cn/xinwen/2021zccfh/24/index.htm [核对日期：2026-12-10] ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23596.html [核对日期：2026-12-17]
 
 # 苗族刺绣
 
@@ -1693,7 +1719,7 @@ http://www.gxzf.gov.cn/file/old/P020110414499098775232.pdf ; https://www.thepape
 苗族刺绣;百鸟衣;融水
 
 ## 资料来源
-https://www.guangximinzubao.cn/szb/page/1/2023-12/08/04/2023120804_pdf.pdf ; https://www.ihchina.cn/search_result/order/1/p/1224.html ; http://lzzx.liuzhou.gov.cn/liuzhouwenshi/wenshi_xianqu/201209/P020120928548329772817.pdf（核对日期：2026-12-10）
+https://www.guangximinzubao.cn/szb/page/1/2023-12/08/04/2023120804_pdf.pdf ; https://www.ihchina.cn/search_result/order/1/p/1224.html ; http://lzzx.liuzhou.gov.cn/liuzhouwenshi/wenshi_xianqu/201209/P020120928548329772817.pdf [核对日期：2026-12-10]
 # 苗族系列坡会群
 
 ## 类别
@@ -1733,7 +1759,7 @@ https://www.guangximinzubao.cn/szb/page/1/2023-12/08/04/2023120804_pdf.pdf ; htt
 坡会;苗族;芦笙;融水;民俗
 
 ## 资料来源
-https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/news_other_details/16278.html ; https://www.ihchina.cn/art/detail/id/7700.html（核对日期：2026-12-10） ; 中国非物质文化遗产网 2025 年评估合格保护单位名单：https://www.ihchina.cn/Uploads/File/2025/04/21/u68059b760b6f5.xlsx（核对日期：2026-12-17）
+https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/news_other_details/16278.html ; https://www.ihchina.cn/art/detail/id/7700.html [核对日期：2026-12-10] ; 中国非物质文化遗产网 2025 年评估合格保护单位名单：https://www.ihchina.cn/Uploads/File/2025/04/21/u68059b760b6f5.xlsx [核对日期：2026-12-17]
 
 # 贝雕（北海贝雕）
 
@@ -1774,7 +1800,7 @@ https://www.ihchina.cn/zhengce_details/11546.html ; https://www.ihchina.cn/news_
 贝雕;北海;传统美术;北部湾
 
 ## 资料来源
-http://www.ihchina.cn/news_detail/23122.html ; https://www.ihchina.cn/search_result/order/2/p/731.html（核对日期：2026-12-10） ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23552/（核对日期：2026-12-17）
+http://www.ihchina.cn/news_detail/23122.html ; https://www.ihchina.cn/search_result/order/2/p/731.html [核对日期：2026-12-10] ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23552/ [核对日期：2026-12-17]
 
 # 陶器烧制技艺（钦州坭兴陶烧制技艺）
 
@@ -1815,7 +1841,7 @@ http://www.ihchina.cn/news_detail/23122.html ; https://www.ihchina.cn/search_res
 坭兴陶;陶器烧制;钦州;传统技艺
 
 ## 资料来源
-https://www.ihchina.cn/project_details/14454.html ; https://www.ihchina.cn/zhengce_details/11664.html ; http://www.gxzf.gov.cn/gxyw/t28321129.shtml（核对日期：2026-12-10） ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/14454.html（核对日期：2026-12-17）
+https://www.ihchina.cn/project_details/14454.html ; https://www.ihchina.cn/zhengce_details/11664.html ; http://www.gxzf.gov.cn/gxyw/t28321129.shtml [核对日期：2026-12-10] ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/14454.html [核对日期：2026-12-17]
 
 # 黑茶制作技艺（六堡茶制作技艺）
 
@@ -1856,7 +1882,7 @@ https://www.ihchina.cn/project_details/14454.html ; https://www.ihchina.cn/zheng
 六堡茶;黑茶制作;苍梧;传统技艺
 
 ## 资料来源
-https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四批国家级非物质文化遗产代表性项目名录的通知（国发〔2014〕59号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11662.html（核对日期：2026-12-22） ; https://www.ihchina.cn/project_details/14628.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html（核对日期：2026-12-22） ; https://zhuanti.mct.gov.cn/csxz2022/guangxi/detail/1521.html（核对日期：2026-12-10）
+https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四批国家级非物质文化遗产代表性项目名录的通知（国发〔2014〕59号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11662.html [核对日期：2026-12-22] ; https://www.ihchina.cn/project_details/14628.html ; 文化和旅游部关于公布第五批国家级非物质文化遗产代表性项目代表性传承人的通知（文旅非遗发〔2018〕8号，中国非物质文化遗产网）：https://www.ihchina.cn/zhengce_details/11573.html [核对日期：2026-12-22] ; https://zhuanti.mct.gov.cn/csxz2022/guangxi/detail/1521.html [核对日期：2026-12-10]
 # 三江侗族非遗一日研学路线
 
 - 路线名：三江侗族非遗一日研学路线（建筑、大歌与侗绣）
@@ -2047,8 +2073,8 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 布洛陀、创世史诗、壮族、田阳、古壮字、麽教
 
 ## 资料来源
-- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12180.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12180.html（核对日期：2026-12-17）
+- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12180.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12180.html [核对日期：2026-12-17]
 
 # 壮族嘹歌
 
@@ -2089,8 +2115,8 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 嘹歌、壮族古歌、平果、古壮字、右江
 
 ## 资料来源
-- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12321.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12321/（核对日期：2026-12-17）
+- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12321.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12321/ [核对日期：2026-12-17]
 
 # 密洛陀
 
@@ -2131,8 +2157,8 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 密洛陀、布努瑶、创世史诗、都安、祝着节
 
 ## 资料来源
-- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12365.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12365/（核对日期：2026-12-17）
+- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/12365.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12365/ [核对日期：2026-12-17]
 
 # 那坡壮族民歌
 
@@ -2173,9 +2199,9 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 那坡、黑衣壮、壮族民歌、边境文化
 
 ## 资料来源
-- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/35.html（核对日期：2026-12-14）
-- 中华人民共和国文化和旅游部官网：https://www.mct.gov.cn/whzx/tpxw/201003/t20100324_829012.htm（核对日期：2026-12-17）
+- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/35.html [核对日期：2026-12-14]
+- 中华人民共和国文化和旅游部官网：https://www.mct.gov.cn/whzx/tpxw/201003/t20100324_829012.htm [核对日期：2026-12-17]
 
 # 仫佬族古歌
 
@@ -2216,10 +2242,10 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 仫佬族古歌、罗城、古条歌、随口答、口风歌、歌坡
 
 ## 资料来源
-- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm（核对日期：2026-12-14）
-- 广西新闻网：https://www.gxnews.com.cn/staticpages/20250709/newgx686dad0f-21818975.shtml（核对日期：2026-12-14）
-- 国际在线广西频道：https://gx.cri.cn/chinanews/20210616/dde7ea25-80b2-eab5-503d-20dbbf0a4a17.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23445/（核对日期：2026-12-17）
+- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm [核对日期：2026-12-14]
+- 广西新闻网：https://www.gxnews.com.cn/staticpages/20250709/newgx686dad0f-21818975.shtml [核对日期：2026-12-14]
+- 国际在线广西频道：https://gx.cri.cn/chinanews/20210616/dde7ea25-80b2-eab5-503d-20dbbf0a4a17.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23445/ [核对日期：2026-12-17]
 # 壮族天琴艺术
 
 ## 类别
@@ -2259,8 +2285,8 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 天琴、弹天、唱天、跳天、龙州、崇左、边境
 
 ## 资料来源
-- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm（核对日期：2026-12-14）
-- 广西民族报：https://www.guangximinzubao.cn/szb/page/1/2023-08/04/05/2023080405_pdf.pdf（核对日期：2026-12-14）
+- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm [核对日期：2026-12-14]
+- 广西民族报：https://www.guangximinzubao.cn/szb/page/1/2023-08/04/05/2023080405_pdf.pdf [核对日期：2026-12-14]
 
 # 邕剧
 
@@ -2301,9 +2327,9 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 邕剧、南宁、邕州官话、皮簧、地方剧种
 
 ## 资料来源
-- 中国非物质文化遗产网（第二批名录通知）：https://www.ihchina.cn/zhengce_details/11664.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/32.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13552.html（核对日期：2026-12-17）
+- 中国非物质文化遗产网（第二批名录通知）：https://www.ihchina.cn/zhengce_details/11664.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/keyword/%E5%B9%BF%E8%A5%BF%E5%A3%AE%E6%97%8F/p/32.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13552.html [核对日期：2026-12-17]
 # 粤剧（广西）
 
 ## 类别
@@ -2343,10 +2369,10 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 粤剧、下四府、南宁、梧州、岭南文化
 
 ## 资料来源
-- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/329/keyword/%E9%BB%84.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网（粤剧保护研究文章）：https://www.ihchina.cn/luntan_details/25368.html（核对日期：2026-12-14）
-- 国家民委民族文化资源库（第四批扩展项目名录转载）：http://mzzyk.com/mzwhzyk/674771/682705/682706/730028/index.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13227.html（核对日期：2026-12-17）
+- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/329/keyword/%E9%BB%84.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网（粤剧保护研究文章）：https://www.ihchina.cn/luntan_details/25368.html [核对日期：2026-12-14]
+- 国家民委民族文化资源库（第四批扩展项目名录转载）：http://mzzyk.com/mzwhzyk/674771/682705/682706/730028/index.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13227.html [核对日期：2026-12-17]
 # 壮剧
 
 ## 类别
@@ -2386,8 +2412,8 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 壮剧、北路壮剧、南路壮剧、师公戏、马骨胡
 
 ## 资料来源
-- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/13362/（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13362.html（核对日期：2026-12-17）
+- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/13362/ [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13362.html [核对日期：2026-12-17]
 
 # 狮舞（藤县狮舞）
 
@@ -2428,9 +2454,9 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 藤县狮舞、采青狮、高桩狮、舞狮之乡
 
 ## 资料来源
-- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/order/1/p/1114.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12883.html（核对日期：2026-12-17）
+- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/order/1/p/1114.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12883.html [核对日期：2026-12-17]
 # 狮舞（田阳壮族狮舞）
 
 ## 类别
@@ -2470,9 +2496,9 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 田阳、壮族狮舞、文派狮舞、地面狮舞
 
 ## 资料来源
-- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/order/1/p/1114.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12884.html（核对日期：2026-12-17）
+- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/order/1/p/1114.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12884.html [核对日期：2026-12-17]
 # 抢花炮（壮族抢花炮）
 
 ## 类别
@@ -2512,8 +2538,8 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 抢花炮、壮族、邕宁、还炮、炮首、传统体育
 
 ## 资料来源
-- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm（核对日期：2026-12-14）
-- 国际在线广西频道（广西文旅厅供稿，第五批广西项目名单）：https://gx.cri.cn/chinanews/20201226/a96f7717-ee04-dc0e-1761-f7485e44ebdb.html（核对日期：2026-12-14）
+- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm [核对日期：2026-12-14]
+- 国际在线广西频道（广西文旅厅供稿，第五批广西项目名单）：https://gx.cri.cn/chinanews/20201226/a96f7717-ee04-dc0e-1761-f7485e44ebdb.html [核对日期：2026-12-14]
 
 # 壮医药（壮医药线点灸疗法）
 
@@ -2554,10 +2580,10 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 壮医药、药线点灸、苎麻线、民族医药
 
 ## 资料来源
-- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html（核对日期：2026-12-14）
-- 中国政府网（第三批名录通知）：https://www.gov.cn/zhengce/content/2011-06/09/content_5804.htm（核对日期：2026-12-14）
-- 国家民委民族文化资源库：https://www.mzzyk.com/mzwhzyk/674771/682705/682707/717094/646747/index.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/14892/（核对日期：2026-12-17）
+- 中国非物质文化遗产网（第三批名录通知）：https://www.ihchina.cn/zhengce_details/11663.html [核对日期：2026-12-14]
+- 中国政府网（第三批名录通知）：https://www.gov.cn/zhengce/content/2011-06/09/content_5804.htm [核对日期：2026-12-14]
+- 国家民委民族文化资源库：https://www.mzzyk.com/mzwhzyk/674771/682705/682707/717094/646747/index.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/14892/ [核对日期：2026-12-17]
 # 壮族歌圩
 
 ## 类别
@@ -2597,9 +2623,9 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 歌圩、壮族、对歌、倚歌择配、三月三、南宁
 
 ## 资料来源
-- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/26013.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网（壮族民歌与歌圩介绍）：https://www.ihchina.cn/art/detail/id/9485.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15004.html（核对日期：2026-12-17）
+- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/26013.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网（壮族民歌与歌圩介绍）：https://www.ihchina.cn/art/detail/id/9485.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15004.html [核对日期：2026-12-17]
 
 # 京族哈节
 
@@ -2640,9 +2666,9 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 京族哈节、唱哈节、哈亭、哈妹、东兴、万尾岛
 
 ## 资料来源
-- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/23/keyword/%E7%A5%AD%E7%A5%96.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/14942/（核对日期：2026-12-17）
+- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/23/keyword/%E7%A5%AD%E7%A5%96.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/14942/ [核对日期：2026-12-17]
 
 # 瑶族盘王节
 
@@ -2683,7 +2709,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 盘王节、还盘王愿、盘王大歌、瑶族、贺州
 
 ## 资料来源
-- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14955.html（核对日期：2026-12-14）
+- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14955.html [核对日期：2026-12-14]
 
 # 壮族蚂拐节
 
@@ -2724,7 +2750,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 蚂拐节、蛙崇拜、红水河、河池、稻作文化
 
 ## 资料来源
-- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14956.html（核对日期：2026-12-14）
+- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14956.html [核对日期：2026-12-14]
 
 # 仫佬族依饭节
 
@@ -2765,7 +2791,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 依饭节、仫佬族、罗城、报答祖先、唱牛哥
 
 ## 资料来源
-- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14957.html（核对日期：2026-12-14）
+- 中国非物质文化遗产网项目页：https://www.ihchina.cn/project_details/14957.html [核对日期：2026-12-14]
 
 # 毛南族肥套
 
@@ -2806,9 +2832,9 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 肥套、毛南族、还愿、傩祭、环江
 
 ## 资料来源
-- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/1320/order/1.html（核对日期：2026-12-14）
-- 中国非物质文化遗产网 2025 年评估合格保护单位名单：https://www.ihchina.cn/Uploads/File/2025/04/21/u68059b760b6f5.xlsx（核对日期：2026-12-17）
+- 中国非物质文化遗产网（第一批名录通知）：https://www.ihchina.cn/zhengce_details/11546.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网搜索结果页（项目介绍摘要）：https://www.ihchina.cn/search_result/p/1320/order/1.html [核对日期：2026-12-14]
+- 中国非物质文化遗产网 2025 年评估合格保护单位名单：https://www.ihchina.cn/Uploads/File/2025/04/21/u68059b760b6f5.xlsx [核对日期：2026-12-17]
 
 # 茶俗（瑶族油茶习俗）
 
@@ -2849,10 +2875,10 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 瑶族油茶、打油茶、恭城、茶俗、待客礼节
 
 ## 资料来源
-- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm（核对日期：2026-12-14）
-- 央广网：https://www.cnr.cn/gxfw/rdzt/gxzzlhqg/yw/20221130/t20221130_526080987.shtml（核对日期：2026-12-14）
-- 新华网广西频道：http://www.gx.xinhuanet.com/newscenter/2022-12/01/c_1129177024.htm（核对日期：2026-12-14）
-- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23894.html（核对日期：2026-12-17）
+- 中国政府网（国务院第五批名录通知，国发〔2021〕8号）：https://www.gov.cn/zhengce/content/2021-06/10/content_5616457.htm [核对日期：2026-12-14]
+- 央广网：https://www.cnr.cn/gxfw/rdzt/gxzzlhqg/yw/20221130/t20221130_526080987.shtml [核对日期：2026-12-14]
+- 新华网广西频道：http://www.gx.xinhuanet.com/newscenter/2022-12/01/c_1129177024.htm [核对日期：2026-12-14]
+- 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23894.html [核对日期：2026-12-17]
 
 # 壮族百鸟衣故事
 
@@ -2893,7 +2919,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 壮族百鸟衣故事;民间文学;横县
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12399（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12399 [核对日期：2026-12-18]
 
 # 多声部民歌（瑶族蝴蝶歌）
 
@@ -2934,7 +2960,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 多声部民歌（瑶族蝴蝶歌）;传统音乐;富川
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12474/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12474/ [核对日期：2026-12-18]
 
 # 多声部民歌（壮族三声部民歌）
 
@@ -2975,7 +3001,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 多声部民歌（壮族三声部民歌）;传统音乐;马山
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12473（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12473 [核对日期：2026-12-18]
 
 # 吹打（广西八音）
 
@@ -3016,7 +3042,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 吹打（广西八音）;传统音乐;玉林
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project.html?tid=9（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project.html?tid=9 [核对日期：2026-12-18]
 
 # 京族独弦琴艺术
 
@@ -3057,7 +3083,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 京族独弦琴艺术;传统音乐;东兴
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12790/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12790/ [核对日期：2026-12-18]
 
 # 凌云壮族七十二巫调音乐
 
@@ -3098,7 +3124,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 凌云壮族七十二巫调音乐;传统音乐;凌云
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12800.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12800.html [核对日期：2026-12-18]
 
 # 铜鼓舞（田林瑶族铜鼓舞）
 
@@ -3139,7 +3165,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 铜鼓舞（田林瑶族铜鼓舞）;传统舞蹈;田林
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project.html?tid=9（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project.html?tid=9 [核对日期：2026-12-18]
 
 # 铜鼓舞（南丹勤泽格拉）
 
@@ -3180,7 +3206,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 铜鼓舞（南丹勤泽格拉）;传统舞蹈;南丹
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12969.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/12969.html [核对日期：2026-12-18]
 
 # 瑶族长鼓舞（黄泥鼓舞）
 
@@ -3221,7 +3247,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 瑶族长鼓舞（黄泥鼓舞）;传统舞蹈;金秀
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13045/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13045/ [核对日期：2026-12-18]
 
 # 瑶族金锣舞
 
@@ -3262,7 +3288,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 瑶族金锣舞;传统舞蹈;田东
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13121.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13121.html [核对日期：2026-12-18]
 
 # 多耶
 
@@ -3303,7 +3329,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 多耶;传统舞蹈;三江
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23474.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23474.html [核对日期：2026-12-18]
 
 # 壮族打扁担
 
@@ -3344,7 +3370,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 壮族打扁担;传统舞蹈;都安
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23475/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23475/ [核对日期：2026-12-18]
 
 # 采茶戏（桂南采茶戏）
 
@@ -3385,7 +3411,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 采茶戏（桂南采茶戏）;传统戏剧;博白
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13293.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13293.html [核对日期：2026-12-18]
 
 # 侗戏
 
@@ -3426,7 +3452,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 侗戏;传统戏剧;三江
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13366.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/13366.html [核对日期：2026-12-18]
 
 # 末伦
 
@@ -3467,7 +3493,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 末伦;曲艺;靖西
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23502/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23502/ [核对日期：2026-12-18]
 
 # 骨角雕（合浦角雕）
 
@@ -3508,7 +3534,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 骨角雕（合浦角雕）;传统美术;合浦
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23553.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23553.html [核对日期：2026-12-18]
 
 # 龟苓膏配制技艺
 
@@ -3549,7 +3575,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 龟苓膏配制技艺;传统技艺;梧州
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/art/detail/id/23597.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/art/detail/id/23597.html [核对日期：2026-12-18]
 
 # 农历二十四节气（壮族霜降节）
 
@@ -3590,7 +3616,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 农历二十四节气（壮族霜降节）;民俗;天等
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15066.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15066.html [核对日期：2026-12-18]
 
 # 民间信俗（钦州跳岭头）
 
@@ -3631,7 +3657,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 民间信俗（钦州跳岭头）;民俗;钦州
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15168.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15168.html [核对日期：2026-12-18]
 
 # 中元节（资源河灯节）
 
@@ -3672,7 +3698,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 中元节（资源河灯节）;民俗;资源
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15278.html（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/15278.html [核对日期：2026-12-18]
 
 # 瑶族祝著节
 
@@ -3713,7 +3739,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 瑶族祝著节;民俗;巴马
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23609/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23609/ [核对日期：2026-12-18]
 
 # 壮族侬峒节
 
@@ -3754,7 +3780,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 壮族侬峒节;民俗;崇左
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23610/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23610/ [核对日期：2026-12-18]
 
 # 壮族会鼓习俗
 
@@ -3795,7 +3821,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 壮族会鼓习俗;民俗;马山
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23624/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23624/ [核对日期：2026-12-18]
 
 # 大安校水柜习俗
 
@@ -3836,7 +3862,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 大安校水柜习俗;民俗;平南
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23625/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23625/ [核对日期：2026-12-18]
 
 # 敬老习俗（壮族补粮敬老习俗）
 
@@ -3877,7 +3903,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 敬老习俗（壮族补粮敬老习俗）;民俗;巴马
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23626/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23626/ [核对日期：2026-12-18]
 
 # 规约习俗（瑶族石牌习俗）
 
@@ -3918,7 +3944,7 @@ https://www.ihchina.cn/project_details/26458.html ; 国务院关于公布第四�
 规约习俗（瑶族石牌习俗）;民俗;金秀
 
 ## 资料来源
-中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html（核对日期：2026-12-18）；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23899/（核对日期：2026-12-18）
+中国网广西第一批至第五批国家级非遗名录表 http://guangxi.china.com.cn/2022-06/24/content_42013409.html [核对日期：2026-12-18]；中国非物质文化遗产网 https://www.ihchina.cn/project.html?tid=9 ; 中国非物质文化遗产网：https://www.ihchina.cn/project_details/23899/ [核对日期：2026-12-18]
 `;
 let CHUNKS = KB.split(/\n(?=# )/).map(s=>s.trim()).filter(Boolean);
 const PRESETS = [
@@ -5450,13 +5476,18 @@ function renderCraft(){
   const cat=CRAFT_CATS[window._craftCat]?window._craftCat:'2d';
   const info=CRAFT_CATS[cat];
   const app=document.getElementById('appPage');
-  const tabs=Object.keys(CRAFT_CATS).map(k=>`<button type="button" role="tab" data-craft-cat="${k}" aria-selected="${k===cat}" class="${k===cat?'on':''}" onclick="showCraftCat('${oc(k)}')">${esc(CRAFT_CATS[k].label)}<small>${esc(CRAFT_CATS[k].small)}</small></button>`).join('');
+  const MAIN_CATS=['2d','embroidery'];
+  const tabBtn=k=>`<button type="button" role="tab" data-craft-cat="${k}" aria-selected="${k===cat}" class="${k===cat?'on':''}" onclick="showCraftCat('${oc(k)}')">${esc(CRAFT_CATS[k].label)}<small>${esc(CRAFT_CATS[k].small)}</small></button>`;
+  const mainTabs=MAIN_CATS.filter(k=>CRAFT_CATS[k]).map(tabBtn).join('');
+  const extKeys=Object.keys(CRAFT_CATS).filter(k=>!MAIN_CATS.includes(k));
+  const extTabs=extKeys.map(tabBtn).join('');
+  const tabs=mainTabs+`<details class="craft-ext" ${extKeys.includes(cat)?'open':''}><summary>扩展品类（${extKeys.length}）</summary><div class="craft-cat-tabs" style="margin-top:8px">${extTabs}</div></details>`;
   const roadmap=(window.GuiyiCraftRegistry?GuiyiCraftRegistry.groups():[]).map(g=>`<span class="roadmap-card">${g}<small>${GuiyiCraftRegistry.list().filter(c=>c.group===g).length} 品类</small></span>`).join('');
   app.innerHTML=`<div class="craft-frame-bar">
     <div><h2 style="margin:0;font-size:var(--fs-2xl);color:var(--indigo);font-family:'Songti SC','STSong',serif">智造空间</h2>
     <div style="font-size:var(--fs-base);color:var(--muted);margin-top:2px">${info.desc}</div>
     ${info.honesty?`<div class="craft-honesty">使用说明：${esc(info.honesty)}</div>`:''}</div>
-    <div class="craft-cat-tabs" role="tablist" aria-label="智造空间八品类工坊">${tabs}</div>
+    <div class="craft-cat-tabs" role="tablist" aria-label="智造空间工坊，壮锦与刺绣主推，其余为扩展品类">${tabs}</div>
     <div class="craft-roadmap" aria-label="品类分组">${roadmap}</div>
   </div>
   <iframe class="craft-frame" src="${info.src}${cat==='2d'&&window._craftDemo?'?demo=compile':''}" title="桂遗智传 · ${info.label}"></iframe>`;
@@ -6675,7 +6706,7 @@ if(!localStorage.getItem('guiyi_onboarded')){
 /* 监控台入口直达：index.html#page=learn|data|explore|craft|creator|mine|home */
 (function(){function route(){var m=location.hash.match(/page=(home|craft|creator|explore|learn|data|mine|settings)/);if(m&&typeof showPage==="function")showPage(m[1]);}window.addEventListener("hashchange",route);route();
  var bb=document.getElementById('craftBannerBtns');
- if(bb&&window.GuiyiCraftRegistry)bb.innerHTML=GuiyiCraftRegistry.list().map(c=>'<button class="cb-btn" type="button" onclick="showCraftCat(\''+oc(c.id)+'\')">'+esc(c.label)+' →</button>').join('');})();
+ if(bb&&window.GuiyiCraftRegistry){var MAIN=['2d','embroidery'];var btn=c=>'<button class="cb-btn" type="button" onclick="showCraftCat(\''+oc(c.id)+'\')">'+esc(c.label)+' →</button>';var list=GuiyiCraftRegistry.list();bb.innerHTML=list.filter(c=>MAIN.includes(c.id)).map(btn).join('')+'<details class="craft-ext"><summary>扩展品类（6）</summary><span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+list.filter(c=>!MAIN.includes(c.id)).map(btn).join('')+'</span></details>';}})();
 </script>
 
 <script>
