@@ -796,6 +796,35 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
   .mobilebar{padding-top:calc(10px + env(safe-area-inset-top))}
   .tabbar{left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
 }
+
+/* [封口微调 2026-12-27] 个人助理入口降级隐藏（保留DOM与函数） */
+.persona-dock-archived{display:none!important}
+.ask-capability-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.compliance-audit{box-sizing:border-box;width:100%;max-width:100%;margin:16px 0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink)}
+.compliance-audit *{box-sizing:border-box}
+.compliance-audit__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.compliance-audit__title{margin:0;font-size:16px;font-weight:650;color:var(--indigo)}
+.compliance-audit__badge{padding:2px 8px;font-size:12px;color:var(--indigo);background:var(--paper);border:1px solid var(--line);border-radius:999px}
+.compliance-audit__desc{margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.compliance-audit__input{display:block;width:100%;max-width:100%;min-height:112px;max-height:220px;padding:10px 12px;font-family:inherit;font-size:16px;line-height:1.55;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;resize:vertical}
+.compliance-audit__input:focus{outline:2px solid var(--indigo);outline-offset:1px;background:#fff}
+.compliance-audit__input.is-invalid{border-color:#b42318}
+.compliance-audit__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.compliance-audit__meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}
+.compliance-audit__count{font-size:12px;color:var(--muted)}
+.compliance-audit__count.is-over{color:#b42318;font-weight:600}
+.compliance-audit__error{margin:0;min-height:18px;font-size:12px;color:#b42318;overflow-wrap:anywhere}
+.compliance-audit__btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;font-size:14px;font-weight:600;color:#fff;background:var(--indigo);border:1px solid var(--indigo);border-radius:8px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+@media(max-width:420px){.compliance-audit{padding:12px}.compliance-audit__btn{width:100%}}
+
+.compliance-audit__btn--secondary{color:var(--indigo);background:#fff;border-color:var(--line)}
+.compliance-audit__progress{margin-top:12px;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.compliance-audit__progress[hidden]{display:none!important}
+.compliance-audit__progress-text{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--indigo);overflow-wrap:anywhere}
+.compliance-audit__progress-track{width:100%;height:6px;background:var(--line);border-radius:999px;overflow:hidden}
+.compliance-audit__progress-bar{width:0%;height:100%;background:var(--indigo);border-radius:999px;transition:width .2s ease}
+.more-tools{margin:16px 0}
+.more-tools>summary{cursor:pointer;font-weight:650;color:var(--indigo);padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 </style>
 <script src="monitor-receipt.js"></script>
 </head>
@@ -825,7 +854,7 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
   <button class="nav" aria-label="新对话" onclick="newChat()"><svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>新对话</button>
   <div class="side-bottom">
     <button class="nav" aria-label="设置" onclick="openSettings()"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>设置</button>
-    <div class="userrow"><div class="ava">桂</div><span>桂遗智传 · v9.8.0</span></div>
+    <div class="userrow"><div class="ava">桂</div><span>桂遗智传 · v9.9.0</span></div>
   </div>
 </aside>
 <main>
@@ -847,10 +876,11 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
       <section class="ask-primary" id="askPrimary" aria-label="核心提问入口">
         <div class="ask-primary-row">
           <input id="heroQ" type="text" placeholder="输入问题，例如：侗族大歌是什么？" onkeydown="if(event.key==='Enter')submitHeroQuestion()">
-          <button type="button" class="ask-media-btn" title="上传非遗照片识别" onclick="document.getElementById('visionFile').click()"><svg class="ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>拍照识图</button>
-          <button type="button" class="ask-media-btn" title="语音输入提问" onclick="voiceInput()"><svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>语音</button>
+          <button type="button" class="ask-media-btn" title="拍照识图（需配置有效多模态 Key 或连接后端，离线模式仅支持文字检索）" aria-label="拍照识图，需配置有效多模态 Key 或连接后端，离线模式仅支持文字检索" onclick="document.getElementById('visionFile').click()"><svg class="ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>拍照识图</button>
+          <button type="button" class="ask-media-btn" title="语音输入（依赖浏览器原生语音接口，部分国内网络环境可能不可用）" aria-label="语音输入，依赖浏览器原生语音接口，部分国内网络环境可能不可用" onclick="voiceInput()"><svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>语音</button>
           <button type="button" class="ask-submit-btn" onclick="submitHeroQuestion()">问一下</button>
         </div>
+        <p class="ask-capability-note" id="askCapabilityNote">说明：语音输入依赖浏览器原生接口，国内网络环境可能不可用；拍照识图需配置可用多模态 Key 或后端服务，纯离线模式仅支持文字核源。</p>
         <div class="example-prompts" id="examplePrompts">
           <span class="ep-label">试试这样问：</span>
           <button type="button" class="ep-btn" onclick="ask('侗族大歌是什么？主要流传在哪里？')">侗族大歌是什么？</button>
@@ -867,7 +897,21 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
           <button type="button" class="demo-card" onclick="runDemoCard('craft')"><small>体验 04</small><b>工艺编译</b><span>一句话生成壮锦纹样，浮长校验固结后导出</span><span class="go">一键体验 →</span></button>
         </div>
       </section>
-      <section class="persona-dock" id="personaDock" aria-label="多角色个人助理切换">
+      <section class="compliance-audit" id="complianceAuditSection" aria-labelledby="complianceAuditTitle">
+        <div class="compliance-audit__head"><h2 class="compliance-audit__title" id="complianceAuditTitle">导游词 / 研学教案合规体检</h2><span class="compliance-audit__badge">逐句核源 · ≤800 字 / ≤10 句</span></div>
+        <p class="compliance-audit__desc">粘贴讲解稿或研学教案片段，系统逐句核查并在下方对话流附出处；知识库未收录内容明确告知“查不到”，不编造、不代替官方鉴定。建议每句写清非遗名称，避免仅用“它/该项目”指代。</p>
+        <textarea id="complianceAuditInput" class="compliance-audit__input" rows="4" aria-label="粘贴待核查的导游词或研学教案" placeholder="请粘贴待核查的广西非遗导游词、讲解稿或研学教案片段（单次不超过 800 字，长文请分段核查）"></textarea>
+        <div class="compliance-audit__foot"><div class="compliance-audit__meta"><span id="complianceAuditCount" class="compliance-audit__count">0 / 800 字</span><p id="complianceAuditError" class="compliance-audit__error" role="alert" aria-live="polite"></p></div><button type="button" id="btnStopComplianceAudit" class="compliance-audit__btn compliance-audit__btn--secondary" hidden>停止体检</button><button type="button" id="btnRunComplianceAudit" class="compliance-audit__btn">开始合规体检</button></div>
+      <div id="complianceAuditProgress" class="compliance-audit__progress" hidden aria-live="polite"><p id="complianceAuditProgressText" class="compliance-audit__progress-text"></p><div class="compliance-audit__progress-track" aria-hidden="true"><div id="complianceAuditProgressBar" class="compliance-audit__progress-bar"></div></div></div>
+      </section>
+        <div class="craft-banner">
+        <div>
+          <h3>智造空间 <span class="cb-tag">壮锦主推 · 6扩展品类</span></h3>
+          <p>主推壮锦纹样与刺绣（工艺校验/文件导出，未上机验证）；泥陶铜鼓、剪纸、蜡染、银饰、榫卯、竹编花竹帽为扩展品类，折叠在工坊页内。</p>
+        </div>
+        <span id="craftBannerBtns" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+      </div>
+      <section class="persona-dock persona-dock-archived" id="personaDock" hidden aria-hidden="true" aria-label="多角色个人助理切换">
         <div class="persona-head">
           <div class="persona-title"><span>个人助理模式</span><span class="persona-tag" id="personaRoleBadge">行程 · 打卡 · 伴游</span></div>
           <span class="ws-meta" id="personaIsolationNote">记忆与官方知识库严格隔离</span>
@@ -883,13 +927,6 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
           <button type="button" class="ws-toggle-btn" id="wsToggleBtn" onclick="togglePersonaWorkspace()">展开工作空间</button>
           <span class="ws-meta" id="wsSummaryText">当前分区 0 条记录</span>
         </div>
-        <div class="craft-banner">
-        <div>
-          <h3>智造空间 <span class="cb-tag">壮锦主推 · 6扩展品类</span></h3>
-          <p>主推壮锦纹样与刺绣（工艺校验/文件导出，未上机验证）；泥陶铜鼓、剪纸、蜡染、银饰、榫卯、竹编花竹帽为扩展品类，折叠在工坊页内。</p>
-        </div>
-        <span id="craftBannerBtns" style="display:flex;gap:8px;flex-wrap:wrap"></span>
-      </div>
       <div class="ws-panel" id="personaWorkspace" hidden>
           <div class="ws-grid" id="wsPrefFields"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -904,8 +941,8 @@ dialog[open]::backdrop{animation:guiyiBackdropIn .2s ease-out both}
         </div>
       </section>
 
-      <div class="file-label">六项科普功能 <span class="file-sub">按场景点开使用</span><button class="refreshbtn" onclick="refreshAssistant()">换一批</button></div>
-      <div class="cards" id="cards"></div>
+      <details class="more-tools"><summary>更多科普功能（六项，按场景展开）</summary><div class="file-label">六项科普功能 <span class="file-sub">按场景点开使用</span><button class="refreshbtn" onclick="refreshAssistant()">换一批</button></div>
+      <div class="cards" id="cards"></div></details>
       <div class="quickrow">
         <button onclick="renderMapPage()"><svg class="ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>地图导航</button>
         <button onclick="renderRoutes()"><svg class="ico" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>研学路线</button>
@@ -4288,6 +4325,14 @@ return CHUNKS.map(c=>{let s=0; words.forEach(w=>{s+=(c.split(w).length-1)}); con
 function demoAnswer(question){
 const p=PRESETS.find(p=>p.match(question));
 if(p) return p.a;
+/* 纯静态离线护栏：合规体检逐句问法须命中真实项目名，否则拒答不硬捞近似卡 */
+if(/^(它|那个|这个|该项目)/.test(question.trim())||/^(产地与工艺|保护政策|传承与保护)/.test(question.trim()))
+  return '这个问题里没有写清具体非遗名称，我不能猜。请写清项目名称（例如「壮族织锦技艺的产地与工艺」）再问，我按知识库原文回答，不编造。';
+if(/这句话属实吗/.test(question)){
+  const titles=CHUNKS.map(c=>((c.match(/^# (.+)/m)||[])[1]||'').split('（')[0]).filter(Boolean);
+  const hit=titles.some(t=>question.includes(t)||question.includes(t.replace(/制作技艺|烧制技艺|营造技艺|技艺|习俗/g,'')));
+  if(!hit) return '我在知识库中**暂未查到可靠资料**，不能确认这句话提到的项目。查不到时会明确说明，不会根据名称编造；请写清非遗名称后重试，或连接后端智能模式核查。';
+}
 const hits=retrieve(question);
 if(!hits.length) return '我在知识库中**暂未查到可靠资料**，不能确认这个问题。我们的知识库只收录有官方来源的内容，查不到时会明确说明，不编造。\n\n你可以换个问法，或点六项功能试试；切到智能模式后，我会结合知识库检索结果生成回答。';
 const c=hits[0];
@@ -6869,5 +6914,67 @@ if(!localStorage.getItem('guiyi_onboarded')){
   document.addEventListener('focusout', function(){setTimeout(onResize, 80);});
 })();
 </script>
-</body>
+
+<script>
+/* [封口微调 v2] 合规体检逐句拆分：不发整段包装词，逐句调用 ask() */
+(function(){
+  var MAX=800,MAXS=10,MINS=6,input=document.getElementById('complianceAuditInput'),
+      count=document.getElementById('complianceAuditCount'),err=document.getElementById('complianceAuditError'),
+      btn=document.getElementById('btnRunComplianceAudit'),stop=document.getElementById('btnStopComplianceAudit'),
+      prog=document.getElementById('complianceAuditProgress'),ptext=document.getElementById('complianceAuditProgressText'),
+      pbar=document.getElementById('complianceAuditProgressBar');
+  if(!input||!count||!err||!btn||!stop||!prog||!ptext||!pbar) return;
+  var running=false,cancel=false;
+  function upd(){var n=input.value.trim().length;count.textContent=n+' / '+MAX+' 字';
+    var over=n>MAX;count.classList.toggle('is-over',over);input.classList.toggle('is-invalid',over);
+    err.textContent=over?('当前共 '+n+' 字，已超过 '+MAX+' 字上限，请分段核查。'):'';}
+  function clean(t){return String(t||'').replace(/[\u200B-\u200D\uFEFF]/g,'')
+    .replace(/^[\s#>*\-•·\d]+[.、)）\s]*/,'').replace(/\s+/g,' ')
+    .replace(/[。！？；;，,、：:\s]+$/,'').trim();}
+  function split(raw){var norm=String(raw||'').replace(/\r\n?/g,'\n'),parts=[],buf='';
+    for(var i=0;i<norm.length;i++){var ch=norm.charAt(i),nx=i+1<norm.length?norm.charAt(i+1):'';buf+=ch;
+      if(ch==='\n'||'。！？；;!?'.indexOf(ch)>=0){parts.push(buf);buf='';}
+      else if(ch==='.'&&!/[0-9]/.test(nx)&&(nx===''||/[\s\u4e00-\u9fa5]/.test(nx))){parts.push(buf);buf='';}}
+    if(buf.trim())parts.push(buf);
+    var seen={},out=[];
+    parts.forEach(function(p){var s=clean(p);
+      if(s.length<MINS||!/[\u4e00-\u9fa5]/.test(s)||seen[s])return;seen[s]=1;out.push(s);});
+    return out;}
+  function setProg(done,total,msg){prog.hidden=false;ptext.textContent=msg;
+    pbar.style.width=total?Math.round(done/total*100)+'%':'0%';}
+  function setRun(r){running=r;btn.disabled=r;btn.textContent=r?'核查中…':'开始合规体检';
+    stop.hidden=!r;stop.disabled=false;input.readOnly=r;}
+  async function run(){
+    if(running)return;
+    var raw=input.value.trim();
+    if(!raw){input.classList.add('is-invalid');err.textContent='请先粘贴需要核查的导游词或研学教案内容。';input.focus();return;}
+    if(raw.length>MAX){upd();input.focus();return;}
+    var ss=split(raw);
+    if(!ss.length){input.classList.add('is-invalid');err.textContent='未拆出可核查的完整句子，请粘贴至少一句包含非遗名称的讲解稿（单句不少于 6 字）。';input.focus();return;}
+    if(ss.length>MAXS){input.classList.add('is-invalid');err.textContent='本次共拆出 '+ss.length+' 句，已超过单次 '+MAXS+' 句上限，请分段核查。';input.focus();return;}
+    cancel=false;err.textContent='';input.classList.remove('is-invalid');setRun(true);
+    var ok=0,fail=0;
+    try{
+      for(var i=0;i<ss.length;i++){
+        if(cancel)break;
+        setProg(i,ss.length,'正在核查第 '+(i+1)+' / '+ss.length+' 句：'+ss[i]);
+        try{await ask(ss[i]+'，这句话属实吗？','查真伪');ok++;}
+        catch(e){fail++;setProg(i+1,ss.length,'第 '+(i+1)+' 句核查失败，已继续下一句：'+ss[i]);}
+        setProg(i+1,ss.length,'已完成 '+(i+1)+' / '+ss.length+' 句，结果已逐句输出至下方对话流。');
+        if(i<ss.length-1&&!cancel)await new Promise(function(r){setTimeout(r,250);});
+      }
+    }finally{
+      var done=ok+fail;
+      setProg(cancel?done:ss.length,ss.length,(cancel?'已停止体检':'体检完成')+'：完成 '+done+' / '+ss.length+' 句（成功 '+ok+'，失败 '+fail+'），结果已逐句输出至下方对话流。');
+      setRun(false);upd();
+    }
+  }
+  input.addEventListener('input',upd);
+  btn.addEventListener('click',function(){run();});
+  stop.addEventListener('click',function(){if(!running)return;cancel=true;stop.disabled=true;
+    ptext.textContent='正在停止体检，当前句完成后将不再发送后续句子…';});
+  upd();
+})();
+</script>
+<script src="float-window.js?v=9.9.0"></script></body>
 </html>

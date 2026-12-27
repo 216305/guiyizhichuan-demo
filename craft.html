@@ -232,6 +232,7 @@ details.prov-card>summary::-webkit-details-marker{display:none}
   .workspace{padding:6px}.panel{padding:8px}.btn{padding:6px 8px}
   .kpi .k-val{font-size:16px}.brand-seal{width:32px;height:32px}
 }
+#btnExportWif[hidden]{display:none!important}
 </style>
 <script src="monitor-receipt.js"></script>
 <script src="run-badge.js"></script>
@@ -253,7 +254,7 @@ details.prov-card>summary::-webkit-details-marker{display:none}
     <button id="btnExportCsv" class="btn sm" type="button">导出 CSV</button>
     <button id="btnExportDst" class="btn sm" type="button" title="DST 绣花文件未经绣花机上机验证，上机前先小样试绣">导出 DST 绣花（未上机）</button>
     <button id="btnExportBmp" class="btn sm" type="button">导出 BMP 纹板</button>
-    <button id="btnExportWif" class="btn sm" type="button" title="穿综草案，未上机验证，不可称可上机提花文件">导出 WIF 草案（未上机）</button>
+    <button id="btnExportWif" class="btn sm" type="button" hidden aria-hidden="true" title="穿综草案，未上机验证，不可称可上机提花文件">导出 WIF 草案（未上机）</button>
     <button id="btnSaveWorkspace" class="btn accent sm" type="button">存入创作者空间</button>
     <button id="btnExportPng" class="btn primary sm" type="button">导出规格图</button>
     <span class="btn sm" aria-current="page" title="在智造空间顶部可切换到泥陶与铜鼓工坊（3D）">壮锦纹样工坊（2D）</span>
@@ -1882,5 +1883,5 @@ details.prov-card>summary::-webkit-details-marker{display:none}
   loadMotifs();
 })();
 </script>
-<script src="craft-common.js"></script></body>
+<script src="craft-common.js"></script><script src="float-window.js?v=9.9.0"></script></body>
 </html>
